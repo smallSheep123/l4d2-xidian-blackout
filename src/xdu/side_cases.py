@@ -1,4 +1,5 @@
 """Co-op behaviour tests for optional rooms and each viewer's own folded map."""
+from xdu import chapters
 if __package__:
     from .focus_cases import INTRO
     from .side_visits import SITES
@@ -12,6 +13,7 @@ PAPER=INTRO+r"""
     local local2=Human(42,departure),local3=Human(43,departure)
     local readers=[local0,local1,local2,local3]
     foreach(i,v in readers)v.key=131072+8192
+    local0.speed=120.0
     local0.aim=f
     local1.aim=north
     local2.aim=Vector(-1.,0.,0.)
@@ -24,7 +26,8 @@ PAPER=INTRO+r"""
         check(paperTab[i]==ZoneFor(v.at),"wrong place slip")
         check(Fired("xd_here"+i+"_"+paperTab[i]+".Enable")==1,"missing location")
         check(Fired("xd_bearing"+i+".Enable")==1,"no bearing")
-        if(i==1)continue
+        local roll=Item("xd_bearing"+i).GetAngles().z*0.01745329252
+        check(fabs(sin(roll)-v.aim.x)<0.001 && fabs(cos(roll)-v.aim.y)<0.001,"arrow rotation")
         local diff=Item("xd_bearing"+i).GetOrigin()-Item("xd_spot"+i).GetOrigin()
         local right=Vector(v.aim.y,-v.aim.x,0)
         check(fabs(diff.Dot(right)-v.aim.x*24*0.03656)<0.06,"east bearing")
@@ -36,17 +39,39 @@ PAPER=INTRO+r"""
         local0.at=Vector((z[0]+z[2])*0.5,(z[1]+z[3])*0.5,(z[4]+z[5])*0.5)
         if(ZoneFor(local0.at)!=prev)break
     }
-    PocketMaps(readers,1.0)
+    // Turn northeast while walking into the next zone and looking down.
+    // The fast follow callback must also keep the other maps untouched.
+    local0.aim=Vector(0.5,0.5,-sqrt(0.5))
+    PaperFrame()
+    local arrow=Item("xd_bearing0").GetAngles()
+    check(fabs(arrow.x-45)<0.01 && fabs(arrow.y-45)<0.01 && fabs(arrow.z-45)<0.01,"turn while moving")
+    check(Fired("xd_board0.Enable")==1 && !Fired("xd_board0.Disable"),"reopened while walking")
     check(paperTab[0]!=prev && Fired("xd_here0_"+prev+".Disable")==1,"stale location")
     check(paperTab[1]==0 && paperSlots[1]==local1,"location leaked to another reader")
     wall=true
     PocketMaps(readers,1.5)
     foreach(i,v in readers)check(paperSlots[i]==null && paperTab[i]==-1 && Fired("xd_bearing"+i+".Disable")==1,"did not fold")
+    wall=false
+    foreach(v in readers)v.key=0
+    clock+=0.04
+    PaperFrame()
+    check(paperSince.len()==0 && paperNext<0,"callback still armed after release")
+    local0.aim=Vector(0.,-1.,0.)
+    local0.key=131072+8192
+    PocketMaps(readers,Time())
+    check(paperSlots[0]==null,"release did not reset hold")
+    clock+=0.4
+    PaperFrame()
+    check(paperSlots[0]==local0 && fabs(Item("xd_bearing0").GetAngles().z-180)<0.01,"stale heading on reopen")
+    local0.key+=1
+    clock+=0.04
+    PaperFrame()
+    check(paperSlots[0]==null && paperNext<0,"firing did not close paper")
     check(!paperMapBroken,"error on close")
 """
 
 def cases():
-    answer=[(n,'folded map / four different readers',PAPER) for n in range(1,16)]
+    answer=[(n,'folded map / four different readers',PAPER) for n in chapters.IDS]
     for n,sites in SITES.items():
         for number,_ in enumerate(sites):
             start=INTRO+f"\nlocal site=roomSites[{number}]\n"+r"""

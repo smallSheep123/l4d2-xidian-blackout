@@ -1,16 +1,20 @@
-// Continue while players are pouring. Leave the late Tank and evacuation
-// finale to the stock Director after EndCustomScriptedStage.
+// The relay dispatches individual attackers. Do not replenish kills or
+// run a second, timer-driven mob on top of its two finite groups.
 DirectorOptions <- {
-    CommonLimit = 26
-    MaxSpecials = 3
-    SpecialRespawnInterval = 23
-    MobMinSize = 10
-    MobMaxSize = 16
-    MobSpawnMinTime = 24
-    MobSpawnMaxTime = 39
-    RelaxMinInterval = 10
-    RelaxMaxInterval = 20
+    ProhibitBosses = true
+    TankLimit = 1
+    MaxSpecials = 0
+    CommonLimit = 16
+    WanderingZombieDensityModifier = 0.0
+    MobSpawnSize = 0
+    MobMinSize = 0
+    MobMaxSize = 0
+    MobMaxPending = 0
+    MegaMobSize = 0
+    BileMobSize = 0
+    MobSpawnMinTime = 3600
+    MobSpawnMaxTime = 3600
 }
 Director.ResetMobTimer()
-printl("[XD] open collection stage")
+printl("[XD] bounded collection stage")
 

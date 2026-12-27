@@ -7,7 +7,7 @@ import argparse, concurrent.futures, json, math, pickle, struct, subprocess, sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
-from xdu import window_frames as win
+from xdu import chapters, window_frames as win
 from build_focus_models import vfmt
 
 BIND='version 1\nnodes\n0 "root" -1\nend\nskeleton\ntime 0\n0 0 0 0 0 0 0\nend\n'
@@ -101,7 +101,7 @@ if __name__=='__main__':
     if args.types:shapes={freeze(s) for s in json.loads(args.types.read_text('utf8'))}
     else:
         shapes=set()
-        for i in range(1,16):
+        for i in chapters.IDS:
             s=pickle.loads((args.levels/f'xd_signal{i}.pkl').read_bytes())
             from xdu import fittings
             fittings.install(s)

@@ -16,7 +16,7 @@ import shapely as geo
 
 from model_seams_check import (ROOT, DECOR, SKY, collision_brush, depth,
                                footprint, model_seams, ordinary, reader, visible)
-from xdu import ground_litter, scenario
+from xdu import chapters, ground_litter, scenario
 
 
 def decor(s):
@@ -150,7 +150,7 @@ def main():
     before, after, counts = Counter(), Counter(), Counter()
     minima = np.full(4, inf)
     longest = 0
-    for j in range(1, 16):
+    for j in chapters.IDS:
         s = pickle.loads((args.cache/f'xd_signal{j}.pkl').read_bytes())
         model_seams.install(s)
         inputs = contacts(s, read, args.details)

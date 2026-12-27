@@ -16,6 +16,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'src'))
+from xdu import chapters
 from xdu import transition_check as tc
 
 # Deliberately independent from the generator's constants and selection code.
@@ -91,10 +92,11 @@ def chapter(base, i, nav_dir=None):
     # Minimum tested clearance, with room for fractional NAV elevations.
     # In particular the boss gap may grow without suppressing ordinary mobs.
     zones = [('start', spawn, 1024, 150 if i == 1 else 0)]
+    ch = chapters.chapter(i)
     pairs = {}
     for change in entities['info_changelevel']:
         end = change['spawnflags'] == '0'
-        dest = i + (1 if end else -1)
+        dest = ch.following if end else ch.previous
         require(change['map'] == f'xd_signal{dest}', name, 'wrong transition', dest)
         landmark = change['landmark']
         marker = tc.one([e for e in entities['info_landmark'] if e['targetname'] == landmark], landmark)
@@ -120,7 +122,7 @@ def chapter(base, i, nav_dir=None):
                        if e['targetname'] == door], door)
         at = _threshold(prop, True)
         zones.append((door, at, 800 if end else 1024, 100))
-    require(set(pairs) == {j for j in (i-1, i+1) if 1 <= j <= 15}, name, 'missing transition')
+    require(set(pairs) == {j for j in (ch.previous, ch.following) if j in chapters.IDS}, name, 'missing transition')
     require(bool(rooms-starts) == (i != 15), name, 'unexpected end checkpoint')
 
     markers = entities['info_survivor_rescue']
@@ -171,11 +173,11 @@ def chapter(base, i, nav_dir=None):
 
 def check(base, nav_dir=None):
     total, pending = Counter(), {}
-    for i in range(1, 16):
+    for i in chapters.IDS:
         counts, pairs = chapter(base, i, nav_dir)
         if i > 1:
             landmark, bounds = pending[i]
-            other, previous = pairs[i-1]
+            other, previous = pairs[chapters.chapter(i).previous]
             require(landmark == other and max(abs(a-b) for a, b in zip(bounds, previous)) < 1.1,
                     i, 'mismatched transition', landmark, other, bounds, previous)
             total['transitions'] += 1

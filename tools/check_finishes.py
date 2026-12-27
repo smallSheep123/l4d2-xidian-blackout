@@ -76,6 +76,7 @@ FLOORS = {
     3: [(-5137,9062,5,'so_pier'),(-3632,6366,5,'so_pier'),(-5488,5194,0,'grass')],
     8: [(550,2374,5,'tile')],
     9: [(-1043,-1816,6,'tile'),(-1030,-1922,4,'deck'),(-5583,279,206,'carpet')],
+    11: [(-5024,-2278,6,'carpet')],
     12:[(-5040,-41,6,'lv_terrazzo')],
     13:[(3024,3895,6,'lv_terrazzo'),(2176,4839,6,'lv_terrazzo')]
 }
@@ -88,7 +89,7 @@ def run(maps):
         check = f.plane
         for a,b,z,t in FLOORS.get(n,()):
             check(3,z,(a+3,b+2,a+46,b+44),t)
-        expected={3:4,8:1,9:4,12:2,13:1}
+        expected={3:4,8:2,9:4,11:3,12:2,13:1}
         if n in expected:
             # Check every station that moved with the playable path, including
             # both axes of service counters and both finished paving heights.

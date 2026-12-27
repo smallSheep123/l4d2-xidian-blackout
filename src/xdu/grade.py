@@ -63,6 +63,21 @@ class Ground:
         for cellar in getattr(s,'underpasses',()):
             for opening in cellar['holes']:
                 clear[self.rect(*opening,MARGIN)]=False
+        # Some enclosed flights use nav_skip treads. Keep the same footprint
+        # excluded from the ground grid even when no ascent is exported.
+        clinic={stair for f in getattr(s,'upper',()) if f.get('_group')=='hospital'
+                for stair in f['stairs']}
+        for stair,gate in getattr(s,'stair_gates',{}).items():
+            x,y,dx,dy,w,n,run,_=stair
+            X,Y=x+dx*n*run,y+dy*n*run
+            if stair in clinic:
+                # The clinic's two stair doors open onto a short vestibule.
+                # Mask from the steel screen, leaving the last 16 HU ground
+                # cell in front of it on the same NAV as the ground floor.
+                assert (dx,dy)==(0,1) and 0<=gate[1]-y<run
+                y=gate[1]
+            a,b=abs(dy)*w/2,abs(dx)*w/2
+            clear[self.rect(min(x,X)-a,min(y,Y)-b,max(x,X)+a,max(y,Y)+b,MARGIN)]=False
         for l,b,z,r,t,H in extra:
             at=self.rect(l,b,r,t,MARGIN)
             clear[at]=False

@@ -472,8 +472,10 @@ def _booth(s, x, y, i):
         for v in (-12, 12):
             f.box(u-1.3, v-1.3, 0, u+1.3, v+1.3, 27, 'wc_metal')
     rim = []
-    for u, v, du, dv, count in ((-43, -17, 1, 0, 30), (43, -17, 0, 1, 12),
-                                 (43, 17, -1, 0, 30), (-43, 17, 0, -1, 12)):
+    # The sealed gallery is only visible at a distance. Keep the silhouette
+    # of the skirts with wider pleats, leaving room for the stair screens.
+    for u, v, du, dv, count in ((-43, -17, 1, 0, 22), (43, -17, 0, 1, 8),
+                                 (43, 17, -1, 0, 22), (-43, 17, 0, -1, 8)):
         for j in range(count):
             d = (86 if du else 34)*j/count
             k = 0 if not j else (1.7 if j % 2 else -.47)

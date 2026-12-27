@@ -11,6 +11,8 @@ from random import Random
 
 def paints():
     from . import handgoods,courier
+    from .last_bus import destination_board
+    yield 'signal__707',destination_board()
     yield from handgoods.paints()
     yield from courier.inks()
     # A dormant card reader stays behind after the folder has been taken.

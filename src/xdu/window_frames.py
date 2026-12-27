@@ -62,6 +62,13 @@ def runshape(cells,props):
     return (x,y,middle),('stack',body)
 
 
+@lru_cache(maxsize=1)
+def available():
+    """Names in the checked-in kit, including preassembled window stacks."""
+    with zipfile.ZipFile(BUNDLE) as pack:
+        return frozenset(json.loads(pack.read('frames.json')))
+
+
 def batches(s):
     """Share a single static submission across adjacent storeys.
 
@@ -89,7 +96,10 @@ def batches(s):
         while j<len(col):
             i=col[j]
             for cells,centre,shape in reversed(options[i]):
-                if len(cells)==1 or freq[shape]>=4:break
+                if len(cells)==1:break
+                # New sightlines expose combinations absent from the kit.
+                # Draw the same windows separately when a stack is unavailable.
+                if freq[shape]>=4 and (s.chapter not in (8,11) or key(shape) in available()):break
             yield dict(props[i],origin=centre,frame=shape,model=DIR+key(shape)+'.mdl',cells=cells)
             j+=len(cells)
 

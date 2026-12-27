@@ -11,6 +11,7 @@ from math import dist
 import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'src'),str(ROOT/'tools')]
+from xdu import chapters
 from xdu import missions,scenario,transition_check as tc,action_check as ac,direct
 from xdu.planning import Graph
 
@@ -21,9 +22,9 @@ ac.SCRIPTS=out
 def scene(i):
  return pickle.loads((base/f'xd_signal{i}.pkl').read_bytes())
 def prep():
- for stem in ('xd_signal15_field.nut','xd_signal15_finale.nut'):
+ for stem in missions.DIRECTOR_SCRIPTS:
   (out/stem).write_bytes((ROOT/'src/xdu'/stem).read_bytes())
- for i in range(1,16):
+ for i in chapters.IDS:
   s=scene(i)
   (out/f'relay_xd_signal{i}.nut').write_text(missions.script(s),encoding='utf8')
 def span(ps):
@@ -71,7 +72,7 @@ def joint(a,b):
   return [round(float(x),1) for x in p]
  flags=[]
  gap=dist(left(0),right(0))
- if (b.chapter!=a.chapter+1 or
+ if (b.chapter!=chapters.chapter(a.chapter).following or
      any(a.outgoing[k]!=b.incoming[k] for k in ('index','landmark','yaw')) or
      max(gap,dist(ca,cb),dist(left(0),ca),dist(right(0),cb))>1):
   flags.append('misaligned checkpoint')
@@ -138,7 +139,7 @@ def joints(load=None):
  if load is None:load=scene
  a=load(1)
  records=[]
- for i in range(2,16):
+ for i in chapters.IDS[1:]:
   b=load(i)
   item=joint(a,b)
   records.append(item)
@@ -146,7 +147,7 @@ def joints(load=None):
   # A crossing or a one-way loop may produce a small net distance without
   # backtracking. Show the location for review without failing on that alone.
   low=f"{closest['net_hu']}/{closest['walked_hu']}" if closest else 'n/a'
-  print('joint',i-1,'->',i,'gap',item['join_gap_hu'],'net',
+  print('joint',a.chapter,'->',i,'gap',item['join_gap_hu'],'net',
         [w['net_hu'] for w in item['windows']],'min net/walk',low,
         'reverse',item['reverse_run_hu'],
         *item['flags'],flush=True)
@@ -293,7 +294,7 @@ def route(i):
 if __name__=='__main__':
  parser=argparse.ArgumentParser(description=__doc__)
  parser.add_argument('--build',type=Path,default=ROOT/'build')
- parser.add_argument('--joints-only',action='store_true',help='Read only the 15 trial94 scene pickles')
+ parser.add_argument('--joints-only',action='store_true',help='Read only the playable trial94 scene pickles')
  args=parser.parse_args()
  b=args.build.resolve()
  base=b/'trial94'
@@ -305,7 +306,7 @@ if __name__=='__main__':
  (out/'joints.json').write_text(json.dumps(pairs,ensure_ascii=False,indent=2),encoding='utf8')
  if not args.joints_only:
   prep()
-  res=[route(i)for i in range(1,16)]
+  res=[route(i)for i in chapters.IDS]
   (out/'flow.json').write_text(json.dumps(res,ensure_ascii=False,indent=2,default=float),encoding='utf8')
   if any(a.get("flags") for a in res):raise SystemExit("A sample route failed")
  if any(p['flags'] for p in pairs):raise SystemExit("Check chapter joins in flow_review/joints.json")

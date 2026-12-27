@@ -27,7 +27,8 @@ FRAMES={
 }
 
 def paints():
-    from . import padlock
+    from . import padlock, stair_gates
+    yield 'stair_closed', stair_gates.sign()
     yield from padlock.paints()
     from .wire_art import wing
     yield 'scare_access_wing',wing()

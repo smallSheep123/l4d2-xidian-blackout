@@ -89,7 +89,7 @@ def location(s):
     if s.chapter==14:
         # Lower plate of the annex and four lift lobbies.
         add('海棠18　1F',(2496,-2148,5040,-462),-30,88)
-    for text,x,y,u,v in DISTRICT[s.chapter]:
+    for text,x,y,u,v in (area for i in s.ch.sectors for area in DISTRICT[i]):
         l,b=xy(x,y);r,t=xy(u,v)
         add(text,(l-ox,b-oy,r-ox,t-oy))
     return labels,zones

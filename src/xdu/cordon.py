@@ -48,7 +48,7 @@ def zone(s):
     def shifted(q):return box(*offset(ext(*q),-ox,-oy))
     masks=[s.guide.simplify(94,preserve_topology=False).buffer(RADIUS[s.chapter],quad_segs=2,
                                                       join_style=1)]
-    masks.extend(shifted(q).buffer(76,quad_segs=1) for q in POCKETS.get(s.chapter,()))
+    masks.extend(shifted(q).buffer(76,quad_segs=1) for sector in s.ch.sectors for q in POCKETS.get(sector,()))
     for x,y,w,d in s.cores.values():
         masks.append(box(x-w*.5-164,y-d*.5-164,x+w*.5+164,y+d*.5+164))
     for f in s.upper:

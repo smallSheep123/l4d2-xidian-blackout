@@ -158,12 +158,12 @@ def cases():
             QuietStreet()
             endCheck()
         """)
-    stacks("third floor optional",r"""
+    stacks("ground floor optional",r"""
         wall=true
         a.at=Vector(-1760,3720,0);tick()
-        bot.at=Vector(-2840,2520,110);tick()
+        bot.at=Vector(-2218,2100,6);tick()
         check(!readingChecked,"outside or bot")
-        b.at=Vector(-2870,2510,98);tick();tick(2.0)
+        b.at=Vector(-2218,2100,6);tick();tick(2.0)
         check(readingChecked && Fired("xd_reading_guest.SpawnZombie")==1,"one encounter")
         b.at=departure;tick(40);b.at=bot.at;tick()
         check(Fired("xd_reading_guest.SpawnZombie")==1,"no refill")
@@ -171,7 +171,7 @@ def cases():
     for name,setup in (('seen','wall=false'),('occupied','nearbyDanger=true'),
             ('close','bot.at=readingGuest'),('emergency','a.down=true'),
             ('director','Director.pending=8'),('vehicle','CarAlarm()')):
-        stacks(name,'wall=true;b.at=Vector(-2870,2510,98);'+setup+r"""
+        stacks(name,'wall=true;b.at=Vector(-2218,2100,6);'+setup+r"""
             tick()
             check(readingChecked && !Fired("xd_reading_guest.SpawnZombie"),"exposed or unsafe witch")
             wall=true;nearbyDanger=false;a.down=false;Director.pending=0;bot.at=departure

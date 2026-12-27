@@ -13,6 +13,7 @@ from PIL import Image
 from shapely import STRtree, Polygon, box, intersects_xy
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
+from xdu import chapters
 from xdu.action_check import lump
 from xdu.trail import JUNCTIONS, paint_all, path_samples
 
@@ -235,7 +236,8 @@ def density(s, at, counts):
     n = s.chapter
     ground = sum(m['face'] == 5 for m in s.trail)
     wall = len(s.trail) - ground
-    assert 0 < ground <= GROUND_CAP[n-1] and wall <= WALL_CAP.get(n, 0), (
+    sectors = chapters.chapter(n).sectors
+    assert 0 < ground <= sum(GROUND_CAP[k-1] for k in sectors) and wall <= sum(WALL_CAP.get(k, 0) for k in sectors), (
         'Route mark budget', n, ground, wall)
     assert Counter(m['site'] for m in s.trail) == Counter(JUNCTIONS[n]), (
         'Missing or duplicate junction', n)
@@ -361,6 +363,8 @@ def check(s, blob, counts, artwork=ROOT/'build/artwork'):
             target = np.array(r['exit'])
             if paint in ('left', 'right'):
                 assert (v[:2] @ target) * (1 if paint == 'right' else -1) > .61, what
+            elif paint == 'road':
+                assert u[:2] @ target > .98, what
             elif paint.startswith('wall'):
                 assert u[:2] @ target > .5, what
             elif paint == 'hook':
@@ -417,13 +421,13 @@ def main():
     if not artwork.exists():
         artwork = ROOT/'build/artwork'
     counts = Counter()
-    for k in range(1, 16):
+    for k in chapters.IDS:
         f = base / f'xd_signal{k}'
         with f.with_suffix('.pkl').open('rb') as src:
             s = pickle.load(src)
         check(s, f.with_suffix('.bsp').read_bytes(), counts, artwork)
         walk_marks(s,f.with_suffix('.bsp'),counts)
-    print('Checked physical marks on 15 maps', dict(counts))
+    print('Checked physical marks on',len(chapters.IDS),'maps',dict(counts))
 
 
 if __name__ == '__main__':

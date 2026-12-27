@@ -13,38 +13,93 @@ fuelOrphans <- {}
 fuelLast <- {}
 fuelCarried <- false
 fuelLive <- 0
-fuelSince <- 0.0
 lastPour <- -1.0
-tankRequest <- 0
-nextTank <- 0.0
+fuelSweep <- -1.0
+foreignFuel <- {}
+// Each pair is a total dispatch budget and the one nonstandard member
+// included in that budget. Never replenish a defeated attacker.
+fieldPacks <- [[6,"male_clown"],[8,"charger"],[8,"male_clown"]]
+fieldRound <- 0
+fieldWave <- 0
+fieldSent <- 0
+fieldNext <- 0.0
+
+function ClearPreviousFuel(now,finalSweep=false){
+    // A fast round restart can preserve a live emitter as well as its
+    // unnamed, thrown weapon. Do not reuse an emitter from the previous round.
+    if(radioReady || (!finalSweep && now<fuelSweep))return
+    if(fuelSweep<0.0){
+        EntFire("director","BeginScript","xd_signal15_approach")
+        EntFire("xd_progress","TurnOff")
+    }
+    fuelSweep=now+1.0
+    local stale=[],item=null
+    while((item=Entities.FindByClassname(item,"weapon_scavenge_item_spawn"))!=null){
+        local name=item.GetName()
+        if(name!=null && name.find("xd_can_")==0)stale.append(item)
+    }
+    while((item=Entities.FindByClassname(item,"weapon_gascan"))!=null){
+        local h=NetProps.GetPropEntity(item,"m_hOwnerEntity")
+        if(h!=null && h.IsValid() && h.GetClassname()=="player" && !h.IsDead())continue
+        local name=item.GetName(),p=item.GetOrigin()
+        if(name!=null && name!=""){
+            if(name.find("xd_can_")==0)stale.append(item)
+        }else if(NetProps.GetPropInt(item,"m_nSkin")>0 &&
+                 p.x>=fuelLimits[0] && p.x<=fuelLimits[2] && p.y>=fuelLimits[1] && p.y<=fuelLimits[3]){
+            stale.append(item)
+        }
+    }
+    // Finish both enumerations before removing a spawner or its child.
+    foreach(old in stale)if(old.IsValid())old.Kill()
+    if(stale.len())printl("[XD] removed previous fuel "+stale.len())
+}
 function Called(){
     if(exitState!=1)return
     exitState=2
     printl("[XD] radio call")
 }
+function PrepareFuel(i,home){
+    // A quick restart preserves the old can spawners but empties the
+    // point_templates. Create a new native emitter, with its own round's
+    // home and owner. Older script hosts can still use the map template.
+    try{
+        local e=SpawnEntityFromTable("weapon_scavenge_item_spawn",{
+            origin=home,angles=Vector(0,i*47,0),targetname="xd_can_"+i,
+            model="models/props_junk/gascan001a.mdl",skin=0,body=0,spawnflags=2,
+            disableshadows=1,solid=0,glowstate=0
+        })
+        if(e!=null && e.IsValid())return
+    }catch(error){printl("[XD] fuel creation failed "+error)}
+    EntFire("xd_refill"+i,"ForceSpawn")
+}
 function Depart(){
     if(exitState==1)Called()
     if(exitState!=2 || radioReady)return
+    ClearPreviousFuel(Time(),true)
     radioReady=true
     UpdateFocus()
     // Never claim a can brought into the field before our emitters fire.
     try{
         local can=null
         while((can=Entities.FindByClassname(can,"weapon_gascan"))!=null)
-            fuelInk[can.GetEntityIndex()]<-[can,false]
+            foreignFuel[can.GetEntityIndex()]<-can
     }catch(error){}
     EntFire("xd_progress","SetTotalItems",fuelNeed.tostring())
     EntFire("xd_progress","TurnOn","",0.05)
     ResetGuide()
-    CallWave()
-    foreach(i,home in fuelHomes)EntFire("xd_refill"+i,"ForceSpawn")
+    reserve=0
+    fieldNext=Time()+6.0
+    foreach(i,home in fuelHomes)PrepareFuel(i,home)
     EntFire("xd_can_*","SpawnItem","",0.08)
     EntFire("xd_can_*","TurnGlowsOn","",0.16)
     EntFire("xd_filler","StartGlowing")
-    fuelSince=Time()
     fuelCheck=Time()+0.65
     EntFire("xd_cue_refuel","ShowHint")
     printl("[XD] fuel run "+fuelNeed)
+}
+function ForeignCan(can){
+    local id=can.GetEntityIndex()
+    return (id in foreignFuel) && foreignFuel[id]==can
 }
 function FuelDone(){
     if(exitState!=2 || !radioReady || fuelCount>=fuelNeed)return
@@ -56,7 +111,6 @@ function FuelDone(){
     fuelCheck=lastPour+0.48
     Sound()
     printl("[XD] fuel poured "+fuelCount+"/"+fuelNeed)
-    foreach(i in tankMarks)if(i==fuelCount)tankRequest++
     if(fuelCount==fuelNeed){
         EntFire("xd_filler","StopGlowing")
         EntFire("xd_fuel_port","Kill")
@@ -64,11 +118,7 @@ function FuelDone(){
         RetireFuelOutlines()
     }
 }
-function TankEvent(now,team){
-    if(tankRequest<=0 || now<nextTank)return
-    nextTank=now+2.0
-    if(TankAlive())return
-    foreach(h in team)if(h.IsIncapacitated())return
+function FieldTank(team){
     local best=-1,weight=-1.0
     foreach(k,at in tankPlaces){
         local d=20000.0,sheltered=true
@@ -81,13 +131,94 @@ function TankEvent(now,team){
         local score=d+(sheltered ? 4700.0 : 0.0)+RandomFloat(0.0,980.0)
         if(score>weight){weight=score;best=k}
     }
-    if(best<0)return
+    if(best<0)return false
     EntFire("xd_fuel_tank"+best,"SpawnZombie")
-    printl("[XD] tank request "+fuelCount+" "+best)
-    tankRequest--
-    nextTank=now+36.0
+    printl("[XD] field tank "+(fieldRound+1)+" lane "+best)
+    return true
 }
 
+function FieldLane(team){
+    // Prefer cover and alternate NAV cells. A team spread across the
+    // open pitch may see all lanes. Keep any exposed entry well back.
+    local start=RandomInt(0,coves.len()-1),far=null,remote=null,reach=3400.0,checks=0
+    for(local j=0;j<coves.len();j++){
+        local p=coves[(start+j)%coves.len()]
+        if(p.x<fuelLimits[0] || p.x>fuelLimits[2] || p.y<fuelLimits[1] || p.y>fuelLimits[3] ||
+           p.z<0 || p.z>225 || Shelter(p) || (lastLane!=null && (lastLane-p).Length()<100))continue
+        local d=20000.0
+        foreach(h in team){
+            local gap=(p-h.GetOrigin()).Length()
+            if(gap<d)d=gap
+        }
+        if(d<630)continue
+        // The far corner of the courts has no nearby covered lane.
+        if(d>2100){
+            if(d<reach){remote=p;reach=d}
+            continue
+        }
+        local covered=true
+        foreach(h in team)if(!Hidden(h,p)){covered=false;break}
+        if(covered)return p
+        if(far==null && d>=1320)far=p
+        if(++checks>=18 && far!=null)break
+    }
+    return far!=null ? far : remote
+}
+
+function FieldFight(now,team){
+    if(exitState!=2 || !radioReady || fieldRound>=2 || now<fieldNext || team.len()==0)return
+    fieldNext=now+1.0
+    if(TankAlive())return
+    // Wait for the previous Tank to leave play, then give the team a
+    // recovery window. Never turn combat progress into an escape lock.
+    if(fieldWave<0){
+        fieldWave=0
+        fieldNext=now+16.0
+        return
+    }
+    foreach(h in team)if(h.IsIncapacitated() || h.IsDominatedBySpecialInfected()){
+        fieldNext=now+6.0
+        return
+    }
+    local near=0,z=null
+    while((z=Entities.FindByClassname(z,"infected"))!=null){
+        if(z.GetHealth()<=0)continue
+        foreach(h in team)if((z.GetOrigin()-h.GetOrigin()).Length()<1150){near++;break}
+        if(near>=(fieldSent==0?5:12))return
+    }
+    if(fieldWave==fieldPacks.len()){
+        if(!FieldTank(team))return
+        fieldRound++
+        fieldWave=-1
+        fieldNext=now+6.0
+        return
+    }
+    local lane=FieldLane(team)
+    if(lane==null)return
+    local pack=fieldPacks[fieldWave],name="xd_spawn"+(sequence%4)
+    if(fieldSent==2 && (pack[1]!="charger" || team.len()>1)){
+        if(pack[1]=="charger"){
+            local other=null
+            while((other=Entities.FindByClassname(other,"player"))!=null)
+                if(!other.IsSurvivor() && !other.IsDead() && other.GetZombieType()==6)return
+        }
+        name="xd_field_"+pack[1]
+    }
+    local spawn=Entities.FindByName(null,name)
+    if(spawn==null)return
+    spawn.SetOrigin(lane)
+    EntFire(name,"SpawnZombie")
+    sequence++
+    lastLane=lane
+    if(fieldSent==0)printl("[XD] field wave "+(fieldRound+1)+"/"+(fieldWave+1)+" size "+pack[0])
+    fieldSent++
+    fieldNext=now+0.5
+    if(fieldSent==pack[0]){
+        fieldSent=0
+        fieldWave++
+        fieldNext=now+17.0
+    }
+}
 
 function HomeOf(can,pos,unused,was,held=false){
     // Retail spawners usually create unnamed weapons. A player can
@@ -183,6 +314,7 @@ function TrackLooseFuel(){
     // cause twelve other outlines to interpolate across the field.
     local loose=[],can=null
     while((can=Entities.FindByClassname(can,"weapon_gascan"))!=null){
+        if(ForeignCan(can))continue
         local holder=NetProps.GetPropEntity(can,"m_hOwnerEntity")
         if(holder==null || !holder.IsValid())loose.append(can)
     }
@@ -220,6 +352,7 @@ function CheckFuel(now,humans,team){
     // appears first in the entity list. Resolve a new unnamed item last.
     local fresh=[],named=[],known=[],handles={}
     while((can=Entities.FindByClassname(can,"weapon_gascan"))!=null){
+        if(ForeignCan(can))continue
         local tracked=false
         foreach(i,old in fuelHandles)if(old==can){tracked=true;break}
         if(tracked)known.append(can)
@@ -421,21 +554,41 @@ function Finish(team=null){
     if(now-evacSince<(waitBot?1.5:0.5))return
     exitState=4
     EntFire("xd_radio","FinaleEscapeFinished")
-    EntFire("xd_stats","RollStatsCrawl","",2.0)
+    // Schedule stats independently so a missing prop or camera cannot stall victory.
+    EntFire("xd_last_bus","Trigger")
+    EntFire("xd_stats","RollStatsCrawl","",busStats)
     EntFire("xd_rescue","Disable")
     EntFire("xd_rescue_entry","Disable")
     EntFire("xd_cue_rescue","EndHint")
     EntFire("xd_hint","EndHint")
-    EntFire("xd_black","Fade")
+    EntFire("xd_black","Fade","",busFade)
     UpdateFocus()
+    // Keep the arriving team in the close-up. Switching visibility in
+    // this shot can leave client-side equipment visible without its owner.
+    EntFire("xd_story","RunScriptCode","Boarded()",busCut)
     printl("[XD] escape complete")
+}
+function Boarded(){
+    if(exitState!=4)return
+    local h=null
+    while((h=Entities.FindByClassname(h,"player"))!=null){
+        if(!h.IsSurvivor() || h.IsDead())continue
+        try{
+            NetProps.SetPropInt(h,"m_fEffects",NetProps.GetPropInt(h,"m_fEffects") | 32)
+            local inventory={}
+            GetInvTable(h,inventory)
+            foreach(k,w in inventory)if(w!=null && w.IsValid())
+                NetProps.SetPropInt(w,"m_fEffects",NetProps.GetPropInt(w,"m_fEffects") | 32)
+        }catch(error){printl("[XD] boarding visibility "+error)}
+    }
 }
 function Extraction(now,humans,team){
     if(exitState==1 || (exitState==2 && !radioReady)){
+        ClearPreviousFuel(now)
         Prompt(now,humans,"radio"+exitState,radioAt,exitState==1 ? "按 E 呼叫救援" : "按 E 确认呼叫")
     }else if(exitState==2){
         CheckFuel(now,humans,team)
-        TankEvent(now,team)
+        FieldFight(now,team)
     }else if(exitState==3)Finish(team)
 }
 

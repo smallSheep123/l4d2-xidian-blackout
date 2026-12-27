@@ -15,6 +15,7 @@ import numpy as np
 import shapely as geom
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+from xdu import chapters
 from xdu.surface_join import opaque, subtract, _cut
 
 
@@ -101,7 +102,7 @@ if __name__ == '__main__':
     options = ap.parse_args()
     exercise()
     count = size = failures = 0
-    for i in options.chapters or range(1,16):
+    for i in options.chapters or chapters.IDS:
         n,w,issues = check(options.maps/f'xd_signal{i}.bsp')
         print(i,n,'faces,',w,'world,',len(issues),'conflicts',*issues[:4])
         size += n

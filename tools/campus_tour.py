@@ -7,9 +7,13 @@ exporting the rendered canvas. This does not start Steam or edit artwork.
 from pathlib import Path
 import argparse
 import json
+import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'src'))
+from xdu import chapters
+BY_SECTOR = {i:ch for ch in chapters.CHAPTERS for i in ch.sectors}
 VIEWS = ROOT/'src/xdu/vistas.json'
 SOURCE = Path(__file__).with_name('campus_tour.html')
 
@@ -20,7 +24,7 @@ CHECK = """async (v)=>{
   const until=performance.now()+16000;
   while(performance.now()<until){
     await new Promise(done=>setTimeout(done,32));
-    const ok=!busy&&mode===v.ch&&Math.hypot(player.at[0]-x,player.at[1]-y)<.1
+    const ok=!busy&&mode===routeByIndex.get(v.ch).index&&Math.hypot(player.at[0]-x,player.at[1]-y)<.1
       &&Math.abs(player.yaw/rad-yaw)<.02&&Math.abs(player.pitch/rad+pitch)<.02;
     if(!ok)continue;
     const q=ground(...player.at);
@@ -63,8 +67,10 @@ def render(directory, points, cache):
 def export(directory,points,cache):
     assert json.loads((cache/'poses.json').read_text('utf8'))==points
     proof=json.loads((directory/'verification.json').read_text('utf8'))
-    assert len(points)==len({v['id'] for v in points}) and set(v['ch'] for v in points)==set(range(1,16))
-    rows=[dict(v,img=(cache/(v['id']+'.webp.txt')).read_text('ascii')) for v in points]
+    assert len(points)==len({v['id'] for v in points}) and {v['ch'] for v in points}==set(BY_SECTOR)
+    assert [m['name'] for m in proof['maps']]==[ch.name for ch in chapters.CHAPTERS]
+    rows=[dict(v,ch=BY_SECTOR[v['ch']].number,map=BY_SECTOR[v['ch']].index,
+               img=(cache/(v['id']+'.webp.txt')).read_text('ascii')) for v in points]
     db=dict(version=proof['version'],chapters=[s['title'] for s in proof['maps']],views=rows)
     html=SOURCE.read_text('utf8').replace('@@VIEWS@@',json.dumps(db,separators=(',',':'),ensure_ascii=False).replace('</','<\\/'))
     html=html.replace('@@MIB@@',str(round((directory/'preview.html').stat().st_size/2**20)))

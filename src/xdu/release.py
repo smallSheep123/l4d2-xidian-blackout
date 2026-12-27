@@ -23,9 +23,7 @@ def release(screens=None,target=OUT,level_dir=TRIALS,root=STAGE):
     missions.install(root)
     files=[root/'addoninfo.txt',root/'missions/xd_signal.txt',root/'addonimage.jpg']
     scripts=root/'scripts'/'vscripts'
-    files.extend([scripts/('xd_signal15_'+key+'.nut') for key in ('field','finale')])
-    files.append(scripts/'xd_signal9_escape.nut')
-    files.append(scripts/'xd_signal4_alarm.nut')
+    files.extend(scripts/name for name in missions.DIRECTOR_SCRIPTS)
     import reflections
     from . import watch, mission_focus, window_frames
     files.extend(mission_focus.assets(root))
@@ -33,7 +31,7 @@ def release(screens=None,target=OUT,level_dir=TRIALS,root=STAGE):
     files.extend(reflections.indoor_probes(root))
     for tex in assets.read():
         for ext in ('vtf','vmt'):files.append(images/(tex+'.'+ext))
-    for name in ('xd_signal','xd_signal_wide','maps/xd_signal',*['maps/xd_select'+str(c.index) for c in CHAPTERS]):
+    for name in ('xd_signal','xd_signal_wide','xd_signal_outro','maps/xd_signal',*['maps/xd_select'+str(c.index) for c in CHAPTERS]):
         for ext in ('vtf','vmt'):files.append(images/'vgui'/(name+'.'+ext))
     result={'version':missions.VERSION,'stages':len(CHAPTERS),'required_kills':0,'maps':[]}
     shapes=set()

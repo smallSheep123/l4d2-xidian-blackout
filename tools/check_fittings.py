@@ -10,6 +10,7 @@ import numpy as np
 from srctools.vpk import VPK
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
+from xdu import chapters
 from check_signs import World
 from check_window_frames import static_records,facing
 from xdu import uv,ironwork,window_frames as frame
@@ -108,11 +109,11 @@ def main():
         base=mission_focus.MESH+key
         facing(base,vpk[base+'.vvd'].read(),vpk[base+'.dx90.vtx'].read())
     cache={};total=Counter();locks=0
-    for n in range(1,16):
+    for n in chapters.IDS:
         stats,k=check(args.trials,vpk,n,cache)
         total.update(stats)
         locks+=k
-    assert locks==28 and total['sh_roller']>=56
+    assert locks==2*(len(chapters.IDS)-1) and total['sh_roller']>=56
     assert {'xydoor_0','xydoor_1','xydoor_2','sh_breaker','hl_fire','ep_bell',
             'lv_firedoor','lv_wardrobe','nt_keys0','rs_lobby','locker'}<=set(total)
     print('PASS',sum(total.values()),'mounted fittings,',len(total),'surfaces,',len(cache),

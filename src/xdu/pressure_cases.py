@@ -99,7 +99,7 @@ def cases():
         check(!paperLeft && !paperRun && Fired("xd_final_cut.Trigger")==1,"leftover pack")
     """)
     for protected in ('','b.held=true','Director.pending=5','a.at=departure;b.at=departure'):
-        checks.append((7,'road / '+protected,INTRO+r"""
+        checks.append((8,'road / '+protected,INTRO+r"""
             a.at=coves[coves.len()/2];b.at=a.at;bot.at=a.at
             wall=true;nextRush=0.0;nextSpawn=0.0
             """+protected+r"""

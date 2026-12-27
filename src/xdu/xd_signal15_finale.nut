@@ -4,9 +4,14 @@ DirectorOptions <- {
     A_CustomFinale_StageCount = 1
     A_CustomFinale1 = 3
     A_CustomFinaleValue1 = "xd_signal15_field"
-    CommonLimit = 26
-    MaxSpecials = 3
-    SpecialRespawnInterval = 23
+    ProhibitBosses = true
+    EscapeSpawnTanks = false
+    TankLimit = 1
+    MaxSpecials = 0
+    CommonLimit = 16
+    HordeEscapeCommonLimit = 8
+    MobSpawnSize = 0
+    MobMaxPending = 0
 }
 function OnBeginCustomFinaleStage(n,t){
     printl("[XD] director stage "+n+" type "+t)

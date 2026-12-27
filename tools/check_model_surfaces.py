@@ -13,10 +13,14 @@ from functools import lru_cache
 from pathlib import Path
 import re
 import struct
+import sys
 
 from srctools import Keyvalues
 from srctools.keyvalues import KeyValError
 from srctools.vpk import VPK
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'src'))
+from xdu import chapters
 
 
 STATIC = struct.Struct('<6f3H2Bi6f8BI')   # L4D2 static prop v9
@@ -204,7 +208,7 @@ def check(game, build, addon=None):
         build = build / 'trial94'
     if (build / 'maps').is_dir():
         build = build / 'maps'
-    for chapter in range(1, 16):
+    for chapter in chapters.IDS:
         path = build / f'xd_signal{chapter}.bsp'
         try:
             for model, skin, body, pos in placements(path.read_bytes()):
@@ -295,7 +299,7 @@ def check(game, build, addon=None):
 
     for row in failures:
         print(row)
-    print(f"Maps {counts['maps']}/15, placements {counts['placements']}, models {len(uses)}, "
+    print(f"Maps {counts['maps']}/{len(chapters.IDS)}, placements {counts['placements']}, models {len(uses)}, "
           f"materials {len(materials)}, texture refs {len(textures)}, "
           f"inactive findings {counts['inactive']}, active findings {len(failures)}")
     return failures

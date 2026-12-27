@@ -173,6 +173,9 @@ def install(s,free=False):
         if j in taken:continue
         if len(props)>=cap:break
         _,oi,i,spec,origin,limit=rows[rid]
+        # In the joined sectors keep the facade texture where the original
+        # model kit has no matching reveal. Do not stretch a different mesh.
+        if not free and s.chapter in (8,11) and frames.key(spec) not in frames.available():continue
         props.append(dict(kind='fascia',frame=spec,model=frames.DIR+frames.key(spec)+'.mdl',
                           origin=origin,yaw=ANGLE[i],wall=oi,side=i))
     s.bay_report=dict(considered=len(rows),clear=len(ids)-len(taken),built=len(props),

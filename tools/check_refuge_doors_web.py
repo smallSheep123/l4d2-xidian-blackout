@@ -36,7 +36,8 @@ CHECK=r"""async()=>{
    assert(d.meets(d.x+44*a+5*b,d.y+44*b-5*a,.1),"handle missing");
  };
  await enter(1);
- for(let n=1;n<=15;n++){
+ for(const row of db.route){
+   const n=row.index;
    paused=true;keys.clear();
    assert(mode===n,"unexpected level");
    const red=grids[0].checkpointDoors;
@@ -132,20 +133,20 @@ CHECK=r"""async()=>{
    for(let j=0;j<30&&!busy&&mode===n;j++)tick(d,1);
    assert(d.angle===0&&!d.pending,"did not close");
    for(let k=0;k<400&&busy;k++)await new Promise(resolve=>setTimeout(resolve,25));
-   assert(mode===n+1&&!busy,"no transfer");
+   assert(mode===db.route[row.number].index&&!busy,"no transfer");
    result.transfers++;
  }
- assert(result.leaves===28&&result.transfers===14&&result.blocked===8,"coverage");
+ assert(result.leaves===24&&result.transfers===12&&result.blocked===8,"coverage");
  return result;
 }"""
 
 
 def offline(trials):
     sys.path.insert(0,str(ROOT/'src'))
-    from xdu import visit
+    from xdu import chapters,visit
     keys,_=visit.textures()
     data=[]
-    for i in range(1,16):
+    for i in chapters.IDS:
         s=pickle.loads((trials/f'xd_signal{i}.pkl').read_bytes())
         stream=gzip.decompress(visit.Mesh(keys).prepare(s,True).bytes())
         vf,ni,n=struct.unpack_from('<III',stream)
@@ -168,7 +169,7 @@ def offline(trials):
     code+=(JS/'renderer.js').read_text('utf8').split('function bytes(')[0]
     code+=(JS/'walk.js').read_text('utf8').split('const amber=')[0]
     code+="""
-    view={async overlay(n){this.extra={info:data[n-1][1],cans:Array.from({length:13},()=>[])};return true;}};
+    view={async overlay(n){this.extra={info:data[routeByIndex.get(n).number-1][1],cans:Array.from({length:13},()=>[])};return true;}};
     ("""+CHECK+""")().then(result=>{clearTimeout(prompt.handle);console.log(JSON.stringify(result));})
     .catch(error=>{console.error(error);process.exit(1);});
     """

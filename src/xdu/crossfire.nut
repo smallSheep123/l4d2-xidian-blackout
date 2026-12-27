@@ -13,7 +13,9 @@ function CrossZone(p){
     if(chapter==3)return p.x>=-3200 && p.x<=-1920 && p.y>=5240 && p.y<=6450
     if(chapter==6)return p.y>=-2400 && p.y<=-1810 && p.x>=-7906 && p.x<=-1720
     if(chapter==8)return p.x>=-2580 && p.x<=-520 && p.y>=2010 && p.y<=2580
-    if(chapter==10)return p.y>=1100 && p.y<=1640 && p.x>=-5202 && p.x<=1902
+    // Xinyuan now shares the hospital's local frame. Don't start a new
+    // ambush on a return trip after someone has collected the aid case.
+    if(chapter==11)return progress==0 && p.y>=-5220 && p.y<=-4680 && p.x>=-10178 && p.x<=-3074
     return false
 }
 function PatrolReady(now,team){
@@ -28,7 +30,7 @@ function QuietEnd(now){
     if(nextRush<now+13.0)nextRush=now+13.0
 }
 function PatrolTick(now,humans,team){
-    if(crossPhase==3 || (chapter!=1 && chapter!=3 && chapter!=6 && chapter!=8 && chapter!=10))return
+    if(crossPhase==3 || (chapter!=1 && chapter!=3 && chapter!=6 && chapter!=8 && chapter!=11))return
     if(crossPhase==0){
         foreach(h in humans){
             if(h.IsDominatedBySpecialInfected() || !CrossZone(h.GetOrigin()))continue
@@ -48,14 +50,14 @@ function PatrolTick(now,humans,team){
         }
         if(!PatrolReady(now,team)){QuietEnd(now);return}
         reserve=0
-        crossKind=chapter==10?"court":(chapter==8?"stacks":(chapter==6?"track":"east"))
+        crossKind=chapter==11?"court":(chapter==8?"stacks":(chapter==6?"track":"east"))
         crossStart=now
         crossPhase=1
-        crossEnd=now+(chapter==10?24.0:8.0)
+        crossEnd=now+(chapter==11?24.0:8.0)
         crossNext=now+0.65
-        crossLeft=chapter==1?5:(chapter==10?10:7)
+        crossLeft=chapter==1?5:(chapter==11?10:7)
         if(team.len()<4)crossLeft-=2
-        if(chapter==10){
+        if(chapter==11){
             EntFire("xd_cue_court","ShowHint")
             EntFire("xd_court_pa","PlaySound")
             EntFire("xd_court_pa","StopSound","",2.1)
@@ -73,19 +75,19 @@ function PatrolTick(now,humans,team){
     foreach(h in humans){
         local at=h.GetOrigin()
         if(Shelter(at) || h.IsDominatedBySpecialInfected())continue
-        if(chapter==10 && (at.y<740 || at.y>4550 || at.x>1340 || fabs(at.z)>88))continue
+        if(chapter==11 && (at.y< -5580 || at.y> -1770 || at.x> -3636 || fabs(at.z)>88))continue
         if(h==crossLead){active=h;break}
-        if(chapter==10 || CrossZone(at))active=h
+        if(chapter==11 || CrossZone(at))active=h
     }
     if(active==null || !PatrolReady(now,team)){QuietEnd(now);return}
     crossLead=active
-    if(chapter==10 && crossPhase==1 && now>=crossStart+11.0){
+    if(chapter==11 && crossPhase==1 && now>=crossStart+11.0){
         crossPhase=2
         crossLeft=team.len()==4?8:5
         printl("[XD] court second flank")
     }
     if(crossLeft<=0){
-        if(chapter!=10 || crossPhase==2)QuietEnd(now)
+        if(chapter!=11 || crossPhase==2)QuietEnd(now)
         return
     }
     if(SendCommon(now,team,active.GetOrigin(),false,false,true))crossLeft--

@@ -107,7 +107,7 @@ class CheckpointDoor extends CampusDoor {
       y>=b+bodyRadius&&y<=t-bodyRadius&&z>=base-.5&&z+player.height+8<=roof+.1;
   }
   ready(){
-    return this.entry&&mode>0&&mode<15&&!busy&&retry<=0&&seconds<=0&&
+    return this.entry&&mode>0&&chapter.number<db.route.length&&!busy&&retry<=0&&seconds<=0&&
       !phase()&&!toyPending()&&(!chapter.access||accessOpen&&view.movers.xd_lane_gate?.[2]<-1000);
   }
   usable(){
@@ -171,7 +171,7 @@ class CheckpointDoor extends CampusDoor {
     if(this.angle!==0)return false;
     this.pending=false;
     interact=null;
-    enter(mode+1);
+    enter(db.route[chapter.number].index);
     return true;
   }
   offer(){
@@ -463,15 +463,12 @@ const nearest=(points,where)=>points.reduce((best,p,i)=>dist(where,p)<best.d?{i,
 const phase=()=>mode?chapter.tasks[step]:null;
 // Keep the measured room centre for floor and doorway tests. Its map pin
 // and the G shortcut point at the actual mascot on the case.
-const mascotTask=(ch,t)=>ch.number===14&&ch.roo&&t===ch.tasks[0];
-// The map-only edition skips the WebGL renderer where receiptSlot lives.
-// Keep one stable object for chart hit testing in both editions.
-const casePin=typeof receiptSlot==="undefined"?plus(db.route[8].tasks.find(t=>t.act==="escape").pos,[72,0,57]):receiptSlot;
+const mascotTask=(ch,t)=>ch.index===14&&ch.roo&&t===ch.tasks[0];
 // Marks are the actual interactables. G and the gallery put the viewer
 // on the use side, never inside the counter, lock or receiving trolley.
 function taskPin(ch,t){
   if(mascotTask(ch,t))return ch.roo;
-  if(t.act==="escape"&&ch.number===9)return casePin;
+  if(t.act==="escape"&&ch.index===9)return receiptSlot;
   return ({alarm:ch.street?.pos,lock:ch.access?.pos,aid:ch.aidbox?.home,
     triage:ch.aidbox?.drop,parcel:ch.mail})[t.act]??t.panel??t.pos;
 }
@@ -552,7 +549,7 @@ function refreshTask(){
   if(toyPending()){
     goal={text:"707 左室的袋鼠肥嘟嘟",hint:"海棠18号楼七层　靠近袋鼠按 E 带走",pos:chapter.roo,act:"room"};
   }else goal=phase()??(gas?fuelTarget():{text:"进安全屋集合",hint:mode===14?"出门左转沿南廊向西　从西南角下楼，沿海棠7号楼和10号楼之间的路往西走":"走进安全屋　回身按 E 关门",pos:chapter.end,act:"change"});
-  const title=fmt(mode)+"　"+chapter.name;
+  const title=fmt(chapter.number)+"　"+chapter.name;
   $("chapter").textContent=title;
   if(detailView && detailView.mode===mode){
     $("kind").textContent="建筑近景";
@@ -723,7 +720,7 @@ function objectiveAction(t){
 function placeCan(id,p){
   gas.spots[id]=p;
   const row=view.extra.cans[id];
-  row[0]=p[0];row[1]=p[1];row[2]=p[2]-5;row[3]=1;
+  row[0]=p[0];row[1]=p[1];row[2]=p[2]-5;row[3]=gas.live?1:0;
 }
 function dropCan(){
   if(!gas||gas.held===null||player.fly)return;
@@ -778,11 +775,12 @@ function updateGas(){
   const f=chapter.fuel;
   if(!gas.live){
     if(proximity(f.receiver,112,123))useAction("E","使用电台",()=>{
-      gas.live=true;dirt=true;refreshTask();
+      for(const row of view.extra.cans)row[3]=1;
+      gas.live=true;view.shadowDirty=dirt=true;refreshTask();
     });
   }else if(gas.complete){
     if(!gas.finished&&!player.fly&&f.boarding.some(b=>player.at.every((v,i)=>v>=b[i]&&v<=b[i+3]))){
-      prompt("已完成 15 章路线演练　联机时请等队友到军车旁集合",6);
+      prompt("已完成全部章节路线演练　联机时请等队友到军车旁集合",6);
       gas.finished=true;openMap();
     }
   }else if(gas.held!==null){
@@ -929,12 +927,13 @@ async function surveySpot(i){
   teleport(at,yaw,pitch,false);
 }
 async function enter(n,place=-1,pt=null){
+  if(n)n=routeByIndex.get(n).index;
   const current=++transition;busy=true;
   const changed=!chapter||n!==mode;
   try{
     if(changed&&!await view.overlay(n))return;
     if(current!==transition)return;
-    mode=n;chapter=db.route[Math.max(mode-1,0)];
+    mode=n;chapter=routeByIndex.get(n)??db.route[0];
     grids.length=0;
     grids.push(mode?new Solids(view.extra.info):campusGrid);
     placeIndex=place;
@@ -965,7 +964,7 @@ function previewEscort(next){
 // These human-height bookmarks use world coordinates from the chapter mesh.
 // Entering from the gallery restores only the relevant optional interaction.
 function visitVista(v,matchLight=false){
-  if(!v||v.ch!==mode)return;
+  if(!v||routeByIndex.get(v.ch)?.index!==mode)return;
   if(v.pin==="door"||v.pin==="alarm")visitPin(v.pin);
   const [x,y,z,a,b]=v.pos;
   teleport([x,y,z],a*rad,-b*rad,true);
@@ -979,8 +978,15 @@ function faceTask(t){
   logic(0);dirt=true;
 }
 function visitPin(key,i=0){
-  if(key.startsWith("view-")){
-    visitVista(db.vistas?.find(s=>s.ch===mode&&s.id===key.slice(5)));
+  // Old upstairs bookmarks now share reachable views with the walking tour.
+  const vista=key.startsWith("view-")?key.slice(5):({
+    "1-meet":"adminentry","1-lounge":"button",
+    "8-bclass":"class","8-room":"lib",
+    "11-room":"rig","11-rig":"rig","11-desk":"outpatient","11-ward":"ward",
+    "14-meal":"htfood"
+  })[mode+"-"+key];
+  if(vista){
+    visitVista(db.vistas?.find(s=>routeByIndex.get(s.ch)?.index===mode&&s.id===vista));
     return;
   }
   const ch=chapter;
@@ -989,7 +995,7 @@ function visitPin(key,i=0){
   const fixtures={
     "5-shutter":[13668,8499,6,55,-9],
     "5-breaker":[7256,18355,6,150,3],
-    "10-handle":[37900,35738,6,135,-10]
+    "11-handle":[37900,35738,6,135,-10]
   };
   const pose=fixtures[mode+"-"+key];
   if(pose){
@@ -1034,25 +1040,15 @@ function visitPin(key,i=0){
     else if(phase())prompt("还有任务未完成　按 G 到当前目标附近");
   }else if(key==="printer"&&ch.printer){
     p=ch.printer.at;q=ch.printer.pos;down=-.393;
-  }else if(key==="meet"&&mode===1){
-    p=[40686,25417,778];q=[41175,25527,838];down=-.09;
-  }else if(key==="lounge"&&mode===1){
-    p=[40966,25633,934];q=[41213,25440,982];down=-.111;
   }else if(key==="alumni"&&mode===1){
-    p=[40929,27582,310];q=[40921,26755,366];down=-.094;
+    p=[40929,27582,5];q=[40921,26755,69];
   }else if(key==="kit"&&ch.cabinet){
-    p=plus(ch.cabinet.at,mode===10?[0,30,0]:[-30,0,0]);
+    p=plus(ch.cabinet.at,[-30,0,0]);
     q=ch.cabinet.pos;down=.004;
-  }else if(key==="rig"&&mode===10){
-    p=[41225,31427,778];q=[41032,31375,838];down=-.1745;
-  }else if(key==="ward"&&mode===11){
-    p=[43932,46380,466];q=[43772,46380,520];down=-.127;
   }else if(key==="gallery"&&mode===8){
     p=[17838,26436,9];q=plus(p,[290,0,64]);down=0;
   }else if(key==="atrium"&&mode===8){
     p=[21177,26400,8];q=plus(p,[290,168,230]);down=.66;
-  }else if(key==="desk"&&mode===11){
-    p=[44643,45732,154];q=[44585,45579,198];down=-.105;
   }else if(key==="west"&&mode===2){
     p=[40590,11592,6];q=[40994,11886,115];down=.208;
   }else if(key==="plant"&&mode===2){
@@ -1077,19 +1073,12 @@ function visitPin(key,i=0){
     q=ch.fuel.receiver;p=plus(q,[15,-80,-55]);down=-.12;
   }else if(key==="field"&&ch.fuel){
     p=[278,44150,192];q=[1750,43643,26];down=-.14;
-  }else if(key==="meal"&&[5,12,14].includes(mode)){
+  }else if(key==="meal"&&[5,12].includes(mode)){
     const meal={
       5:[[12334,17152,6],129,0],
-      12:[[31924,41924,6],112,-3],
-      14:[[14144,45668,206],152,-3]
+      12:[[31924,41924,6],112,-3]
     }[mode];
     p=meal[0];q=plus(p,[190*Math.cos(meal[1]*rad),190*Math.sin(meal[1]*rad),0]);down=meal[2]*rad;
-  }else if(key==="room"&&[7,8,10].includes(mode)){
-    let yaw=0;
-    if(mode===7){p=[14688,29664,310];yaw=0;down=.025;}
-    if(mode===8){p=[18452,26355,310];yaw=-35;down=-.065;}
-    if(mode===10){p=[40223,31204,310];yaw=124;down=-.14;}
-    q=plus(p,[170*Math.cos(yaw*rad),170*Math.sin(yaw*rad),0]);
   }else if(key==="mural"&&ch.mural){
     p=ch.mural.view;q=ch.mural.wall;down=Math.atan2(q[2]-p[2]-64,xyDistance(p,q));
   }else if(mode===14&&["room","twin","balcony","clockview","foyer","vanity","stalls","wc","window","leftwc","rightwc"].includes(key)){
@@ -1114,13 +1103,13 @@ function visitPin(key,i=0){
     p=plus(q,[a[0]*96,a[1]*96,-75]);
     down=Math.atan2(q[2]-p[2]-64,96);
   }else if(key==="stacks"&&ch.stacks){
-    q=ch.stacks.note;p=plus(q,[55,-120,310-q[2]]);down=-.06;
+    q=ch.stacks.note;p=plus(q,[55,-120,6-q[2]]);down=-.06;
   }else if(key==="optics"&&ch.stacks){
-    q=ch.stacks.cache;p=plus(q,[51,6,310-q[2]]);down=-.33;
+    q=ch.stacks.cache;p=plus(q,[51,6,6-q[2]]);down=-.33;
   }else if(key==="books"||key==="bell"){
     if(!ch.bonus.length)return;
     q=ch.bonus[0].pos;
-    p=mode===8?plus(q,[63,0,309-q[2]]):plus(q,[0,-61,6-q[2]]);
+    p=mode===8?plus(q,[63,0,6-q[2]]):plus(q,[0,-61,6-q[2]]);
     down=-.15;
   }else if(key==="dial"&&mode===9){
     p=[26370,29760,0];q=[25642,30131,2160];down=58*rad;
@@ -1169,7 +1158,7 @@ const amber="#c6b18a",mist="#91b2b0",alert="#bd8278",green="#a4b190",paper="#ece
 // its first objective, with no progress or height inherited from this one.
 function mapObjective(ch){
   if(!ch)return null;
-  const live=!mapOnly&&ch===chapter&&mode===ch.number;
+  const live=!mapOnly&&ch===chapter&&mode===ch.index;
   const i=live?step:ch.required[0],t=ch.tasks[i];
   let q=ch.end,act="change",label="进安全屋",floor="";
   if(ch.fuel){
@@ -1181,7 +1170,7 @@ function mapObjective(ch){
   }else if(t){
     act=t.act;q=taskPin(ch,t);
     label=taskNames[act]||({timer:"礼仪广场取稿",confirm:"E 楼一层西穿堂通电",escape:"南侧林道交稿",
-      room:"七层 707 左室带走肥嘟嘟",switch:ch.number===2?"终南游泳馆地下设备层排水":"行政楼一层南厅送电"})[act]||t.text;
+      room:"七层 707 左室带走肥嘟嘟",switch:ch.index===2?"终南游泳馆地下设备层排水":"行政楼一层南厅送电"})[act]||t.text;
     // The plaza is almost level with the building. Explicitly indicate the
     // through-passage floor even before the player reaches the E wing.
     if(live&&!player.fly&&(act==="confirm"||Math.abs(t.pos[2]-player.at[2])>90))
@@ -1238,12 +1227,12 @@ function catalog(){
     if(contains(key,phrase))return true;
     return labels.some(row=>row.some(x=>contains(key,x))&&row.some(x=>contains(x,phrase)));
   }
-  const choices=(a.tab?db.route:db.places).map((p,k)=>({id:k+a.tab,title:a.tab?p.name:p[0],p}))
+  const choices=(a.tab?db.route:db.places).map((p,k)=>({id:a.tab?p.index:k,title:a.tab?p.name:p[0],p}))
     .filter(({title})=>a.tab||match(title));
   a.search=choices;
   for(const {id,title,p} of choices){
     const b=button("");b.dataset.idx=id;
-    const n=document.createElement("span");n.textContent=fmt(a.tab?id:id+1);
+    const n=document.createElement("span");n.textContent=fmt(a.tab?p.number:id+1);
     b.append(n,document.createTextNode(title));b.classList.toggle("active",id===a.select);
     b.onclick=()=>selectSite(id);
     b.ondblclick=()=>goSelected();
@@ -1275,15 +1264,13 @@ function centerAt(p,span=7700){
   a.x=p[0];a.y=p[1];a.unit=Math.min(a.w,a.h)/span;mapDraw();
 }
 const closeups={
-  1:[["board","导览图"],["mural","留言墙"],["printer","补打回执"],["alumni","校友之家"],["meet","602 会议室"],["lounge","职工之家"],["door","安全屋"]],
+  1:[["board","导览图"],["mural","留言墙"],["printer","补打回执"],["alumni","校友之家一层"],["door","安全屋"]],
   2:[["west","终南馆外"],["pool","比赛池"],["train","训练池"],["rail","池底扶梯"],["plant","泵房"],["access","路闸"]],
   5:[["lock","北门黄铜锁"],["meal","丁香餐厅"],["shutter","卷帘锁闩"],["breaker","值班室配电箱"]],
   4:[["alarm","联防消音箱"]],
-  7:[["room","B 楼大教室"]],
-  8:[["gallery","一层展廊"],["atrium","圆厅"],["books","还书口"],["room","借阅区"]],
+  8:[["bclass","B 楼一层"],["gallery","一层展廊"],["atrium","圆厅"],["books","还书口"],["room","一层借阅区"]],
   9:[["dial","钟楼"],["paper","取稿处"],["timeout","超时过场（含闪光）"]],
-  10:[["room","G 楼教室"],["rig","天线实验台"],["kit","七楼应急柜"],["handle","信远教室门锁"]],
-  11:[["aid","西药房"],["triage","雨棚推床"],["desk","二楼门诊"],["ward","四楼护士站"],["kit","四楼应急柜"]],
+  11:[["rig","G 楼一层"],["handle","信远教室门锁"],["aid","西药房"],["triage","雨棚推床"],["kit","一楼应急柜"]],
   12:[["bell","取餐铃"],["meal","竹园餐厅"]],
   13:[["pack","驿站包裹"]],
   14:[["lift","东南电梯"],["foyer","套间入口"],["room","左室门口"],["toy","肥嘟嘟"],["balcony","朝向阳台"],["clockview","阳台看钟楼"],["twin","右室"],["vanity","共用洗漱台"],["stalls","两间淋浴"],["wc","尽头窗户"],["leftwc","左侧厕所门"],["rightwc","右侧厕所门"],["meal","海棠餐厅"]],
@@ -1291,7 +1278,7 @@ const closeups={
 };
 for(const point of db.vistas??[]){
   if(point.pin||["community","lane","wc"].includes(point.id))continue;
-  (closeups[point.ch]??=[]).push(["view-"+point.id,point.title]);
+  (closeups[routeByIndex.get(point.ch).index]??=[]).push(["view-"+point.id,point.title]);
 }
 function renderCloseups(id){
   const el=$("views");el.replaceChildren();
@@ -1305,28 +1292,29 @@ function renderCloseups(id){
 }
 function chapterGuide(ch){
   if(ch.fuel)return "西看台呼叫救援　白色轮廓是未动过的油桶　橘色是放下的油桶　加满 13 桶后去西北门";
-  const live=!mapOnly&&mode===ch.number;
-  if(live&&accessOpen&&ch.number!==14)return ch.number===13?"已取回 707 的包裹　往西穿过新综去安全屋":"路闸已打开　前往安全屋集合";
-  if(ch.number===1)return "穿过校友之家　到行政楼一楼南厅按 E 送电开闸";
-  if(ch.number===2)return "从终南游泳馆下到地下设备层　按 E 启动排水泵　从南口上楼";
-  if(ch.number===4)return "赶到家属区街角　按 E 关闭联防警报后从小区出口撤离";
-  if(ch.number===5)return "穿过丁香14号楼中庭　对准北门左侧黄铜锁单击鼠标左键　再去丁香餐厅";
-  if(ch.number===11)return live&&phase()?.act==="triage"?taskHint(ch,phase()):"进校医院一楼西药房自动背上药箱　穿过侧门从北门出去　靠近雨棚下的推床交接开闸";
-  if(ch.number===13)return "到老综北二楼快递站按 E 取回 707 的包裹　再往西穿过新综";
-  if(ch.number===9)return "取稿后限时 @@PAPER_TIME@@　到 E 楼西穿堂送电、交稿，全队撤过南线　尸潮持续到安全屋";
-  if(ch.number===14)return mode===14&&collected.toy?"已带上肥嘟嘟　出门左转沿南廊往西走　从西南角下楼，沿海棠7号楼和10号楼之间的路往西走":"从东院口进海棠18号楼　东南角乘梯到七层　进 707 左室按 E 带走袋鼠肥嘟嘟　从西南角下楼";
+  const live=!mapOnly&&mode===ch.index;
+  if(live&&accessOpen&&ch.index!==14)return ch.index===13?"已取回 707 的包裹　往西穿过新综去安全屋":"路闸已打开　前往安全屋集合";
+  if(ch.index===1)return "穿过校友之家　到行政楼一楼南厅按 E 送电开闸";
+  if(ch.index===2)return "从终南游泳馆下到地下设备层　按 E 启动排水泵　从南口上楼";
+  if(ch.index===4)return "赶到家属区街角　按 E 关闭联防警报后从小区出口撤离";
+  if(ch.index===5)return "穿过丁香14号楼中庭　对准北门左侧黄铜锁单击鼠标左键　再去丁香餐厅";
+  if(ch.index===11)return live&&phase()?.act==="triage"?taskHint(ch,phase()):"进校医院一楼西药房自动背上药箱　穿过侧门从北门出去　靠近雨棚下的推床交接开闸";
+  if(ch.index===13)return "到老综北二楼快递站按 E 取回 707 的包裹　再往西穿过新综";
+  if(ch.index===9)return "取稿后限时 @@PAPER_TIME@@　到 E 楼西穿堂送电、交稿，全队撤过南线　尸潮持续到安全屋";
+  if(ch.index===14)return mode===14&&collected.toy?"已带上肥嘟嘟　出门左转沿南廊往西走　从西南角下楼，沿海棠7号楼和10号楼之间的路往西走":"从东院口进海棠18号楼　东南角乘梯到七层　进 707 左室按 E 带走袋鼠肥嘟嘟　从西南角下楼";
   return ch.guidance||"跟随主路前往安全屋，沿线房间可自由探索";
 }
 function selectSite(id,fit=true){
+  if(mapState.tab)id=routeByIndex.get(id).index;
   const a=mapState;a.select=id;a.at=null;a.focusFuel=null;
   $("mapDesc").dataset.chapter=a.tab?id:0;
   $("go").disabled=mapOnly;renderCloseups(a.tab?id:0);
   for(const el of $("choices").children)el.classList.toggle("active",Number(el.dataset.idx)===id);
   if(a.tab){
-    const ch=db.route[id-1],line=ch.route.concat(ch.fuel?fuelSpots(ch.fuel):[],ch.tasks.map(t=>t.pos));
+    const ch=routeByIndex.get(id),line=ch.route.concat(ch.fuel?fuelSpots(ch.fuel):[],ch.tasks.map(t=>t.pos));
     if(!mapOnly&&mode===id)line.push(player.at);
     const xs=line.map(p=>p[0]),ys=line.map(p=>p[1]);
-    $("mapName").textContent="第 "+fmt(id)+" 章　"+ch.name;
+    $("mapName").textContent="第 "+fmt(ch.number)+" 章　"+ch.name;
     routePicked=null;
     $("mapDesc").textContent=chapterGuide(ch);
     $("go").textContent=mode===id?"从本章起点重走":"从本章起点进入";
@@ -1344,7 +1332,7 @@ function selectSite(id,fit=true){
 function showDetail(i){
   const a=mapState;if(!a.tab)return;
   a.focusFuel=null;
-  const ch=db.route[a.select-1],t=ch.tasks[i];
+  const ch=routeByIndex.get(a.select),t=ch.tasks[i];
   const p=t?taskPin(ch,t):ch.end;
   $("mapName").textContent=t?(ch.required.includes(i)?ch.required.indexOf(i)+1:ch.optional?.includes(i)?"探索":"地标")+"　"+(mascotTask(ch,t)?"707 左室的袋鼠肥嘟嘟":t.text):ch.fuel?"西北出口":"安全屋";
   const desc=t?(mascotTask(ch,t)?chapterGuide(ch):(ch.required.includes(i)?"任务　":ch.optional?.includes(i)?"自由探索　":"沿途地标　")+brief(taskHint(ch,t))):(ch.fuel?"等队伍抵达撤离区":"完成本章任务后进安全屋关门换章");
@@ -1420,7 +1408,7 @@ function fuelList(ch,el,selected){
   ch.fuel.homes.forEach((v,i)=>add("can"+(i+1),String(i+1),c));
   const back=button("全图");
   back.title="看本章全程";back.className="wide";
-  back.onclick=()=>selectSite(15);c.append(back);el.append(c);
+  back.onclick=()=>selectSite(ch.index);c.append(back);el.append(c);
 }
 function bookList(ch,sel=-1,desc="",key=null){
   const el=$("mapDesc");el.replaceChildren();
@@ -1437,7 +1425,7 @@ function bookList(ch,sel=-1,desc="",key=null){
     b.classList.toggle("active",sel===i);
     b.onclick=()=>showDetail(i);el.append(b);
   }
-  const reset=button("看本章全程");reset.onclick=()=>selectSite(ch.number);reset.className="reset";el.append(reset);
+  const reset=button("看本章全程");reset.onclick=()=>selectSite(ch.index);reset.className="reset";el.append(reset);
 }
 function goSelected(){
   const a=mapState;
@@ -1552,7 +1540,7 @@ function renderMap(ctx,w,h,cx,cy,scale,ch,small=false,mark=mapObjective(ch)) {
     }
   };
   if(ch){
-    const here=!mapOnly&&chapter===ch&&mode===ch.number;
+    const here=!mapOnly&&chapter===ch&&mode===ch.index;
     const latest=here?ch.required.filter(i=>i<step).at(-1):undefined;
     const k=latest===undefined?0:ch.anchors[latest+1]??0;
     const route=ch.route.slice();
@@ -1595,11 +1583,11 @@ function renderMap(ctx,w,h,cx,cy,scale,ch,small=false,mark=mapObjective(ch)) {
       dotAt(p,hard?(here&&step>i?"#adbec0":paper):side?mist:amber,small?5.3:hard?12:6,
         hard?String(ch.required.indexOf(i)+1):"",(hard?"任务　":side?"自由探索　":"沿途地标　")+label);
     });
-    if(ch.access&&ch.number!==5&&(!here||!accessOpen))
-      dotAt(ch.access.pos,alert,small?4.2:10,"闸","联动路闸　"+gateNotice[ch.number]);
+    if(ch.access&&ch.index!==5&&(!here||!accessOpen))
+      dotAt(ch.access.pos,alert,small?4.2:10,"闸","联动路闸　"+gateNotice[ch.index]);
     if(!small){
-      if(ch.cabinet)dotAt(ch.cabinet.pos,mist,8,"柜",ch.number===10?"补给　七楼应急柜":"补给　四楼应急柜");
-      if(ch.stacks)dotAt(ch.stacks.cache,mist,8,"镜","三楼东窗　激光瞄具");
+      if(ch.cabinet)dotAt(ch.cabinet.pos,mist,8,"柜","补给　一楼应急柜");
+      if(ch.stacks)dotAt(ch.stacks.cache,mist,8,"镜","一楼东窗　激光瞄具");
       for(const e of ch.bonus)dotAt(e.pos,mist,8,e.tag==="egg_reader"?"书":"铃",e.tag==="egg_reader"?"场景互动　还书口":"场景互动　取餐铃");
     }
     dotAt(ch.start,green,small?3:11,"起","集合点");
@@ -1633,7 +1621,7 @@ function renderMap(ctx,w,h,cx,cy,scale,ch,small=false,mark=mapObjective(ch)) {
 function mapDraw(){
   if(!atlasShown())return;
   const a=mapState;a.pins=[];
-  const ch=a.tab?db.route[a.select-1]:null;
+  const ch=a.tab?routeByIndex.get(a.select):null;
   const mark=mapObjective(ch);
   const title=mark?(mark.live?"当前　":"首项　")+mark.label:"";
   const where=mark?.live&&!player.fly?localArea(ch,player.at):"";
@@ -1723,17 +1711,17 @@ function mapControls(){
       if(m&&m.hit!==null&&!a.tab){
         selectSite(m.hit,false);$("choices").querySelector(".active")?.scrollIntoView({block:"nearest"});
       }else if(m&&a.tab){
-        const focus=db.route[a.select-1],idFuel=focus.fuel&&(m.q===focus.end?"out":fuelPoint(focus.fuel,m.q));
+        const focus=routeByIndex.get(a.select),idFuel=focus.fuel&&(m.q===focus.end?"out":fuelPoint(focus.fuel,m.q));
         if(idFuel){fuelFocus(focus,idFuel);a.drag=null;return;}
         if(mapOnly){
-          const ch=db.route[a.select-1],id=ch.tasks.findIndex(t=>taskPin(ch,t)===m.q);
+          const ch=routeByIndex.get(a.select),id=ch.tasks.findIndex(t=>taskPin(ch,t)===m.q);
           if(id>=0)showDetail(id);
           else{bookList(ch,-1,m.title);centerAt(m.q,3700);}
           a.drag=null;return;
         }
-        const ch=db.route[a.select-1],id=ch.tasks.findIndex(t=>taskPin(ch,t)===m.q);
+        const ch=routeByIndex.get(a.select),id=ch.tasks.findIndex(t=>taskPin(ch,t)===m.q);
         if(id>=0){showDetail(id);a.drag=null;return;}
-        const k=ch.stacks?.cache===m.q?"optics":ch.street?.pos===m.q?"alarm":ch.access?.pos===m.q?"access":ch.mail===m.q?"pack":ch.roo===m.q?"toy":ch.bonus.some(q=>q.pos===m.q)?(ch.number===8?"books":"bell"):ch.end===m.q&&!ch.fuel?"door":null;
+        const k=ch.stacks?.cache===m.q?"optics":ch.street?.pos===m.q?"alarm":ch.access?.pos===m.q?"access":ch.mail===m.q?"pack":ch.roo===m.q?"toy":ch.bonus.some(q=>q.pos===m.q)?(ch.index===8?"books":"bell"):ch.end===m.q&&!ch.fuel?"door":null;
         routePicked=k?{key:k,id:0}:null;
         $("mapDesc").textContent=m.title;
         a.at=null;$("go").textContent=k?"查看这个位置":"从本章起点进入";
@@ -1899,7 +1887,7 @@ async function start(){
           $("dialog").hidden=true;
           keys.clear();drag=null;
           const k=Number(hash);
-          const vista=db.vistas?.find(v=>hash===v.ch+"-view-"+v.id);
+          const vista=db.vistas?.find(v=>hash===v.ch+"-view-"+v.id||hash===routeByIndex.get(v.ch).index+"-view-"+v.id);
           if(vista){
             await enter(vista.ch);
             visitVista(vista,true);
@@ -1911,7 +1899,7 @@ async function start(){
             await enter(ch);
             visitPin("site",clamp(id-1,0,chapter.tasks.length-1));
           }else if(/^(?:[1-9]|1[0-5])-(?:porch|inside|landing|shutter|breaker|handle|pack|books|bell|alarm|lock|aid|triage|optics|stacks|toy|access|paper|door|board|west|pool|train|plant|mural|dial|timeout|openpool|field|radio|meal|room|lift|rail|pour|rig|ward|desk|kit|meet|lounge|alumni|printer|twin|gallery|atrium|balcony|clockview|foyer|vanity|stalls|wc|window|leftwc|rightwc)$/.test(hash)){
-            const [ch,id]=hash.split("-");await enter(Number(ch));visitPin(id);
+            const [ch,id]=hash.split("-");await enter(Number(ch));visitPin(hash==="7-room"?"bclass":id);
           }else if(/^(?:0|[1-9]|1[0-5])$/.test(hash))await enter(k);
           else if(/^geo\d+$/.test(hash)&&db.survey?.[+hash.slice(3)])await surveySpot(+hash.slice(3));
           else if(/^p\d+$/.test(hash)&&db.places[+hash.slice(1)])await enter(0,+hash.slice(1));

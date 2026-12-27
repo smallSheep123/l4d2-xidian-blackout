@@ -6,6 +6,7 @@ import shapely as geo
 from srctools.vpk import VPK
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
+from xdu import chapters
 from check_signs import World,lump
 from check_model_surfaces import STATIC
 from xdu import window_frames as win,trail
@@ -15,7 +16,7 @@ from source import normal
 STREET={
     14:[((-6890,-988),(-6785,-1021,85)),((-6744,-2962),(-6697,-2849,85)),
         ((2344,-1341),(2460,-1303,96))],
-    11:[((-1515,798),(-1494,673,85))],7:[((-7228,3301),(-7222,3423,252))],
+    11:[((-1515,798),(-1494,673,85))],8:[((-13180,10277),(-13174,10399,252))],
     12:[((3176,5406),(2962,5759,85))],5:[((4235,3568),(4087,3137,85))],
     4:[((-9250,6446),(-9621,6655,89)),((-5920,3168),(-5900,3679,76))]
 }
@@ -181,7 +182,7 @@ def main():
     assert 'materials/'+win.DIR+'joinery.vtf' in vpk
     assert 'materials/'+win.DIR+'reflect.vtf' in vpk
     cache={};total=collections.Counter()
-    for n in range(1,16):total.update(check(args.levels,vpk,n,cache))
+    for n in chapters.IDS:total.update(check(args.levels,vpk,n,cache))
     kinds={k for k,i in total}
     assert {'dorm','highrise','wash','bay','flat','pair','lab','curtain','bronze','band'}<=kinds
     opened=sum(v for (_,i),v in total.items() if i)

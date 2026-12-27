@@ -677,15 +677,8 @@ class Office(Bay):
         self.prop('filebox','/cs_office/file_box',207,63,36,6)
         for x in (-82,2,79,149):
             q(x,111+abs(x%65),0,x+21,139+abs(x%65),1,'paper')
-        # One personal stash, well off the critical path. A player who
-        # skips this floor can still use the main switch immediately.
+        # The seventh-floor print room is scenery behind a closed stair.
         self.longdesk(-226,413,104,'wc_metal')
-        for u,key,yaw in ((-240,'shotgun_chrome',9),(-192,'pain_pills',27)):
-            from .resupply import ITEMS
-            dz,roll,_=ITEMS[key]
-            f.s.ent('weapon_'+key+'_spawn',*f.at(self.x+u,self.y+413,self.z+32+dz),
-                    targetname='xd_print_'+key,spawnflags=2,solid=6,count=1,
-                    angles='0 %d %d'%(yaw,roll))
 
     def training(self):
         q=self.rect

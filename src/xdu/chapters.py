@@ -39,7 +39,15 @@ class Chapter:
     @property
     def name(self):return 'xd_signal'+str(self.index)
     @property
-    def start(self):return ENTRY if self.index==1 else ROOMS[self.index-1][:2]
+    def number(self):return IDS.index(self.index)+1
+    @property
+    def previous(self):return IDS[self.number-2] if self.number>1 else 0
+    @property
+    def following(self):return IDS[self.number] if self.number<len(IDS) else 16
+    @property
+    def sectors(self):return range(self.previous+1,self.index+1)
+    @property
+    def start(self):return ENTRY if self.index==1 else ROOMS[self.previous][:2]
     @property
     def end(self):return EXIT if self.index==15 else ROOMS[self.index][:2]
     def controls(self,s):
@@ -47,7 +55,7 @@ class Chapter:
             if isinstance(pt,str):return tuple(s.original_goals[pt][1]['pos'])
             return (*xy(*pt[:2]),*pt[2:])
         coords=[]
-        if self.index!=1:coords.append(door(self.index-1,1))
+        if self.index!=1:coords.append(door(self.previous,1))
         coords.extend(map(locate,self.route))
         if self.index!=15:coords.append(door(self.index,-1))
         return coords
@@ -60,7 +68,7 @@ def door(index,sign):
 
 # Reserve chapter identifiers ahead of the route pass. The locations below
 # are resolved against the final walkable polygons in planning.trace().
-CHAPTERS=[
+SECTORS=[
  Chapter(1,'东门与校史馆','admin',
   (ENTRY,(960,601.2),(945,611),(906,618),(887,630),(856,627),
    (857.5,609),(841,592),(749,591),(727,558),(769,514),(824,514),
@@ -151,5 +159,23 @@ CHAPTERS=[
   ((42,730),(117,808),(50,837),(3,921,192)))
 ]
 
-def chapter(index):return CHAPTERS[index-1]
+# Keep authored map IDs (Director scripts, material names and local coordinates)
+# separate from the consecutive co-op menu numbers. The former transfer sites
+# are ordinary streets in one BSP, with no landmark, door or checkpoint NAV.
+LINKS={
+ 8:('教学楼群与图书馆', ((172,713),(185,688),(187,669),(198,647),(232,634),
+                     (306,631),(306,618),(348.6,649),(405,633),(355,608))),
+ 11:('信远楼、竹园与校医院', ((797,673),(842,654),(842,681.7),(792,714),
+                         (776.44,735.25),(796.48,738.79),(800.5,775),(830.229,800)))
+}
+def join(ch):
+    if ch.index not in LINKS:return ch
+    title,lead=LINKS[ch.index]
+    before=SECTORS[ch.index-2]
+    return Chapter(ch.index,title,before.keys+' '+ch.keys,lead+ch.route,ch.events)
+
+CHAPTERS=[join(ch) for ch in SECTORS if ch.index+1 not in LINKS]
+IDS=tuple(ch.index for ch in CHAPTERS)
+
+def chapter(index):return CHAPTERS[IDS.index(index)]
 

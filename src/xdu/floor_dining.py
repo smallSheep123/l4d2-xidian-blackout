@@ -192,7 +192,6 @@ def _west_upper(s):
     gallery in the existing north mass, above the shops. The straight run
     along the ground-floor arcade stays clear on the east of both flights.
     """
-    from .resupply import _Frame
     from .stair_trim import _edge
     shell = (-2234, 578, 184, -934, 3518, 414)
     donor = next(o for o in s.boxes if o.group == 'zc' and o.b == shell)
@@ -272,8 +271,6 @@ def _west_upper(s):
         s.pools.append((-1360, y, 312, (154, 153, 135), 241))
         s.prop('pot', 'models/props_misc/pot-1.mdl', -1247, y, 255, 60)
     s.prop('register', 'models/props_interiors/cashregister01.mdl', -1412, 2606, 246, 90)
-    if hasattr(s, 'stores'):
-        _Frame(s, -1411, 2759, 246, 0).item('pain_pills', 0, 0, 0, 65)
 
 
 def _arcades(s):

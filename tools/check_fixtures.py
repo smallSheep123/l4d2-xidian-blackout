@@ -14,6 +14,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
+from xdu import chapters
 from source import HIDE, collision_brush
 from xdu import fixture_seams, wallcraft, wall_reveals
 
@@ -234,8 +235,8 @@ def main():
     opts=parser.parse_args()
     totals=Counter()
     print('chapter fixtures changed solid panels deep planes openings sign_gaps added_overlap nav_samples nav_fail')
-    for k in opts.chapters or range(1,16):
-        if not 1<=k<=15:parser.error('expected chapter 1 to 15')
+    for k in opts.chapters or chapters.IDS:
+        if k not in chapters.IDS:parser.error(f'expected one of the playable map IDs {chapters.IDS}')
         n=check(opts.trials/f'xd_signal{k}.pkl',opts)
         totals.update(n)
         def pair(name):

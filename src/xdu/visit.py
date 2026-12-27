@@ -1,9 +1,10 @@
-"""Export the whole surveyed campus, with 15 optional local overlays, as a
+"""Export the whole surveyed campus, with one overlay per playable chapter, as a
 self-contained WebGL walkthrough. Only project art goes in this file.
 """
 import json,math,re,time,gzip,struct,base64,hashlib,array
 from pathlib import Path
 from collections import defaultdict,Counter
+from functools import cache
 from itertools import product
 from math import hypot,dist
 import numpy as np
@@ -30,12 +31,21 @@ def short(n):
     return round(float(n),2)
 def shifted(a,b):
     return [short(c+d) for c,d in zip(a,b)]
+
+@cache
+def clinic_art():
+    # The uncut survey still visits the wards. Their signs are absent
+    # from the playable ground-floor cut and therefore from the VPK.
+    from . import clinic_floors
+    return {'xdu/'+key:im.convert('RGB') for key,im in clinic_floors.paints()}
+
 def textures():
     # Keep layers within WebGL2's 256-layer minimum. Add a small array
     # for spillover rather than upscaling low-resolution art or reducing
     # the chart resolution. Each populated array occupies one sampler.
     # Held maps are VScript-only. The renderer skips their mobile brushes.
     meta={m:r for m,r in assets.read().items() if not m.startswith('xdu/scare_chart_')}
+    meta.update({key:dict(size=im.size) for key,im in clinic_art().items()})
     def priority(m):
         w,h=meta[m]['size']
         return math.log2(w*h)+1.25*(m.startswith(('xdu/scare_story','xdu/shift_','xdu/scare_echo','xdu/room','xdu/entrance','xdu/name_','xdu/lv_','xdu/ed_','xdu/er_','xdu/ea_','xdu/so_','xdu/east_','xdu/nt_keys')))
@@ -74,7 +84,8 @@ def texture_archive(images):
     for w,h,names in images:
         sizes=[]
         for m in names:
-            data=(assets.CACHE/m).with_suffix('.webp').read_bytes()
+            data=(assets.variant(m,clinic_art()[m]) if m in clinic_art() else
+                  (assets.CACHE/m).with_suffix('.webp').read_bytes())
             streams.append(data);sizes.append(len(data))
         table.append([w,h,sizes])
     return table,b''.join(streams)
@@ -139,6 +150,7 @@ class Mesh:
         self.data=defaultdict(lambda:(array.array('f'),array.array('I')))
         self.materials=materials
         self.dims=assets.dimensions()
+        self.dims.update({key:im.size for key,im in clinic_art().items()})
         self.collision=[]
         self.props=[]
         self.moving={}
@@ -352,6 +364,9 @@ class Mesh:
             from . import preview_doors
             preview_doors.install(self,s,off)
             if s.chapter==15:
+                # The game's closing shot lifts the truck as a dynamic
+                # entity. Keep it parked as the meeting point in the tour.
+                self.props.append(['supplyhumvee',*shifted(s.scavenge['truck'],off),s.scavenge['truck_yaw'],1])
                 self.props.append(['generator',*shifted(s.scavenge['generator'],off),0,1])
                 self.props.append(['fieldRelay',*shifted(s.scavenge['radio'],off),0,1])
         return self
@@ -381,7 +396,8 @@ def overlay(s):
     tasks=[dict(text=t['label'],hint=t['hint'],pos=p(t['pos']),radius=t['radius'],act=t['act'],
                 panel=p(t['panel']) if t['panel'] else None) for t in s.tasks]
     for t,a in zip(tasks,s.anchors[1:]):t['step']=int(a)
-    out=dict(number=s.chapter,name=s.ch.title,start=p(s.course[0]),end=p(s.course[-1]),
+    out=dict(index=s.chapter,number=s.ch.number,sectors=list(s.ch.sectors),
+          name=s.ch.title,start=p(s.course[0]),end=p(s.course[-1]),
           angle=s.incoming['ports'][1][2] if s.incoming else 173,
           tasks=tasks,route=[p(pt) for pt in s.course],anchors=list(map(int,s.anchors)),length=sum(s.distances),
           alarms=[p((x,y,z)) for x,y,z,yaw in s.alarm_slots.values()],
@@ -632,7 +648,7 @@ def page(dest):
     im=Image.open(assets.KEY_ART).convert('RGB')
     img=BytesIO();im.save(img,format='WEBP',quality=92)
     data=[('art',(WORK/'art').read_bytes()),('light',(WORK/'light').read_bytes())]+[
-           ('scene'+str(i),(WORK/('scene'+str(i))).read_bytes()) for i in range(16)]
+           ('scene'+str(i),(WORK/('scene'+str(i))).read_bytes()) for i in (0,*chapters.IDS)]
     info={k:json.loads((WORK/k).read_text('utf8')) for k in ('chart_info','route','places','aliases','basement','tex')}
     from . import window_frames as frames
     info['joinery']=json.loads((WORK/'window_set').read_text('utf8'))
@@ -677,18 +693,20 @@ def routebook(dest,version=None):
         if(e.key==='Escape')fitAll();
         if(!mapState.tab)return;
         if(["ArrowLeft","ArrowRight"].includes(e.key)){
-          selectSite(clamp(mapState.select+(e.key==="ArrowLeft"?-1:1),1,15));
+          const i=routeByIndex.get(mapState.select).number-1;
+          selectSite(db.route[clamp(i+(e.key==="ArrowLeft"?-1:1),0,db.route.length-1)].index);
           $("choices").querySelector(".active")?.scrollIntoView({block:"nearest"});
         }
       });
       function jump(){
         const [n,m]=location.hash.slice(1).split("-").map(Number);
-        if(n>=1&&n<=15){
-          mapState.tab=1;catalog();selectSite(n);
+        const ch=routeByIndex.get(n);
+        if(ch){
+          mapState.tab=1;catalog();selectSite(ch.index);
           $("choices").querySelector(".active")?.scrollIntoView({block:"nearest"});
           const key=location.hash.split("-")[1];
-          if(n===15&&/^(radio|pour|out|can(?:[1-9]|1[0-3]))$/.test(key))fuelFocus(db.route[14],key);
-          else if(m&&db.route[n-1].tasks[m-1])showDetail(m-1);
+          if(ch.fuel&&/^(radio|pour|out|can(?:[1-9]|1[0-3]))$/.test(key))fuelFocus(ch,key);
+          else if(m&&ch.tasks[m-1])showDetail(m-1);
         }
       }
       window.addEventListener("hashchange",jump);jump();

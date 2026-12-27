@@ -387,7 +387,7 @@ function Begin(){
     printed=true
     nextRush=Time()+RandomFloat(10.0,18.0)
     ShowJob()
-    if(chapter==1)Say("站稳后按住 Shift + R 查看地图")
+    if(chapter==1)Say("按住 Shift + R 边走边看地图  蓝色箭头表示朝向")
     printl("[XD] campaign "+chapter+" live "+required.len()+" required")
 }
 function Advance(){

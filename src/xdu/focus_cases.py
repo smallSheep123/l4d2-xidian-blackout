@@ -1,4 +1,5 @@
 """Exercise real campaign state changes, including branch skips and handoffs."""
+from xdu import chapters
 INTRO=r"""
 local a=Human(1,departure),b=Human(2,departure),bot=Human(3,departure)
 bot.bot=true
@@ -38,7 +39,7 @@ def cases():
     result=[]
     def add(ch,name,body):
         result.append((ch,'focus / '+name,INTRO+body))
-    for n in range(1,16):
+    for n in chapters.IDS:
         if n in (9,14,15):continue
         if n in (4,5,11,13):
             target={4:'alarm',5:'lock',11:'aid',13:'parcel'}[n]

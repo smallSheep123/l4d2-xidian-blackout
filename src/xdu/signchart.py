@@ -23,6 +23,7 @@ _RED = '#6c332b'
 _WHITE = '#d6cfb9'
 _ENTRY = '#44453e'
 _FOOT = '#898474'
+PLAYER = '#005f9a'
 
 # Sign locations are geographic. The campaign and chapter titles belong on
 # the loading screen. Numbers identify the sheet when viewed in sequence.
@@ -159,9 +160,9 @@ class _Draw:
                 self.rect((x-15,y-13,x+15,y+13),_BLACK,2,_WHITE,2)
                 for i in (-7,0,7):self.line([(x+i,y-8),(x+i,y+8)],_YELLOW,3)
             else:
-                for u,c in ((15,_RED),(11,_PAPER),(3,_RED)):self.disk(x,y,u,c)
-                self.disk(x+10,y-10,6,_PAPER)
-                self.disk(x+10,y-10,5,_INK)
+                for u,c in ((11,PLAYER),(8,_PAPER),(3,PLAYER)):self.disk(x,y+3,u,c)
+                self.poly([(x,y-19),(x+10,y-2),(x,y-5),(x-10,y-2)],_WHITE)
+                self.poly([(x,y-16),(x+7,y-4),(x,y-7),(x-7,y-4)],PLAYER)
         elif kind=='can':
             self.rect((x-12,y-15,x+12,y+15),_BLACK,4)
             self.rect((x-10,y-13,x+10,y+13),_RED,3,'#d2c7aa',1.5)
@@ -232,10 +233,10 @@ _NOTES=('', '穿过校友之家，到行政楼一楼南厅送电，开闸后撤�
     '沿网安大楼一层进会议中心，穿过 103 报告厅往南走', '过幼儿园往西突围，街角按 E 消音，打开小区出口',
     '穿过丁香14号楼中庭，射击北门左侧挂锁，前往餐厅',
     '从南操场北门去大活，穿过一层小剧场，过东桥沿湖向北', '穿过A楼和B楼一层，从B楼东侧往南走，C楼可另行探索',
-    '一楼阅览区慢走，跑动和开火会惊动感染者，穿过圆厅向东走',
+    '沿 A、B 楼一层向东，南下进图书馆，慢走穿过圆厅',
     f'取稿后限时 {watch.DURATION_TEXT}，西穿堂送电，交稿后全队过南线',
     '从信远一区南门进，广播响后穿过内院，沿二区东廊撤离',
-    '南门右转去西药房配药台，取箱后穿过侧门去北门雨棚',
+    '穿过信远内院去校医院，西药房取箱，送到北门雨棚',
     '从竹园2号楼一层往西穿，向南去竹园餐厅',
     '在老综北二楼取 707 的包裹，下楼穿过新综去南口',
     '东南角乘梯到七楼，在 707 左室带上肥嘟嘟，从西南角下楼',
@@ -273,7 +274,8 @@ def _furniture(g,num,final,outdoor):
     g.line([(34,36),(990,36)],_FOOT,1.3)
     g.line([(34,108),(990,108)],_PINE,2.7)
     g.rect((51,47,112,97),None,2,_RED,2.6)
-    g.text(81,72,f'{num:02d}',35,_RED)
+    from .chapters import chapter
+    g.text(81,72,f'{chapter(num).number:02d}',35,_RED)
     if outdoor:g.text(138,72,title,44,_INK,488,True)
     else:g.text(138,72,'接应图' if final else '疏散图',37,_INK,129,True)
     for x,label,ent in [(664,'入口',True),(798,'撤离点' if final else '安全屋',False)]:
@@ -515,7 +517,7 @@ def _mark_route(g,route,joint,markers):
 
 def paint(sheet,base,frame,outdoor=False):
     """Return a square RGBA sign and a world HU -> integer image XY callable."""
-    num = int(sheet['number'])
+    num = int(sheet.get('index',sheet['number']))
     fuel = sheet.get('fuel')
     tasks = [sheet['tasks'][idx] for idx in sheet.get('required',())]
     start,end = sheet['start'],fuel['exit'] if fuel else sheet['end']

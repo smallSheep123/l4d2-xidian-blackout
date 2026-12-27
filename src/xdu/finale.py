@@ -47,7 +47,7 @@ def config(s):
         cans=[pos(u,v,z+22) for label,u,v,z in HOMES],
         labels=[label for label,u,v,z in HOMES],
         tanks=[pos(67,969,18),pos(79,849,16),pos(114,892,13),pos(16,965,18)],
-        need=len(HOMES),pour=2.0,respawn=26,rush=[4,9],gate=pos(6,987,3),
+        need=len(HOMES),pour=2.0,respawn=26,gate=pos(6,987,3),
         limits=(*sector_xy(s,-8,705),*sector_xy(s,132,1005)))
 
 def deck(s):
@@ -229,6 +229,10 @@ def install(s):
     for j,q in enumerate(cfg['tanks']):
         e('info_zombie_spawn',*q,population='river_docks_trap',offer_tank=1,
           angles='0 90 0',targetname='xd_fuel_tank'+str(j))
+    # Move these to a sampled walkable lane for each scripted attack.
+    for j,population in enumerate(('male_clown','charger')):
+        e('info_zombie_spawn',*cfg['tanks'][j],population=population,AttackOnSpawn=1,
+          angles='0 90 0',targetname='xd_field_'+population)
     for i,(x,y,z) in enumerate(cfg['cans']):
         name='xd_can_'+str(i)
         # Spawn the same scavenge object as the mall finale. The emitter,
@@ -259,6 +263,8 @@ def install(s):
         s.control('trigger_multiple',bounds,name,'tools/toolstrigger',
                   [output('OnEntireTeamStartTouch','xd_story','RunScriptCode','Finish()')],
                   wait=1,StartDisabled=1,spawnflags=1,entireteam=2,allowincap=0)
+    from . import last_bus
+    last_bus.install(s)
     e('env_outtro_stats',a,b,88,targetname='xd_stats')
     e('env_fade',a,b,86,targetname='xd_black',duration=1.3,holdtime=1.5,renderamt=255,rendercolor='0 0 0',spawnflags=0)
     e('env_sprite',a,b,110,targetname='xd_clear',model='sprites/glow01.vmt',rendermode=9,

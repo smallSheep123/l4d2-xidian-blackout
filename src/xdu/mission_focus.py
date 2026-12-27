@@ -127,9 +127,9 @@ def install(s):
                         glowrange=0,glowrangemin=0)
         x,y,_=cabin(s,'sw')
         direction('lift',(x+152,y,1000),'出 707 左转，沿走廊乘西南角电梯下楼',12)
-    if s.chapter==10:
-        s.ent('ambient_generic',-2350,1160,90,message='ambient/alarms/klaxon1.wav',health=6,radius=1500,spawnflags=16,targetname='xd_court_pa')
-        direction('court',(-78,4063,86),'广播惊动了感染者，穿过内院冲进信远二区')
+    if s.chapter==11:
+        s.ent('ambient_generic',-7326,-5160,90,message='ambient/alarms/klaxon1.wav',health=6,radius=1500,spawnflags=16,targetname='xd_court_pa')
+        direction('court',(-5054,-2257,86),'广播惊动了感染者，穿过内院冲进信远二区')
     if s.chapter==9:
         # Hand the eye to the actual destination once, without installing
         # a second route or glowing arrows along the evacuation.
@@ -166,7 +166,7 @@ def install(s):
         direction('rescue',s.scavenge['rally'],'沿西看台向北，到西北门军车旁集合自动撤离',12)
         contour('radio',SWITCH,(x,y,z),270,(x-5,y-6,z-8))
         # Use the same pivot, mesh and yaw as the stock parked truck.
-        # Only the outline is dynamic. There is no second collision hull.
+        # The parked rig and its outline share a single ground collision hull.
         from .incident import MODELS
         p=s.scavenge['truck']
         contour('truck','models/props_'+MODELS['supplyhumvee'][0]+'.mdl',

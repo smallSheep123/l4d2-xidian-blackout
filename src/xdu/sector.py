@@ -22,8 +22,8 @@ from .planar import shaped,beam,parts
 # and all floors. A neighbouring non-interactive core gets its closed exterior.
 SHELLS={'a':'campus','b':'windows','c':'campus','d':'windows','e':'campus',
         'f':'windows','g':'windows','lib':'faculty','admin':'campus','xy1':'faculty','xy2':'campus'}
-RADIUS={1:1.02,2:.89,3:.84,4:.84,5:.89,6:.93,7:.92,8:.98,9:.86,10:.93,
-        11:1.05,12:.93,13:.94,14:.735,15:1.07}
+RADIUS={1:1.02,2:.89,3:.84,4:.84,5:.89,6:.93,7:.92,8:.69,9:.86,10:.93,
+        11:.73,12:.93,13:.94,14:.735,15:1.07}
 SPORT={'sport','swim','mus'}
 CAMPUS={'d','e','f'}
 BROAD={'fence_line','garden_edge','streets','roadpaint','grove','berm','public_furniture'}
@@ -381,7 +381,7 @@ def sector(index,r,*,scale=None,locked=False):
     alarms.install(s)
     s.rooms={}
     s.group='shelter'
-    for i in (ch.index-1,ch.index):
+    for i in (ch.previous,ch.index):
         if i not in ROOMS:continue
         u,v,yaw=ROOMS[i]
         x,y=xy(u,v)
@@ -392,12 +392,40 @@ def sector(index,r,*,scale=None,locked=False):
         l,b,r,t=room['bounds']
         s.props[:]=[p for p in s.props for x,y,z in [p['origin']]
                     if p.get('_group') not in ('public_furniture','grove') or not (l-12<x<r+12 and b-12<y<t+12 and z<196)]
-    s.incoming=s.rooms.get(ch.index-1)
+    s.incoming=s.rooms.get(ch.previous)
     s.outgoing=s.rooms.get(ch.index)
     s.group='scenario'
     return s
 
+def _closed_interiors(s):
+    """Omit furnishings behind locked stairs on the two longer cuts.
+
+    Keep the first floor, ceilings, exterior tiers, all entity/door brushes
+    and solid shells. No visible street or ground route gets simplified.
+    """
+    groups={8:{'lib','b'},11:{'g','hospital'}}.get(s.chapter)
+    if not groups:return
+    s.surfaces[:]=[(g,t,p,m) for g,t,p,m in s.surfaces
+                   if not (g in groups and t==2 and min(v[2] for v in p)>=154)]
+    # Omit the matching tier of desk contents, shelving and loose items.
+    # Otherwise books and monitors hang in mid-air above the absent desks.
+    s.props[:]=[p for p in s.props if not (p['_group'] in groups and
+               p['_tier']==2 and p['origin'][2]>=154)]
+    # Window frames and door hardware store indices into the brush list.
+    mounts=[p for name in ('bay_props','fitting_props') for p in getattr(s,name,())
+            if p['wall']>=0]
+    walls={p['wall'] for p in mounts}
+    kept=[]
+    for i,o in enumerate(s.boxes):
+        if (i not in walls and o.group in groups and o.tier==2 and o.b[2]>=154
+                and not o.owner and decoration(o)):continue
+        kept.append(i)
+    new_index={old:i for i,old in enumerate(kept)}
+    s.boxes[:]=[s.boxes[i] for i in kept]
+    for p in mounts:p['wall']=new_index[p['wall']]
+
 def finish(s):
+    _closed_interiors(s)
     s.geometry=[(p,m) for g,t,p,m in s.surfaces]
     s.geometry.extend(curves.steps(s))
 

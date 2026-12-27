@@ -94,67 +94,65 @@ def _switch(s, name, bounds, side, material, indicator, sound, effects):
 
 
 def _library(s):
-    # East edge of the low folio cabinet. Paper stack ends at X=-1859.
+    # Keep the return reader in reach on the ground floor. The cabinet
+    # stands in the northeast corner of the west stacks, clear of the
+    # main gallery, with a 93 HU aisle between its front and the partition.
     def casing(bounds,m,face=None):
         a=s.box(*bounds,m,sides={1:face} if face else None,mode='fit' if face else 'tile')
         a.full=True;a.visual_only=True
-    # The return cabinet has a separate toe kick, service latch, return
-    # chute and steel lip. Keep the support clear of the usable slot.
-    case=next(o for o in s.boxes if tuple(o.b)==(-1989,2460,310,-1839,2518,353))
-    case.mats=list(case.mats)
-    case.mats[1]='xdu/rb_gasket'
-    case.mats[3]='xdu/in_laminate'
-    casing((-1839,2462,314,-1837,2516,352),'rb_housing')
+    s.box(-1989,2460,6,-1839,2518,49,'in_laminate',sides={1:'rb_gasket'},structural=True)
+    casing((-1839,2462,10,-1837,2516,48),'rb_housing')
     for v in (2463,2490):
-        casing((-1837,v,315,-1836,v+25,351),'in_laminate')
-    casing((-1836,2493,330,-1834,2495,342),'wc_metal')
-    casing((-1836,2483,330,-1834,2485,342),'wc_metal')
+        casing((-1837,v,11,-1836,v+25,47),'in_laminate')
+    casing((-1836,2493,26,-1834,2495,38),'wc_metal')
+    casing((-1836,2483,26,-1834,2485,38),'wc_metal')
     for y in range(2466,2514,4):
-        casing((-1836,y,318,-1835,y+2,319),'iron')
-    casing((-1839,2462,352,-1837,2516,354),'iron')
+        casing((-1836,y,14,-1835,y+2,15),'iron')
+    casing((-1839,2462,48,-1837,2516,50),'iron')
+    casing((-1858,2471,49,-1840,2515,53),'wc_metal')
     # Recessed reader with steel guides, inset book and a return tray.
-    casing((-1857,2472,357,-1844,2514,382),'rb_housing')
-    casing((-1844,2472,357,-1841,2514,362),'rb_lip')
-    casing((-1844,2472,370,-1840,2514,382),'rb_rim')
-    casing((-1844,2476,362,-1843,2510,370),'black')
-    casing((-1844,2472,362,-1841,2477,370),'rb_housing')
-    casing((-1844,2509,362,-1841,2514,370),'rb_housing')
-    casing((-1843,2477,369,-1838,2509,371),'rb_gasket')
-    casing((-1840,2476,373,-1839,2510,380),'iron','egg_return')
-    casing((-1843,2477,361,-1826,2509,363),'rb_lip')
+    casing((-1857,2472,53,-1844,2514,78),'rb_housing')
+    casing((-1844,2472,53,-1841,2514,58),'rb_lip')
+    casing((-1844,2472,66,-1840,2514,78),'rb_rim')
+    casing((-1844,2476,58,-1843,2510,66),'black')
+    casing((-1844,2472,58,-1841,2477,66),'rb_housing')
+    casing((-1844,2509,58,-1841,2514,66),'rb_housing')
+    casing((-1843,2477,65,-1838,2509,67),'rb_gasket')
+    casing((-1840,2476,69,-1839,2510,76),'iron','egg_return')
+    casing((-1843,2477,57,-1826,2509,59),'rb_lip')
     for y in (2477,2507):
-        casing((-1842,y,362,-1826,y+2,365),'rb_rim')
-        casing((-1854,y,382,-1846,y+2,383),'rb_gasket')
-    for j in range(7):casing((-1853,2483+j*3,382,-1847,2484+j*3,383),'black')
-    s.pools.append((-1806, 2494, 394, (64, 71, 56), 110))
+        casing((-1842,y,58,-1826,y+2,61),'rb_rim')
+        casing((-1854,y,78,-1846,y+2,79),'rb_gasket')
+    for j in range(7):casing((-1853,2483+j*3,78,-1847,2484+j*3,79),'black')
+    s.pools.append((-1806, 2494, 90, (64, 71, 56), 110))
     effects, init = [], []
     # Each tube has a visible sprite as well as a short-lived dynamic light.
     # Low settings can suppress dynamic light, but the slip itself stays.
-    for i, (x, y, delay) in enumerate([(-1810, 2560, .10), (-1750, 2690, .56),
-                                       (-1710, 2812, 1.09)]):
-        s.box(x-37, y-6, 445, x+37, y+6, 450, 'iron', sides={4:'silver'}).visual_only = True
+    for i, (x, y, delay) in enumerate([(-1810, 2560, .10), (-1800, 2690, .56),
+                                       (-1805, 2812, 1.09)]):
+        s.box(x-37, y-6, 133, x+37, y+6, 138, 'iron', sides={4:'silver'}).visual_only = True
         name = 'egg_stacks_'+str(i)
-        _glow(s, name+'_tube', (x, y, 442), '190 224 211', .38)
+        _glow(s, name+'_tube', (x, y, 130), '190 224 211', .38)
         # rendercolor covers exporters that discard underscore-prefixed keys.
-        s.ent('light_dynamic', x, y, 416, targetname=name, _light='164 206 198 150',
+        s.ent('light_dynamic', x, y, 112, targetname=name, _light='164 206 198 150',
               rendercolor='164 206 198',
               brightness=2, distance=178, style=0, spawnflags=2, angles='0 0 0',
               _inner_cone=0, _cone=0)
         init.append(output('OnMapSpawn', name, 'TurnOff'))
         effects.extend([_fire(name, 'TurnOn', delay), _fire(name+'_tube', 'ShowSprite', delay),
                         _fire(name, 'TurnOff', 12+delay), _fire(name+'_tube', 'HideSprite', 12+delay)])
-    s.ent('logic_auto', -1810, 2560, 415, out=init)
-    # South face of the stair enclosure. The floor sign starts at X=-1662.
-    s.control('func_brush', (-1743, 2865, 346, -1681, 2866, 408),
+    s.ent('logic_auto', -1810, 2560, 111, out=init)
+    # Face the return machine across the narrow side aisle.
+    s.control('func_brush', (-1747, 2780, 42, -1746, 2842, 104),
               'egg_slip', HIDE, [], StartDisabled=1, Solidity=1)
-    s.boxes[-1].mats[2] = 'xdu/scare_egg_card'
+    s.boxes[-1].mats[0] = 'xdu/scare_egg_card'
     s.boxes[-1].nav_skip = True
-    s.ent('ambient_generic', -1712, 2850, 377, targetname='egg_knock',
+    s.ent('ambient_generic', -1770, 2811, 73, targetname='egg_knock',
           message='physics/metal/metal_box_impact_hard1.wav', health=4,
           radius=535, spawnflags=48)
     effects.extend([_fire('egg_slip', 'Enable', 1.08), _fire('egg_knock', 'PlaySound', 1.12)])
-    _switch(s,'egg_reader',(-1842,2482,361,-1828,2504,371),1,
-            None,(-1838,2511,377),'buttons/button14.wav',effects)
+    _switch(s,'egg_reader',(-1842,2482,57,-1828,2504,67),1,
+            None,(-1838,2511,73),'buttons/button14.wav',effects)
     from .handgoods import detail
     book=s.boxes[-1]
     detail(book)

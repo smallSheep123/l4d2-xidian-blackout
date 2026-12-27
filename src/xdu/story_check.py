@@ -8,6 +8,9 @@ from pathlib import Path
 import sys
 import squirrel
 
+if not __package__:sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from xdu import chapters
+
 SCENE=r'''
 class Vector {
     x=0.;y=0.;z=0.
@@ -20,6 +23,7 @@ class Vector {
     function Dot(b){return x*b.x+y*b.y+z*b.z}
     function _tostring(){return x+","+y+","+z}
 }
+function QAngle(pitch,yaw,roll){return Vector(pitch,yaw,roll)}
 class Human {
     id=0;at=null;down=false;dead=false;bot=false;key=0;eyeHeight=64
     constructor(n,p){id=n;at=p}
@@ -42,7 +46,9 @@ class Human {
     function EyePosition(){return at+Vector(0,0,eyeHeight)}
     function EyeAngles(){
         local look=aim==null?Vector(1.,0.,0.):aim
-        return {Forward=function(){return look}}
+        return {x=atan2(-look.z,look.Length2D())*57.2957795,
+                y=atan2(look.y,look.x)*57.2957795,
+                Forward=function(){return look}}
     }
     speed=0.0
     function GetVelocity(){return Vector(speed,0,0)}
@@ -676,7 +682,7 @@ if(chapter==1 || chapter==2){
         FuelDone()
         check(fuelShort==firstMissing,"unrelated pour reset refill timer")
     }
-    check(exitState==2 && tankRequest==2,"premature rescue")
+    check(exitState==2 && fieldRound==0 && fieldWave==0,"pours triggered rescue or a Tank")
     FuelDone();FuelDone();Finish()
     tick(2.0);Finish()
     check(exitState==3 && fuelCount==13 && Fired("xd_rescue.Enable")==1,"no remote escape")
@@ -952,10 +958,11 @@ local foreign=null
 if(scenario=="ink_guard"){
     foreign=TestCan(fuelHomes[1],1,967)
     unlit(foreign)
+    foreign.held=roster[0]
     stock.append(foreign)
 }
 Called();Depart();Depart()
-if(foreign!=null)stock.remove(0)
+if(foreign!=null){stock.remove(0);foreign.held=null}
 materialize()
 scan(4.)
 check(stock.len()==13 && fuelLive==13,"initial stock")
@@ -1032,7 +1039,7 @@ if(scenario=="fold_stable"){
     scan(clock+1.)
     check(exitState==3 && Fired("xd_rescue.Enable")==1 && fuelCount==13,"escape failed")
     check(!extra.lost && extra.props["m_Glow.m_iGlowType"]==0,"late extra still lit")
-    foreach(v in guards)check(!v.lost && v.props["m_Glow.m_iGlowType"]==3,"foreign, native or held glow changed")
+    foreach(v in guards)check(!v.lost && v.props["m_Glow.m_iGlowType"]==(v==foreign?0:3),"foreign, native or held glow changed")
     for(local slot=0;slot<4;slot++)marks(slot,0)
     check(!fuelInk.len(),"unretired fuel bookkeeping")
 }else if(scenario=="glow_walk"){
@@ -1293,7 +1300,7 @@ def test(folder):
         from pressure_cases import cases as pressure_cases
         from lift_cases import cases as lift_cases
     count=0
-    for i in range(1,16):
+    for i in chapters.IDS:
         src=(Path(folder)/f'relay_xd_signal{i}.nut').read_text('utf8')
         cases=['direct']
         if i==1:cases.extend(['before','pinnedGate','downGate','weakGate','bufferGate','pendingGate','tankGate','nearGate','fullGate','lightGate'])
@@ -1358,6 +1365,19 @@ return (resets==1 && opt.ProhibitBosses && opt.MobMinSize=={lo} &&
         opt.MobMaxPending<=opt.CommonLimit) ? 1 : 0
 """)
         assert ok==1,('street director',diff)
+        count+=1
+    for stage,extra in (
+        ('approach','true'),
+        ('field','resets==1 && opt.MobMinSize==0 && opt.MobMaxSize==0 && opt.MegaMobSize==0'),
+        ('finale','!opt.EscapeSpawnTanks && opt.A_CustomFinale_StageCount==1 && '
+                  'opt.A_CustomFinale1==3 && opt.A_CustomFinaleValue1=="xd_signal15_field"'),
+    ):
+        code=(Path(folder)/f'xd_signal15_{stage}.nut').read_text('utf8')
+        harness='resets <- 0\nDirector <- { ResetMobTimer = function(){ ::resets++ } }\nfunction printl(t){}\n'
+        if stage!='approach':
+            extra+=' && opt.MaxSpecials==0 && opt.TankLimit==1 && opt.MobSpawnSize==0 && opt.MobMaxPending==0'
+        ok=squirrel.SQVM().execute(harness+code+'\nlocal opt=DirectorOptions\nreturn (opt.ProhibitBosses && '+extra+') ? 1 : 0')
+        assert ok==1,('finale director',stage)
         count+=1
     print('Passed',count,'co-op script scenarios in a stand-in Squirrel VM')
     return count

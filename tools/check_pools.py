@@ -7,6 +7,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
+from xdu import chapters
 from xdu import action_check as ac,transition_check as tc
 
 
@@ -230,7 +231,7 @@ def verify(folder,scripts,*,others=True):
                     stair(c,(u-10*d,mid,z),0,d,196)
                     stairs+=1
     assert (count,stairs,rope)==(12,14,16)
-    for k in (set(range(1,16))-{2,15} if others else ()):
+    for k in (set(chapters.IDS)-{2,15} if others else ()):
         # Guards against distant sectors inheriting floor drains and
         # unsupported ladders without the corresponding excavated pool.
         data=(folder/f'xd_signal{k}.bsp').read_bytes().lower()

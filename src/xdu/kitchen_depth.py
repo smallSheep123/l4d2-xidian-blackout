@@ -276,6 +276,10 @@ def _rear(f, c, k, n, counts):
         half = min(half, f.pitch/2-18)
     _bench(f,c,half)
     counts['bench'] += 1
+    # Sealed dining galleries retain counters and cabinets. Spend the
+    # remaining BSP vertices on cookware in the playable ground-floor bays.
+    if f.z>=206:
+        return
     if f.bell and k == 1:
         _steamer(f, c-21,d,-3)
         _urn(f, c+23,d-13,-3)

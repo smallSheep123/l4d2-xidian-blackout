@@ -163,7 +163,11 @@ class Arena:
                 paths.append((z, z, [(x, 1900), (x, 2970)]))
         for x in (3528, 3552):
             paths.append((5, 6, [(x, -375), (x, 4640)]))
-            paths.append((5, 160, [(x, -375), (x, 430), (1952, 430), (1952, 1940)]))
+            # The outdoor bridge still reaches the landing. A steel screen
+            # separates the upper stand from the landing, above the south door.
+            paths.append((5, 160, [(x, -375), (x, 430), (1952, 430), (1952, 1640)]))
+        h, why, _ = self.walk.foot(1952, 1687, 160, 160)
+        require(h is None and why == 'solid', 'upper stand is open from the bridge')
         count = 0
         for start, end, line in paths:
             for z, target, points in ((start, end, line), (end, start, line[::-1])):

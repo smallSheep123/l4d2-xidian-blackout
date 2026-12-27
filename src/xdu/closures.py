@@ -37,6 +37,8 @@ DIVERT={
                   ('rail',(499.3,947),(505.8,947))],14:[],15:[]
 }
 
+DIVERT[11]=DIVERT[10]+DIVERT[11]
+
 def breaks(s,lines):
     ox,oy=s.campus_origin
     grid=Ground(s,s.bounds,margin=10)

@@ -143,7 +143,9 @@ JUNCTIONS={
         (1530, -1546, 0, 'turn'),  # B楼出门转南
     ),
     8: (
-        (1044, 2574, 5, 'turn'),  # 圆厅东边转往 E 楼西端
+        (-11004, 6942, 6, 'turn'),  # A 楼折向东廊
+        (-5833, 5504, 6, 'turn'),  # B 楼南下去图书馆
+        (-3746, 2631, 0, 'turn'),  # 图书馆西侧进一层
     ),
     9: (
         (-5733, 5929, 0, 'turn'),  # 礼仪广场西侧进展台
@@ -154,6 +156,8 @@ JUNCTIONS={
         (-1541, 1792, 3, 'turn'),  # 信远一区穿堂
     ),
     11: (
+        (-7083, -4490, 6, 'turn'),  # 信远南厅转向内院
+        (-4754, -2258, 6, 'turn'),  # 二区东侧转向竹园
         (-2162, 830, 1, 'turn'),  # 从信远东侧往北，在竹园西南口右转
         (462, 7500, 0, 'turn'),  # 出医院后往西
         # The exit is already in view. Turning at the verge instead of
@@ -432,6 +436,10 @@ def install(s,g):
         # Past F's gate the walk bears northeast, then east. A right-angle
         # left here follows the hydrant row into the garden fence instead.
         9:(4050,1360,5,36,'road',(cos(pi/5),sin(pi/5))),
+        # Inside Xinyuan II only 54 HU remain between the jambs. The
+        # back and tip of an elbow cannot both lead a 32 HU hull through.
+        # Aim a straight stroke at the middle of this northbound opening.
+        11:(-4729,-2256,6,88.3,'road',(0,1)),
     }
     authored=[special[s.chapter]] if s.chapter in special else []
     for dx,dy,z,angle,key,exit_direction in authored:
@@ -440,6 +448,10 @@ def install(s,g):
             raise ValueError(('Landing revised',s.chapter,s.course[near]))
         ca,sa=cos(angle*pi/180),sin(angle*pi/180)
         w,h=(55,22) if key=='road' else (50,32)
+        if s.chapter==11:
+            # The opposing 48 HU leaves swing into this 206 HU corridor.
+            # Center the chalk between them with a clear margin at both ends.
+            w,h=45,18
         poly=[(dx+u*ca-v*sa,dy+u*sa+v*ca,z) for u,v in ((-w,h),(w,h),(w,-h),(-w,-h))]
         top=ground_projection(s,[(dx,dy,z),*poly])
         if top is None or abs(top-z)>3:raise ValueError(('Landing moved',s.chapter,dx,dy,z,top))

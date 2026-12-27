@@ -32,7 +32,7 @@ def paints():
     f.label(281,99,'下拉开关',34,'#2c3836')
     yield 'hp_roll',f.result((512,128),5)
     for id,text,note in ((10,'七楼柜里有药和土制炸弹','拉闸声大  等人齐了再开'),
-                         (11,'四楼东梯旁还有药','除颤器也在柜里')):
+                         (11,'一楼西北诊室有药','除颤器也在柜里')):
         f=Face(546,196,'#bdb5a0')
         f.line((0,22,542,22),'#995e4f',3)
         for y in range(90,195,51):f.line((12,y,536,y),'#81938c',1)
@@ -56,7 +56,7 @@ def install(s):
 
 def _build(s):
     east=s.chapter==11
-    x,y,z=(892,5724,466) if east else (1220,-3470,934)
+    x,y,z=(-126,5690,6) if east else (1220,-3470,934)
     face=0 if east else 3
     def pt(a,b,h):return (x-b,y+a,z+h) if east else (x+a,y+b,z+h)
     def bb(a,b,h,c,d,H):
@@ -126,22 +126,21 @@ def _build(s):
               angles=vec((0,(90 if east else 0)+(-4,3,6)[i],roll)),targetname=name)
     s.ent('point_template',*pt(0,16,54),targetname='xd_reserve_kit',spawnflags=2,**kw)
     # A torn notebook page fixed at eye height, no always-on HUD instruction.
-    # The notes face players coming out of the main stair. The hospital
-    # page is on the third-floor landing, one flight below the cabinet.
+    # The hospital note faces the ground-floor corridor.
     if east:
-        l,b,h,r,t,H=(726,5471,353,728,5557,383)
-        side=1
+        l,b,h,r,t,H=(-352,5494,47,-266,5496,77)
+        side=2
     else:
         l,b,h,r,t,H=(657,-3297,352,743,-3295,380)
         side=3
     o=s.box(l,b,h,r,t,H,'paper',sides={side:'hp_aid_note'+str(s.chapter)},mode='fit')
     o.visual_only=o.full=True
-    for i in ((b+5,t-17) if east else (l+5,r-17)):
-        bounds=(l,i,H-3,r+1,i+12,H+4) if east else (i,b,H-3,i+12,t+1,H+4)
+    for i in (l+5,r-17):
+        bounds=(i,b-1,H-3,i+12,b,H+4) if east else (i,t,H-3,i+12,t+1,H+4)
         o=s.box(*bounds,'wc_sill')
         o.visual_only=o.full=True
     s.reserve_box=dict(stand=pt(0,92,0),switch=pt(0,47,46),items=contents,
-                       center=pt(0,19,47),note=((r,(b+t)//2,(H+h)//2) if east else ((l+r)//2,t,(H+h)//2)))
+                       center=pt(0,19,47),note=((l+r)//2,b if east else t,(H+h)//2))
 
 
 def display_items(s):

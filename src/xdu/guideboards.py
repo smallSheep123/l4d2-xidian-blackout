@@ -10,19 +10,19 @@ def paints():
     # An empty centre leaves room numbers and switches readable under the mark.
     im=Image.new('RGBA',(128,128))
     d=ImageDraw.Draw(im)
-    for width,color in [(18,'#d7c9ad'),(11,'#68241d')]:
-        a=(18-width)//2
-        d.arc((5+a,8+a,121-a,118-a),-76,266,color,width)
-        d.arc((11+a,4+a,124-a,116-a),137,359,color,max(2,width-7))
-    d.ellipse((57,57,71,71),'#732e23')
+    for width,color in [(20,'#fff7df'),(11,signchart.PLAYER)]:
+        a=(20-width)//2
+        d.ellipse((6+a,6+a,122-a,122-a),outline=color,width=width)
+    d.ellipse((49,49,79,79),'#fff7df')
+    d.ellipse((54,54,74,74),signchart.PLAYER)
     yield 'scare_chart_spot',im
-    # A moving ink mark on the outside of the ring reads the player's
-    # bearing. The sheet stays north up regardless of view pitch.
+    # The centre rides on the ring. A contrasting, notched arrowhead
+    # points up in model space and rotates with the player's eye yaw.
     im=Image.new('RGBA',(128,128))
     d=ImageDraw.Draw(im)
-    d.ellipse((38,38,90,90),'#dfd0b2')
-    d.ellipse((43,43,85,85),'#392c22')
-    d.ellipse((49,49,79,79),'#912f20')
+    d.polygon([(64,3),(119,111),(64,93),(9,111)],'#fff7df')
+    d.polygon([(64,18),(106,99),(64,85),(22,99)],'#102c46')
+    d.polygon([(64,33),(92,87),(64,78),(36,87)],'#29bcff')
     yield 'scare_chart_bearing',im
     # A worn, hollow double stroke. Keep the symbol (and the player's
     # much smaller pin) visible when both marks occupy the same place.

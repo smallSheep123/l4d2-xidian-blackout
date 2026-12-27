@@ -20,6 +20,7 @@ from shapely import LineString, MultiPoint, Point, Polygon, box, union_all
 
 TOOLS = Path(__file__).resolve().parent
 sys.path[:0] = [str(TOOLS), str(TOOLS.parent / 'src')]
+from xdu import chapters
 from xdu import transition_check as tc
 from check_signs import World
 from source import HIDE
@@ -70,6 +71,46 @@ PROPS = {
     'hospital_cart01': (-11.99, -8.12, -17, 12.19, 8, 17.13),
     'luggage2': (-4.76, -16.95, 0, 4.76, 17.02, 24.53),
     'garbage_pile01': (-26.64, -20.63, -0.07, 25.96, 13.59, 3.00),
+    # Visible furniture and loose objects near the checkpoint tables.
+    'anvil_case_32': (-16, -16, 0, 16, 16, 32),
+    'anvil_case_casters_64': (-16, -32, 0, 16, 32, 35),
+    'books02': (-11.72, -9.43, 0, 12, 1.1, 13.52),
+    'cardboard_box01': (-12.63, -11.72, 0.02, 12.33, 11.75, 19.32),
+    'cardboard_box04': (-19.7, -22.58, -13.14, 19.7, 22.58, 13.14),
+    'cardboard_box07': (-5.92, -5.36, -4.04, 5.92, 5.36, 4.04),
+    'cashregister01': (-8.5, -7, 0, 8.68, 7, 14.15),
+    'chair_cafeteria_atrium': (-13.38, -12.15, 0, 13.43, 12.14, 38.2),
+    'chair_office2': (-13.42, -12.72, 0, 13.2, 12.73, 41.3),
+    'clipboard01': (-7.56, -4.88, 0.03, 6.39, 4.88, 1.18),
+    'coffee_maker': (-9.6, -5.79, 0.02, 7.03, 5.21, 18.33),
+    'computer_monitor': (-5.47, -11.23, 0, 5.47, 11.23, 25.48),
+    'file_box': (-13.09, -6.88, 0, 13.09, 6.88, 16.39),
+    'file_cabinet1': (-13.69, -10.5, 0, 13.69, 10.5, 63),
+    'file_cabinet1_group': (-13.69, -31.97, 0, 13.78, 32.05, 63),
+    'filecabinet01group': (-13.69, -31.97, 0, 13.82, 32.05, 63),
+    'fire_extinguisher': (0, -5.51, 0, 8.39, 4.76, 24.19),
+    'garbage_fastfoodcontainer01a': (-2.77, -4.84, -1, 2.77, 4.84, 1.01),
+    'garbage_glassbottle003a': (-1.78, -1.88, -6.38, 1.78, 1.88, 6.38),
+    'garbage_newspaper001a': (-13.7, -13.4, -1.69, 13.63, 13.4, 1.9),
+    'garbage_paper_plate': (-4.18, -4.27, 0.02, 4.15, 4.19, 0.45),
+    'iv_pole': (-12.39, -12.09, 0, 10.97, 11.88, 61.85),
+    'lamp_table01': (-7.21, -7.21, 0.81, 7.21, 7.21, 26),
+    'luggage4': (-6.24, -15.76, -0.01, 6.22, 15.92, 21.11),
+    'metal_cart': (-15, -61.25, 0, 15, 55, 76.21),
+    'metalpot001a': (-9.59, -7.47, -6.78, 10.02, 7.54, 6.78),
+    'mopbucket01': (-11.19, -12.54, 0.03, 18.78, 11.36, 53.66),
+    'newspaperstack01': (-13.79, -11.97, -0.01, 12.01, 13.59, 24.63),
+    'orange_cone001_reference': (-10.78, -10.78, 0, 10.78, 10.78, 27.72),
+    'pallet_barrels_water01_single': (-14.31, -14.31, 0.03, 14.31, 14.31, 45.03),
+    'phone': (-5.31, -3.82, 0, 5.31, 3.82, 3.76),
+    'plasticcrate01a': (-9.12, -13, -7.47, 9.12, 13, 7.47),
+    'printer': (-14.16, -13.66, -0.01, 14.33, 13.6, 16.22),
+    'shoe001a': (-2.67, -6.02, -2.04, 2.67, 6.52, 2.04),
+    'towel_rack': (0, -15.48, 0.85, 4.59, 15.47, 33.59),
+    'trashcan01': (-12.37, -12.37, 0, 12.37, 12.37, 54.35),
+    'trashcankitchen01': (-10.36, -10.36, 0.02, 10.36, 10.41, 39.28),
+    'washer': (-16.17, -16.09, 0.1, 16.69, 16.16, 53.09),
+    'water_cooler': (-9.01, -7.43, 0, 9.11, 7.43, 65.86),
 }
 
 
@@ -328,7 +369,7 @@ def main():
     args = parser.parse_args()
     models = Bounds(args.game_root)
     counts = Counter()
-    for n in range(1,16):
+    for n in chapters.IDS:
         path = args.maps/f'xd_signal{n}.bsp'
         scene = pickle.loads(path.with_suffix('.pkl').read_bytes())
         bsp = tc.BSP(path)
@@ -339,7 +380,8 @@ def main():
             inspect(scene,bsp,nav,walking,room,models,counts,world)
     counts['farthest']=round(counts['farthest'],2)
     print('checkpoint geometry',dict(counts))
-    return int(bool(counts['errors']) or counts['rooms']!=28 or counts['items']!=280)
+    sides=2*(len(chapters.IDS)-1)
+    return int(bool(counts['errors']) or counts['rooms']!=sides or counts['items']!=10*sides)
 
 
 if __name__=='__main__':

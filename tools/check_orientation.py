@@ -9,7 +9,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 from xdu import action_check as ac,orientation as place,signchart,mission_focus,scenario,direct
-from xdu import room_finds,side_visits
+from xdu import chapters,room_finds,side_visits
 
 
 def reach(c,origin,row):
@@ -77,7 +77,7 @@ def audit(n,c,s):
     if n==11: assert c.one('xd_aidbox')['Solidity']=='1'
     prizes=getattr(s,'room_finds',{})
     assert len(prizes)==len(room_finds._DESKS.get(n,()))
-    assert len(s.vehicle_finds)=={3:1,4:2,7:1,9:1,11:1,12:1}.get(n,0)
+    assert len(s.vehicle_finds)=={3:1,4:2,9:1,11:1,12:1}.get(n,0)
     assert len(s.side_visits)==len(side_visits.SITES.get(n,()))
     guests=[]
     for near,rad,at,tag in s.side_visits:
@@ -112,15 +112,15 @@ def main():
     ac.MAPS=args.build/'trial94'
     ac.SCRIPTS=args.build/'addon/scripts/vscripts'
     rows=[]
-    for k in args.only or range(1,16):
+    for k in args.only or chapters.IDS:
         s=pickle.loads((ac.MAPS/f'xd_signal{k}.pkl').read_bytes())
         c=ac.Cut(k)
         row=audit(k,c,s)
         rows.append(row)
         print(k,row['name'],row['edge'],len(row['finds']),'items',len(row['guests']),'optional encounters')
     if args.only:return
-    assert sum(len(r['finds']) for r in rows)==21
-    assert sum(len(r['guests']) for r in rows)==11
+    assert sum(len(r['finds']) for r in rows)==16
+    assert sum(len(r['guests']) for r in rows)==3
     report=args.build/'reports/orientation.json'
     report.parent.mkdir(exist_ok=True,parents=True)
     report.write_text(json.dumps(rows,ensure_ascii=False,indent=2),'utf8')

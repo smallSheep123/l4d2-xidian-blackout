@@ -444,6 +444,19 @@ def _cut_fit(s, boxes, counts):
     The same car is clear on the next map. Test the low fence footprint
     before and after the move, using the actual angled brush, not its AABB.
     """
+    if s.chapter == 11:
+        # In the continuous G / Xinyuan cut the barrier ends inside the
+        # cabinet. Shift the cabinet and its solid together into the room.
+        for p in s.props:
+            if p['_group']=='g' and p['kind']=='filegroup' and tuple(p['origin'][:2])==(-3936,-10012):
+                for o in _centered(boxes,p):
+                    _move(o,56,0)
+                _shift(p,56)
+                counts['cabinet']+=1
+            elif p['_group']=='xy1' and p['kind']=='filebox' and tuple(p['origin'])==(-7070,-4612,6):
+                # These papers sit on the pavement outside the raised foyer.
+                _shift(p,dz=-6)
+                counts['paper_stack']+=1
     if s.chapter not in (1, 8, 9):
         return
     X, Y = s.campus_origin

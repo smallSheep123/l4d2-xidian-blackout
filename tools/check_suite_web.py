@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 WALK = r"""()=>{
- const [a,b,z]=db.route[13].tasks[0].pos;
+ const [a,b,z]=routeByIndex.get(14).tasks[0].pos;
  // The south-wing suite faces south. Looking down the shared passage,
  // the left bedroom and its WC are east of the suite's centre line.
  const mid=a-272;

@@ -11,6 +11,7 @@ import numpy as np
 import shapely as sh
 root=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(root/'src'),str(root/'tools')]
+from xdu import chapters
 from xdu import transition_check as tc
 from check_signs import World
 
@@ -133,7 +134,7 @@ def run(n,build,verbose=False):
     return len(pts),count,len(hits),switches
 
 
-def verify(build,levels=range(1,16),verbose=False):
+def verify(build,levels=chapters.IDS,verbose=False):
     totals=np.sum([run(n,build,verbose) for n in levels],axis=0)
     print('Main route samples %d, sidewalk supports %d, visual intrusions %d, mounted switches %d'%tuple(totals))
     assert totals[2]==0
@@ -145,4 +146,4 @@ if __name__=='__main__':
     ap.add_argument('--build',type=Path,default=root/'build')
     ap.add_argument('maps',nargs='*',type=int)
     opts=ap.parse_args()
-    verify(opts.build,opts.maps or range(1,16),True)
+    verify(opts.build,opts.maps or chapters.IDS,True)

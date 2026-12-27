@@ -68,7 +68,7 @@ def cases():
             check(aidDone && !aidHolder && exitState==1 && progress==2,"replacement courier delivery")
         """)
     for ch,pt in [(1,(4820,2800,5)),(3,(-2400,5920,5)),(6,(-2800,-2150,5)),
-                  (8,(-1630,2288,6)),(10,(-2340,1210,6))]:
+                  (8,(-1630,2288,6)),(11,(-7316,-5110,6))]:
         start=f"""
             local zone=Vector({pt[0]},{pt[1]},{pt[2]})
             bot.at=zone;tick()
@@ -87,6 +87,13 @@ def cases():
                 check(crossPhase==1,"shot did not alert")
             """)
             start+='a.speed=180.0\n'
+        if ch==11:
+            add(11,'courtyard return after pickup',r"""
+                a.at=jobs[index].at;tick()
+                check(aidHolder==a && progress==1,"aid pickup")
+                b.at=Vector(-7316,-5110,6);tick()
+                check(!crossPhase && !Fired("xd_court_pa.PlaySound"),"late courtyard ambush")
+            """)
         add(ch,'pressure already present',start+r"""
             b.held=true;tick()
             b.held=false;tick(30.0)
@@ -105,10 +112,16 @@ def cases():
                 local count=crossLeft
                 for(local i=0;i<7;i++)tick(0.4)
                 check(crossLeft<count && sequence>0,"no hidden spawn opportunity")
-                if(chapter==10){
-                    a.at=Vector(-1200,2900,3)
+                if(chapter==11){
+                    a.at=Vector(-6176,-3420,3)
                     tick(9.5)
-                    check(crossPhase==2 && Fired("xd_cue_court.ShowHint")==1,"second wave")
+                    check(crossPhase==2 && Fired("xd_cue_court.ShowHint")==1 && progress==current,"second wave")
+                    CargoMap(a,0,a.at,Vector(1,0,0),Vector(0,-1,0),Vector(0,0,1))
+                    check(cargoInk[0]==4,"courtyard map note")
+                    wall=false;b.at=jobs[index].at;tick()
+                    CargoMap(a,0,a.at,Vector(1,0,0),Vector(0,-1,0),Vector(0,0,1))
+                    check(aidHolder==b && cargoInk[0]==3 && progress==current+1,"courtyard hid the aid carrier")
+                    current++
                 }
                 b.down=true;tick(1.2);b.down=false
                 check(crossPhase==3 && crossLeft==0,"rescue window")

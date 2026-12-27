@@ -110,10 +110,12 @@ def posters(addon=ADDON,previews=None):
     normal=ImageOps.fit(cover,(1368,1026),Image.Resampling.LANCZOS,centering=(.16,.5))
     icon=ImageOps.fit(cover,(512,512),Image.Resampling.LANCZOS,centering=(.124,.5))
     def vtf(im,size):return im.resize(size,Image.Resampling.LANCZOS)
-    images={'vgui/xd_signal_wide':vtf(cover,(2048,1024)),
+    from . import chapters, last_bus
+    images={'vgui/xd_signal_outro':last_bus.credits(),
+            'vgui/xd_signal_wide':vtf(cover,(2048,1024)),
             'vgui/xd_signal':vtf(normal,(1024,1024)),
             'vgui/maps/xd_signal':vtf(normal,(512,512))}
-    for i in range(1,16):
+    for i in chapters.IDS:
         tile=Image.open(previews/f'{i:02}.jpg').convert('RGB') if previews is not None else normal
         images[f'vgui/maps/xd_select{i}']=vtf(tile,(512,512))
     materials.save(images,addon)
