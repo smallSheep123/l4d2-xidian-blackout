@@ -1,0 +1,10 @@
+numpy==2.2.6
+Pillow==12.3.0
+srctools==2.7.0
+bsp_tool==0.7.0
+vpk==1.4.0
+scipy==1.15.3
+shapely==2.1.2
+squirrel-lang==0.3.1
+numba==0.68.1
+playwright==1.66.1

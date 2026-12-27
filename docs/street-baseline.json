@@ -1,0 +1,1926 @@
+{
+  "nav_sha256": "18d4d7731cb06ef3485753fae5f0c71c0879f6c7fcd2cc5b0aa70c0f7d352c35",
+  "method": {
+    "chord_xy_hu": "起终点水平距离，未计高差。",
+    "nav_hu": "routecheck 在任务范围内沿 NAV 中心、共享边中点计算的三维图最短距离，包含坡道和网格折线。",
+    "direct_xy": "起终点投影到对应 NAV 区域后，能否沿水平直线依次通过相连的可走边。计入关门与救援限制，允许沿坡升降和贴边，不代表实机无遮挡。",
+    "min_lateral_hu": "任取可行路径相对投影直线段所需的最小最大横向偏移。允许折返，不以绕路为验收条件。",
+    "narrow_corridor": "路径可留在直线两侧各 128 HU 内，可能仍需小幅转向。",
+    "long_street": "手选街面、首层出入口、桥隧衔接路段中水平距离至少 2048 HU 的路段。"
+  },
+  "counts": {
+    "legs": 80,
+    "direct_xy": 17,
+    "long_streets": 22,
+    "long_direct_xy": 4,
+    "long_narrow": 5,
+    "long_nav_hu": 83223.2
+  },
+  "legs": [
+    {
+      "id": "1.01",
+      "map": "xd_signal",
+      "start": "出生点",
+      "finish": "办公楼 101 综合科",
+      "start_hu": [
+        10752,
+        2520
+      ],
+      "finish_hu": [
+        8087,
+        919,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 3108.9,
+      "nav_hu": 3821.3,
+      "ratio": 1.229,
+      "direct_xy": false,
+      "min_lateral_hu": 436.8,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.02",
+      "map": "xd_signal",
+      "start": "办公楼 101 综合科",
+      "finish": "新长征路东段人行地道",
+      "start_hu": [
+        8087,
+        919,
+        6
+      ],
+      "finish_hu": [
+        8568,
+        2520,
+        -192
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1671.7,
+      "nav_hu": 3437.6,
+      "ratio": 2.056,
+      "direct_xy": false,
+      "min_lateral_hu": 957.7,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.03",
+      "map": "xd_signal",
+      "start": "新长征路东段人行地道",
+      "finish": "G 楼三层讨论区",
+      "start_hu": [
+        8568,
+        2520,
+        -192
+      ],
+      "finish_hu": [
+        8424,
+        3696,
+        414
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1184.8,
+      "nav_hu": 5342.8,
+      "ratio": 4.51,
+      "direct_xy": false,
+      "min_lateral_hu": 1394.1,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.04",
+      "map": "xd_signal",
+      "start": "G 楼三层讨论区",
+      "finish": "G 楼北侧路口",
+      "start_hu": [
+        8424,
+        3696,
+        414
+      ],
+      "finish_hu": [
+        7728,
+        4584,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1128.3,
+      "nav_hu": 5257.4,
+      "ratio": 4.66,
+      "direct_xy": false,
+      "min_lateral_hu": 1052.4,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.05",
+      "map": "xd_signal",
+      "start": "G 楼北侧路口",
+      "finish": "信远Ⅱ区南门外",
+      "start_hu": [
+        7728,
+        4584,
+        6
+      ],
+      "finish_hu": [
+        8520,
+        5448,
+        6
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1172.1,
+      "nav_hu": 1444.4,
+      "ratio": 1.232,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "1.06",
+      "map": "xd_signal",
+      "start": "信远Ⅱ区南门外",
+      "finish": "信远Ⅱ区 103 资料室",
+      "start_hu": [
+        8520,
+        5448,
+        6
+      ],
+      "finish_hu": [
+        7945,
+        6689,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1367.7,
+      "nav_hu": 1587.2,
+      "ratio": 1.16,
+      "direct_xy": false,
+      "min_lateral_hu": 170.9,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.07",
+      "map": "xd_signal",
+      "start": "信远Ⅱ区 103 资料室",
+      "finish": "信远两区之间",
+      "start_hu": [
+        7945,
+        6689,
+        6
+      ],
+      "finish_hu": [
+        7128,
+        6552,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 828.4,
+      "nav_hu": 1051.0,
+      "ratio": 1.269,
+      "direct_xy": false,
+      "min_lateral_hu": 179.3,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.08",
+      "map": "xd_signal",
+      "start": "信远两区之间",
+      "finish": "信远Ⅰ区 104 基础物理",
+      "start_hu": [
+        7128,
+        6552,
+        6
+      ],
+      "finish_hu": [
+        5041,
+        6737,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 2095.2,
+      "nav_hu": 2464.8,
+      "ratio": 1.176,
+      "direct_xy": false,
+      "min_lateral_hu": 185.9,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.09",
+      "map": "xd_signal",
+      "start": "信远Ⅰ区 104 基础物理",
+      "finish": "信远Ⅰ区南门外",
+      "start_hu": [
+        5041,
+        6737,
+        6
+      ],
+      "finish_hu": [
+        4728,
+        5496,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1279.9,
+      "nav_hu": 1815.4,
+      "ratio": 1.418,
+      "direct_xy": false,
+      "min_lateral_hu": 253.4,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.10",
+      "map": "xd_signal",
+      "start": "信远Ⅰ区南门外",
+      "finish": "F 楼四层仪器室",
+      "start_hu": [
+        4728,
+        5496,
+        6
+      ],
+      "finish_hu": [
+        4032,
+        3873,
+        622
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1765.9,
+      "nav_hu": 5670.3,
+      "ratio": 3.211,
+      "direct_xy": false,
+      "min_lateral_hu": 1227.7,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.11",
+      "map": "xd_signal",
+      "start": "F 楼四层仪器室",
+      "finish": "E 楼 102 网络机房",
+      "start_hu": [
+        4032,
+        3873,
+        622
+      ],
+      "finish_hu": [
+        5633,
+        2727,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1968.9,
+      "nav_hu": 5646.3,
+      "ratio": 2.868,
+      "direct_xy": false,
+      "min_lateral_hu": 619.3,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.12",
+      "map": "xd_signal",
+      "start": "E 楼 102 网络机房",
+      "finish": "E 楼南侧空地",
+      "start_hu": [
+        5633,
+        2727,
+        6
+      ],
+      "finish_hu": [
+        4728,
+        1680,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1383.9,
+      "nav_hu": 2668.0,
+      "ratio": 1.928,
+      "direct_xy": false,
+      "min_lateral_hu": 657.4,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.13",
+      "map": "xd_signal",
+      "start": "E 楼南侧空地",
+      "finish": "东区廊桥",
+      "start_hu": [
+        4728,
+        1680,
+        6
+      ],
+      "finish_hu": [
+        4152,
+        1128,
+        144
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 797.8,
+      "nav_hu": 1257.4,
+      "ratio": 1.576,
+      "direct_xy": false,
+      "min_lateral_hu": 287.8,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.14",
+      "map": "xd_signal",
+      "start": "东区廊桥",
+      "finish": "砺学路会场路口",
+      "start_hu": [
+        4152,
+        1128,
+        144
+      ],
+      "finish_hu": [
+        4272,
+        192,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 943.7,
+      "nav_hu": 1828.7,
+      "ratio": 1.938,
+      "direct_xy": false,
+      "min_lateral_hu": 477.0,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.15",
+      "map": "xd_signal",
+      "start": "砺学路会场路口",
+      "finish": "会议中心 103 小会议室",
+      "start_hu": [
+        4272,
+        192,
+        6
+      ],
+      "finish_hu": [
+        3527,
+        -1303,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1670.3,
+      "nav_hu": 3783.3,
+      "ratio": 2.265,
+      "direct_xy": false,
+      "min_lateral_hu": 708.8,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.16",
+      "map": "xd_signal",
+      "start": "会议中心 103 小会议室",
+      "finish": "会议中心东侧",
+      "start_hu": [
+        3527,
+        -1303,
+        6
+      ],
+      "finish_hu": [
+        6480,
+        -1560,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 2964.2,
+      "nav_hu": 3290.4,
+      "ratio": 1.11,
+      "direct_xy": false,
+      "min_lateral_hu": 178.6,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.17",
+      "map": "xd_signal",
+      "start": "会议中心东侧",
+      "finish": "会场东北草坪",
+      "start_hu": [
+        6480,
+        -1560,
+        6
+      ],
+      "finish_hu": [
+        7440,
+        -672,
+        6
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1307.7,
+      "nav_hu": 1850.5,
+      "ratio": 1.415,
+      "direct_xy": false,
+      "min_lateral_hu": 529.0,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.18",
+      "map": "xd_signal",
+      "start": "会场东北草坪",
+      "finish": "体育馆西北角",
+      "start_hu": [
+        7440,
+        -672,
+        6
+      ],
+      "finish_hu": [
+        8688,
+        -504,
+        6
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1259.3,
+      "nav_hu": 1395.3,
+      "ratio": 1.108,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "1.19",
+      "map": "xd_signal",
+      "start": "体育馆西北角",
+      "finish": "安全屋门外",
+      "start_hu": [
+        8688,
+        -504,
+        6
+      ],
+      "finish_hu": [
+        9664,
+        -672
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 990.4,
+      "nav_hu": 1392.6,
+      "ratio": 1.406,
+      "direct_xy": false,
+      "min_lateral_hu": 198.6,
+      "narrow_corridor": false
+    },
+    {
+      "id": "1.20",
+      "map": "xd_signal",
+      "start": "安全屋门外",
+      "finish": "安全屋内",
+      "start_hu": [
+        9664,
+        -672
+      ],
+      "finish_hu": [
+        9264,
+        -672
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 400.0,
+      "nav_hu": 446.6,
+      "ratio": 1.117,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "2.01",
+      "map": "xd_signal2",
+      "start": "出生点",
+      "finish": "远望谷北看台补给处",
+      "start_hu": [
+        9264,
+        -672
+      ],
+      "finish_hu": [
+        9480,
+        -2144,
+        160
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1487.8,
+      "nav_hu": 4285.1,
+      "ratio": 2.88,
+      "direct_xy": false,
+      "min_lateral_hu": 992.7,
+      "narrow_corridor": false
+    },
+    {
+      "id": "2.02",
+      "map": "xd_signal2",
+      "start": "远望谷北看台补给处",
+      "finish": "远望谷体育馆中场",
+      "start_hu": [
+        9480,
+        -2144,
+        160
+      ],
+      "finish_hu": [
+        9480,
+        -2736,
+        8
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 592.0,
+      "nav_hu": 2549.7,
+      "ratio": 4.307,
+      "direct_xy": false,
+      "min_lateral_hu": 870.0,
+      "narrow_corridor": false
+    },
+    {
+      "id": "2.03",
+      "map": "xd_signal2",
+      "start": "远望谷体育馆中场",
+      "finish": "远望谷副馆训练场",
+      "start_hu": [
+        9480,
+        -2736,
+        8
+      ],
+      "finish_hu": [
+        10052,
+        -4858,
+        8
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 2197.7,
+      "nav_hu": 3097.9,
+      "ratio": 1.41,
+      "direct_xy": false,
+      "min_lateral_hu": 456.2,
+      "narrow_corridor": false
+    },
+    {
+      "id": "2.04",
+      "map": "xd_signal2",
+      "start": "远望谷副馆训练场",
+      "finish": "副馆博物馆通信厅",
+      "start_hu": [
+        10052,
+        -4858,
+        8
+      ],
+      "finish_hu": [
+        9073,
+        -5407,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1122.4,
+      "nav_hu": 1287.0,
+      "ratio": 1.147,
+      "direct_xy": false,
+      "min_lateral_hu": 77.7,
+      "narrow_corridor": true
+    },
+    {
+      "id": "2.05",
+      "map": "xd_signal2",
+      "start": "副馆博物馆通信厅",
+      "finish": "终南游泳馆池畔",
+      "start_hu": [
+        9073,
+        -5407,
+        6
+      ],
+      "finish_hu": [
+        9312,
+        -6097,
+        17
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 730.2,
+      "nav_hu": 1113.8,
+      "ratio": 1.525,
+      "direct_xy": false,
+      "min_lateral_hu": 98.9,
+      "narrow_corridor": true
+    },
+    {
+      "id": "2.06",
+      "map": "xd_signal2",
+      "start": "终南游泳馆池畔",
+      "finish": "会议中心南路口",
+      "start_hu": [
+        9312,
+        -6097,
+        17
+      ],
+      "finish_hu": [
+        4200,
+        -4920,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 5245.7,
+      "nav_hu": 6010.1,
+      "ratio": 1.146,
+      "direct_xy": false,
+      "min_lateral_hu": 172.5,
+      "narrow_corridor": false
+    },
+    {
+      "id": "2.07",
+      "map": "xd_signal2",
+      "start": "会议中心南路口",
+      "finish": "南区地下卸货通道",
+      "start_hu": [
+        4200,
+        -4920,
+        6
+      ],
+      "finish_hu": [
+        936,
+        -4920,
+        -192
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 3264.0,
+      "nav_hu": 3355.1,
+      "ratio": 1.028,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "2.08",
+      "map": "xd_signal2",
+      "start": "南区地下卸货通道",
+      "finish": "丁香东路口",
+      "start_hu": [
+        936,
+        -4920,
+        -192
+      ],
+      "finish_hu": [
+        -2064,
+        -4920,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 3000.0,
+      "nav_hu": 3070.9,
+      "ratio": 1.024,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "2.09",
+      "map": "xd_signal2",
+      "start": "丁香东路口",
+      "finish": "丁香餐厅东侧",
+      "start_hu": [
+        -2064,
+        -4920,
+        6
+      ],
+      "finish_hu": [
+        -3552,
+        -3360,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 2155.9,
+      "nav_hu": 2788.7,
+      "ratio": 1.294,
+      "direct_xy": false,
+      "min_lateral_hu": 216.0,
+      "narrow_corridor": false
+    },
+    {
+      "id": "2.10",
+      "map": "xd_signal2",
+      "start": "丁香餐厅东侧",
+      "finish": "丁香餐厅 104 风味餐厅",
+      "start_hu": [
+        -3552,
+        -3360,
+        6
+      ],
+      "finish_hu": [
+        -4930,
+        -3103,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1401.8,
+      "nav_hu": 1638.6,
+      "ratio": 1.169,
+      "direct_xy": false,
+      "min_lateral_hu": 154.8,
+      "narrow_corridor": false
+    },
+    {
+      "id": "2.11",
+      "map": "xd_signal2",
+      "start": "丁香餐厅 104 风味餐厅",
+      "finish": "丁香14号楼四层连廊",
+      "start_hu": [
+        -4930,
+        -3103,
+        6
+      ],
+      "finish_hu": [
+        -4368,
+        -5472,
+        622
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 2434.7,
+      "nav_hu": 7327.7,
+      "ratio": 3.01,
+      "direct_xy": false,
+      "min_lateral_hu": 1171.9,
+      "narrow_corridor": false
+    },
+    {
+      "id": "2.12",
+      "map": "xd_signal2",
+      "start": "丁香14号楼四层连廊",
+      "finish": "丁香公寓西南路口",
+      "start_hu": [
+        -4368,
+        -5472,
+        622
+      ],
+      "finish_hu": [
+        -6360,
+        -7200,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 2637.1,
+      "nav_hu": 6181.7,
+      "ratio": 2.344,
+      "direct_xy": false,
+      "min_lateral_hu": 545.0,
+      "narrow_corridor": false
+    },
+    {
+      "id": "2.13",
+      "map": "xd_signal2",
+      "start": "丁香公寓西南路口",
+      "finish": "南区维修站 103 维修间",
+      "start_hu": [
+        -6360,
+        -7200,
+        6
+      ],
+      "finish_hu": [
+        -10453,
+        -7279,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 4093.8,
+      "nav_hu": 4629.8,
+      "ratio": 1.131,
+      "direct_xy": false,
+      "min_lateral_hu": 217.7,
+      "narrow_corridor": false
+    },
+    {
+      "id": "2.14",
+      "map": "xd_signal2",
+      "start": "南区维修站 103 维修间",
+      "finish": "南区维修站东路",
+      "start_hu": [
+        -10453,
+        -7279,
+        6
+      ],
+      "finish_hu": [
+        -7248,
+        -9120,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 3696.1,
+      "nav_hu": 4567.5,
+      "ratio": 1.236,
+      "direct_xy": false,
+      "min_lateral_hu": 404.3,
+      "narrow_corridor": false
+    },
+    {
+      "id": "2.15",
+      "map": "xd_signal2",
+      "start": "南区维修站东路",
+      "finish": "南社区 102 宿舍",
+      "start_hu": [
+        -7248,
+        -9120,
+        6
+      ],
+      "finish_hu": [
+        -3914,
+        -9377,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 3343.9,
+      "nav_hu": 3659.0,
+      "ratio": 1.094,
+      "direct_xy": false,
+      "min_lateral_hu": 174.5,
+      "narrow_corridor": false
+    },
+    {
+      "id": "2.16",
+      "map": "xd_signal2",
+      "start": "南社区 102 宿舍",
+      "finish": "南社区东路口",
+      "start_hu": [
+        -3914,
+        -9377,
+        6
+      ],
+      "finish_hu": [
+        -1992,
+        -9120,
+        6
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1939.1,
+      "nav_hu": 2235.2,
+      "ratio": 1.153,
+      "direct_xy": false,
+      "min_lateral_hu": 171.6,
+      "narrow_corridor": false
+    },
+    {
+      "id": "2.17",
+      "map": "xd_signal2",
+      "start": "南社区东路口",
+      "finish": "南社区东北角",
+      "start_hu": [
+        -1992,
+        -9120,
+        6
+      ],
+      "finish_hu": [
+        -960,
+        -7920,
+        6
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1582.7,
+      "nav_hu": 2119.9,
+      "ratio": 1.339,
+      "direct_xy": false,
+      "min_lateral_hu": 30.8,
+      "narrow_corridor": true
+    },
+    {
+      "id": "2.18",
+      "map": "xd_signal2",
+      "start": "南社区东北角",
+      "finish": "维修站东路口",
+      "start_hu": [
+        -960,
+        -7920,
+        6
+      ],
+      "finish_hu": [
+        -960,
+        -6696,
+        6
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1224.0,
+      "nav_hu": 1266.2,
+      "ratio": 1.034,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "2.19",
+      "map": "xd_signal2",
+      "start": "维修站东路口",
+      "finish": "安全屋门外",
+      "start_hu": [
+        -960,
+        -6696,
+        6
+      ],
+      "finish_hu": [
+        -560,
+        -6216
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 624.8,
+      "nav_hu": 720.9,
+      "ratio": 1.154,
+      "direct_xy": false,
+      "min_lateral_hu": 27.9,
+      "narrow_corridor": true
+    },
+    {
+      "id": "2.20",
+      "map": "xd_signal2",
+      "start": "安全屋门外",
+      "finish": "安全屋内",
+      "start_hu": [
+        -560,
+        -6216
+      ],
+      "finish_hu": [
+        -960,
+        -6216
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 400.0,
+      "nav_hu": 402.0,
+      "ratio": 1.005,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "3.01",
+      "map": "xd_signal3",
+      "start": "出生点",
+      "finish": "丁香东侧街口",
+      "start_hu": [
+        -960,
+        -6216
+      ],
+      "finish_hu": [
+        -1992,
+        -4920,
+        6
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1656.7,
+      "nav_hu": 2269.1,
+      "ratio": 1.37,
+      "direct_xy": false,
+      "min_lateral_hu": 192.5,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.02",
+      "map": "xd_signal3",
+      "start": "丁香东侧街口",
+      "finish": "笃行路丁香段",
+      "start_hu": [
+        -1992,
+        -4920,
+        6
+      ],
+      "finish_hu": [
+        -3840,
+        -2472,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 3067.2,
+      "nav_hu": 3885.7,
+      "ratio": 1.267,
+      "direct_xy": false,
+      "min_lateral_hu": 143.8,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.03",
+      "map": "xd_signal3",
+      "start": "笃行路丁香段",
+      "finish": "笃行路检修栈桥",
+      "start_hu": [
+        -3840,
+        -2472,
+        6
+      ],
+      "finish_hu": [
+        -6432,
+        -2472,
+        144
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 2592.0,
+      "nav_hu": 2649.1,
+      "ratio": 1.022,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "3.04",
+      "map": "xd_signal3",
+      "start": "笃行路检修栈桥",
+      "finish": "梧桐大道南段",
+      "start_hu": [
+        -6432,
+        -2472,
+        144
+      ],
+      "finish_hu": [
+        -8520,
+        -1920,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 2159.7,
+      "nav_hu": 2712.3,
+      "ratio": 1.256,
+      "direct_xy": false,
+      "min_lateral_hu": 99.6,
+      "narrow_corridor": true
+    },
+    {
+      "id": "3.05",
+      "map": "xd_signal3",
+      "start": "梧桐大道南段",
+      "finish": "南操场",
+      "start_hu": [
+        -8520,
+        -1920,
+        6
+      ],
+      "finish_hu": [
+        -10176,
+        -720,
+        6
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 2045.1,
+      "nav_hu": 2570.3,
+      "ratio": 1.257,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "3.06",
+      "map": "xd_signal3",
+      "start": "南操场",
+      "finish": "大学生活动中心 103 研讨室",
+      "start_hu": [
+        -10176,
+        -720,
+        6
+      ],
+      "finish_hu": [
+        -10521,
+        2561,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 3299.1,
+      "nav_hu": 3928.0,
+      "ratio": 1.191,
+      "direct_xy": false,
+      "min_lateral_hu": 233.1,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.07",
+      "map": "xd_signal3",
+      "start": "大学生活动中心 103 研讨室",
+      "finish": "湖畔廊桥",
+      "start_hu": [
+        -10521,
+        2561,
+        6
+      ],
+      "finish_hu": [
+        -10080,
+        3192,
+        120
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 769.8,
+      "nav_hu": 2077.5,
+      "ratio": 2.699,
+      "direct_xy": false,
+      "min_lateral_hu": 329.8,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.08",
+      "map": "xd_signal3",
+      "start": "湖畔廊桥",
+      "finish": "A 楼 102 研讨室",
+      "start_hu": [
+        -10080,
+        3192,
+        120
+      ],
+      "finish_hu": [
+        -6748,
+        3415,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 3339.5,
+      "nav_hu": 3852.3,
+      "ratio": 1.154,
+      "direct_xy": false,
+      "min_lateral_hu": 258.0,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.09",
+      "map": "xd_signal3",
+      "start": "A 楼 102 研讨室",
+      "finish": "B 楼三层阶梯教室",
+      "start_hu": [
+        -6748,
+        3415,
+        6
+      ],
+      "finish_hu": [
+        -4800,
+        3384,
+        414
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1948.2,
+      "nav_hu": 3555.9,
+      "ratio": 1.825,
+      "direct_xy": false,
+      "min_lateral_hu": 399.0,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.10",
+      "map": "xd_signal3",
+      "start": "B 楼三层阶梯教室",
+      "finish": "图书馆西侧",
+      "start_hu": [
+        -4800,
+        3384,
+        414
+      ],
+      "finish_hu": [
+        -4368,
+        1728,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1711.4,
+      "nav_hu": 6710.2,
+      "ratio": 3.921,
+      "direct_xy": false,
+      "min_lateral_hu": 1338.6,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.11",
+      "map": "xd_signal3",
+      "start": "图书馆西侧",
+      "finish": "藏书廊桥面",
+      "start_hu": [
+        -4368,
+        1728,
+        6
+      ],
+      "finish_hu": [
+        -2592,
+        264,
+        192
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 2301.6,
+      "nav_hu": 3095.8,
+      "ratio": 1.345,
+      "direct_xy": false,
+      "min_lateral_hu": 651.5,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.12",
+      "map": "xd_signal3",
+      "start": "藏书廊桥面",
+      "finish": "图书馆三层西军电文库",
+      "start_hu": [
+        -2592,
+        264,
+        192
+      ],
+      "finish_hu": [
+        -2784,
+        1320,
+        414
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1073.3,
+      "nav_hu": 8387.3,
+      "ratio": 7.814,
+      "direct_xy": false,
+      "min_lateral_hu": 1385.9,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.13",
+      "map": "xd_signal3",
+      "start": "图书馆三层西军电文库",
+      "finish": "C 楼 103 普通教室",
+      "start_hu": [
+        -2784,
+        1320,
+        414
+      ],
+      "finish_hu": [
+        -2784,
+        4001,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 2681.0,
+      "nav_hu": 7083.4,
+      "ratio": 2.642,
+      "direct_xy": false,
+      "min_lateral_hu": 1342.0,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.14",
+      "map": "xd_signal3",
+      "start": "C 楼 103 普通教室",
+      "finish": "D 楼报告厅",
+      "start_hu": [
+        -2784,
+        4001,
+        6
+      ],
+      "finish_hu": [
+        1520,
+        3227,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 4373.0,
+      "nav_hu": 5247.3,
+      "ratio": 1.2,
+      "direct_xy": false,
+      "min_lateral_hu": 179.1,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.15",
+      "map": "xd_signal3",
+      "start": "D 楼报告厅",
+      "finish": "D 楼二层校园广播站",
+      "start_hu": [
+        1520,
+        3227,
+        6
+      ],
+      "finish_hu": [
+        520,
+        3552,
+        206
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1051.5,
+      "nav_hu": 3665.1,
+      "ratio": 3.486,
+      "direct_xy": false,
+      "min_lateral_hu": 978.6,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.16",
+      "map": "xd_signal3",
+      "start": "D 楼二层校园广播站",
+      "finish": "D 楼北侧广播台",
+      "start_hu": [
+        520,
+        3552,
+        206
+      ],
+      "finish_hu": [
+        840,
+        4498,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 998.7,
+      "nav_hu": 4489.3,
+      "ratio": 4.495,
+      "direct_xy": false,
+      "min_lateral_hu": 1343.8,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.17",
+      "map": "xd_signal3",
+      "start": "D 楼北侧广播台",
+      "finish": "礼仪广场",
+      "start_hu": [
+        840,
+        4498,
+        6
+      ],
+      "finish_hu": [
+        360,
+        5832,
+        6
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1417.7,
+      "nav_hu": 1689.3,
+      "ratio": 1.192,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "3.18",
+      "map": "xd_signal3",
+      "start": "礼仪广场",
+      "finish": "礼仪广场北廊桥",
+      "start_hu": [
+        360,
+        5832,
+        6
+      ],
+      "finish_hu": [
+        816,
+        6696,
+        156
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 977.0,
+      "nav_hu": 1519.6,
+      "ratio": 1.555,
+      "direct_xy": false,
+      "min_lateral_hu": 419.8,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.19",
+      "map": "xd_signal3",
+      "start": "礼仪广场北廊桥",
+      "finish": "安全屋门外",
+      "start_hu": [
+        816,
+        6696,
+        156
+      ],
+      "finish_hu": [
+        976,
+        8544
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1854.9,
+      "nav_hu": 2776.9,
+      "ratio": 1.497,
+      "direct_xy": false,
+      "min_lateral_hu": 506.3,
+      "narrow_corridor": false
+    },
+    {
+      "id": "3.20",
+      "map": "xd_signal3",
+      "start": "安全屋门外",
+      "finish": "安全屋内",
+      "start_hu": [
+        976,
+        8544
+      ],
+      "finish_hu": [
+        576,
+        8544
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 400.0,
+      "nav_hu": 401.4,
+      "ratio": 1.003,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "4.01",
+      "map": "xd_signal4",
+      "start": "出生点",
+      "finish": "东综合楼 101 文印店",
+      "start_hu": [
+        576,
+        8544
+      ],
+      "finish_hu": [
+        1604,
+        9895,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 1697.6,
+      "nav_hu": 3298.5,
+      "ratio": 1.943,
+      "direct_xy": false,
+      "min_lateral_hu": 356.8,
+      "narrow_corridor": false
+    },
+    {
+      "id": "4.02",
+      "map": "xd_signal4",
+      "start": "东综合楼 101 文印店",
+      "finish": "竹园餐厅二层夜宵档口",
+      "start_hu": [
+        1604,
+        9895,
+        6
+      ],
+      "finish_hu": [
+        4920,
+        8976,
+        206
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 3441.0,
+      "nav_hu": 4935.6,
+      "ratio": 1.434,
+      "direct_xy": false,
+      "min_lateral_hu": 466.0,
+      "narrow_corridor": false
+    },
+    {
+      "id": "4.03",
+      "map": "xd_signal4",
+      "start": "竹园餐厅二层夜宵档口",
+      "finish": "校医院 103 处置室",
+      "start_hu": [
+        4920,
+        8976,
+        206
+      ],
+      "finish_hu": [
+        9587,
+        11513,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 5312.0,
+      "nav_hu": 7359.6,
+      "ratio": 1.385,
+      "direct_xy": false,
+      "min_lateral_hu": 773.7,
+      "narrow_corridor": false
+    },
+    {
+      "id": "4.04",
+      "map": "xd_signal4",
+      "start": "校医院 103 处置室",
+      "finish": "竹园23号楼门前",
+      "start_hu": [
+        9587,
+        11513,
+        6
+      ],
+      "finish_hu": [
+        10056,
+        8232,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 3314.4,
+      "nav_hu": 3672.4,
+      "ratio": 1.108,
+      "direct_xy": false,
+      "min_lateral_hu": 303.4,
+      "narrow_corridor": false
+    },
+    {
+      "id": "4.05",
+      "map": "xd_signal4",
+      "start": "竹园23号楼门前",
+      "finish": "竹园公寓五层自习区",
+      "start_hu": [
+        10056,
+        8232,
+        6
+      ],
+      "finish_hu": [
+        6072,
+        10833,
+        830
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 4757.9,
+      "nav_hu": 10250.5,
+      "ratio": 2.154,
+      "direct_xy": false,
+      "min_lateral_hu": 485.3,
+      "narrow_corridor": false
+    },
+    {
+      "id": "4.06",
+      "map": "xd_signal4",
+      "start": "竹园公寓五层自习区",
+      "finish": "竹园北路口",
+      "start_hu": [
+        6072,
+        10833,
+        830
+      ],
+      "finish_hu": [
+        3624,
+        11904,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 2672.0,
+      "nav_hu": 8604.3,
+      "ratio": 3.22,
+      "direct_xy": false,
+      "min_lateral_hu": 951.3,
+      "narrow_corridor": false
+    },
+    {
+      "id": "4.07",
+      "map": "xd_signal4",
+      "start": "竹园北路口",
+      "finish": "北门",
+      "start_hu": [
+        3624,
+        11904,
+        6
+      ],
+      "finish_hu": [
+        912,
+        12000,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 2713.7,
+      "nav_hu": 3608.3,
+      "ratio": 1.33,
+      "direct_xy": false,
+      "min_lateral_hu": 495.8,
+      "narrow_corridor": false
+    },
+    {
+      "id": "4.08",
+      "map": "xd_signal4",
+      "start": "北门",
+      "finish": "西综合楼 102 文印店",
+      "start_hu": [
+        912,
+        12000,
+        6
+      ],
+      "finish_hu": [
+        -92,
+        9895,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 2332.2,
+      "nav_hu": 3126.8,
+      "ratio": 1.341,
+      "direct_xy": false,
+      "min_lateral_hu": 130.1,
+      "narrow_corridor": false
+    },
+    {
+      "id": "4.09",
+      "map": "xd_signal4",
+      "start": "西综合楼 102 文印店",
+      "finish": "海棠餐厅 104 风味餐厅",
+      "start_hu": [
+        -92,
+        9895,
+        6
+      ],
+      "finish_hu": [
+        -4411,
+        11585,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 4637.9,
+      "nav_hu": 5889.3,
+      "ratio": 1.27,
+      "direct_xy": false,
+      "min_lateral_hu": 285.2,
+      "narrow_corridor": false
+    },
+    {
+      "id": "4.10",
+      "map": "xd_signal4",
+      "start": "海棠餐厅 104 风味餐厅",
+      "finish": "海棠公寓三层活动室",
+      "start_hu": [
+        -4411,
+        11585,
+        6
+      ],
+      "finish_hu": [
+        -3648,
+        9096,
+        414
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 2603.3,
+      "nav_hu": 5267.3,
+      "ratio": 2.023,
+      "direct_xy": false,
+      "min_lateral_hu": 1014.5,
+      "narrow_corridor": false
+    },
+    {
+      "id": "4.11",
+      "map": "xd_signal4",
+      "start": "海棠公寓三层活动室",
+      "finish": "梧桐大道北段",
+      "start_hu": [
+        -3648,
+        9096,
+        414
+      ],
+      "finish_hu": [
+        -8520,
+        8112,
+        6
+      ],
+      "street": false,
+      "long_street": false,
+      "chord_xy_hu": 4970.4,
+      "nav_hu": 8503.0,
+      "ratio": 1.711,
+      "direct_xy": false,
+      "min_lateral_hu": 1005.8,
+      "narrow_corridor": false
+    },
+    {
+      "id": "4.12",
+      "map": "xd_signal4",
+      "start": "梧桐大道北段",
+      "finish": "游泳池东南角检票台",
+      "start_hu": [
+        -8520,
+        8112,
+        6
+      ],
+      "finish_hu": [
+        -8520,
+        5760,
+        120
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 2352.0,
+      "nav_hu": 3331.5,
+      "ratio": 1.416,
+      "direct_xy": false,
+      "min_lateral_hu": 598.0,
+      "narrow_corridor": false
+    },
+    {
+      "id": "4.13",
+      "map": "xd_signal4",
+      "start": "游泳池东南角检票台",
+      "finish": "西门",
+      "start_hu": [
+        -8520,
+        5760,
+        120
+      ],
+      "finish_hu": [
+        -11328,
+        5376,
+        6
+      ],
+      "street": true,
+      "long_street": true,
+      "chord_xy_hu": 2834.1,
+      "nav_hu": 3031.6,
+      "ratio": 1.07,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "4.14",
+      "map": "xd_signal4",
+      "start": "西门",
+      "finish": "游泳池",
+      "start_hu": [
+        -11328,
+        5376,
+        6
+      ],
+      "finish_hu": [
+        -10224,
+        6480,
+        6
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1561.3,
+      "nav_hu": 2052.7,
+      "ratio": 1.315,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "4.15",
+      "map": "xd_signal4",
+      "start": "游泳池",
+      "finish": "泳池北侧",
+      "start_hu": [
+        -10224,
+        6480,
+        6
+      ],
+      "finish_hu": [
+        -10272,
+        7632,
+        6
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1153.0,
+      "nav_hu": 1233.8,
+      "ratio": 1.07,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "4.16",
+      "map": "xd_signal4",
+      "start": "泳池北侧",
+      "finish": "北操场南端",
+      "start_hu": [
+        -10272,
+        7632,
+        6
+      ],
+      "finish_hu": [
+        -10224,
+        8688,
+        6
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1057.1,
+      "nav_hu": 1276.4,
+      "ratio": 1.207,
+      "direct_xy": false,
+      "min_lateral_hu": 122.5,
+      "narrow_corridor": true
+    },
+    {
+      "id": "4.17",
+      "map": "xd_signal4",
+      "start": "北操场南端",
+      "finish": "北操场中场",
+      "start_hu": [
+        -10224,
+        8688,
+        6
+      ],
+      "finish_hu": [
+        -10200,
+        9936,
+        6
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1248.2,
+      "nav_hu": 1351.9,
+      "ratio": 1.083,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "4.18",
+      "map": "xd_signal4",
+      "start": "北操场中场",
+      "finish": "北操场北端",
+      "start_hu": [
+        -10200,
+        9936,
+        6
+      ],
+      "finish_hu": [
+        -10224,
+        11064,
+        6
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1128.3,
+      "nav_hu": 1165.9,
+      "ratio": 1.033,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "4.19",
+      "map": "xd_signal4",
+      "start": "北操场北端",
+      "finish": "终局控制台",
+      "start_hu": [
+        -10224,
+        11064,
+        6
+      ],
+      "finish_hu": [
+        -10152,
+        11496
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 438.0,
+      "nav_hu": 546.5,
+      "ratio": 1.248,
+      "direct_xy": true,
+      "min_lateral_hu": 0.0,
+      "narrow_corridor": true
+    },
+    {
+      "id": "4.20",
+      "map": "xd_signal4",
+      "start": "终局控制台",
+      "finish": "西北门撤离区",
+      "start_hu": [
+        -10152,
+        11496
+      ],
+      "finish_hu": [
+        -11304,
+        11880
+      ],
+      "street": true,
+      "long_street": false,
+      "chord_xy_hu": 1214.3,
+      "nav_hu": 1629.4,
+      "ratio": 1.342,
+      "direct_xy": false,
+      "min_lateral_hu": 17.3,
+      "narrow_corridor": true
+    }
+  ],
+  "version": "0.7.1"
+}

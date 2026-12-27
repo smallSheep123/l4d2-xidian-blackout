@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15232c">
+<title>西电 · 失联　/　XIDIAN 031　长安校区合作战役预览</title>
+<script>if(new URLSearchParams(location.search).has("campus"))document.documentElement.classList.add("campus")</script>
+<style>
+html.campus #objective,html.campus #system,html.campus #notice,html.campus #course,html.campus #dot{display:none!important}
+html.campus #location span{color:#f4ece1}
+:root { color-scheme:dark; --ink:#eef6fb; --accent:#ff9c69; --gap:clamp(18px,2.8vw,48px); }
+* { box-sizing:border-box; }
+body { margin:0; background:#1f2f37; color:var(--ink); font:14px "Microsoft YaHei UI","PingFang SC",sans-serif; user-select:none; overflow:hidden; }
+canvas, #hud, #shade, #markers, #load { position:fixed; inset:0; width:100%; height:100%; }
+canvas { touch-action:none; outline:0; cursor:grab; }
+canvas:active { cursor:grabbing; }
+#hud, #shade, #markers { pointer-events:none; }
+#shade { background:linear-gradient(180deg,#02091880,transparent 19%,transparent 68%,#020b19ad),radial-gradient(ellipse,transparent 49%,#040d1a6b); }
+button { border:0; cursor:pointer; font:inherit; color:inherit; background:none; padding:0; line-height:1; pointer-events:auto; display:inline-flex; align-items:center; justify-content:center; gap:10px; }
+button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+button:hover { color:var(--accent); }
+svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+small, kbd, #bearing, .num { font:12px ui-monospace,Consolas,monospace; letter-spacing:.11em; }
+small { color:var(--accent); }
+header, footer { position:absolute; left:var(--gap); right:var(--gap); display:flex; align-items:center; justify-content:space-between; }
+header { top:var(--gap); }
+footer { bottom:var(--gap); align-items:flex-end; gap:14px; }
+#brand { display:flex; gap:15px; align-items:center; text-shadow:0 2px 12px #0005; }
+#brand svg { color:var(--accent); width:43px; height:43px; stroke-width:2.2; }
+h1 { margin:0 0 2px; font-size:24px; line-height:1.15; font-weight:700; letter-spacing:3px; }
+#brand small { color:var(--ink); font-size:11px; letter-spacing:.27em; }
+#actions { display:flex; gap:8px; }
+.surface { border:1px solid #adcde63b; background:#081525d1; border-radius:6px; backdrop-filter:blur(14px); box-shadow:0 4px 20px #02091233; }
+#actions button { height:42px; padding:0 14px; font-size:14px; }
+#actions button[aria-pressed=true] { background:var(--accent); color:#141a25; }
+#actions #full { width:42px; padding:0; }
+#layers { position:absolute; top:calc(var(--gap) + 62px); right:var(--gap); display:flex; padding:4px; pointer-events:auto; }
+#layers button { padding:8px 12px; border-radius:4px; font-size:13px; }
+#layers button[aria-pressed=true] { color:#141a25; background:var(--accent); }
+#compass { position:absolute; top:var(--gap); left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; text-shadow:0 2px 7px #000c; }
+#scale { position:relative; overflow:hidden; width:244px; height:25px; mask-image:linear-gradient(90deg,transparent,black 17%,black 83%,transparent); }
+#scale span { font:11px ui-monospace,Consolas,monospace; width:30px; margin-left:-15px; height:20px; text-align:center; position:absolute; }
+#scale span:after { content:""; display:block; position:absolute; left:50%; height:4px; bottom:0; width:1px; background:#fffb; }
+#scale span.major:after { height:7px; }
+#bearing:before { content:""; display:block; border-bottom:5px solid var(--accent); border-inline:4px solid transparent; width:0; margin:0 auto 4px; }
+#here { position:relative; }
+#here small { display:flex; gap:12px; align-items:center; text-shadow:0 1px 6px #0008; letter-spacing:.14em; }
+#here small:before { content:""; width:18px; height:2px; background:var(--accent); }
+#location { font-weight:600; margin:10px 0 0; font-size:clamp(21px,2.2vw,34px); letter-spacing:.06em; text-shadow:0 2px 10px #0008; }
+#location svg { width:27px; height:27px; padding:6px; border-radius:50%; background:#0e1c26aa; border:1px solid #fff5; }
+#places { position:absolute; left:0; bottom:calc(100% + 18px); padding:7px; width:min(290px,85vw); max-height:min(62vh,540px); overflow:auto; pointer-events:auto; scrollbar-width:thin; }
+#places button { width:100%; padding:13px 16px; text-align:left; justify-content:flex-start; gap:17px; border-radius:4px; }
+#places button:hover, #places [aria-current=true] { color:var(--accent); background:#ffffff10; }
+.num { font-size:12px; color:var(--accent); }
+#hints { display:flex; gap:20px; align-items:center; flex-wrap:wrap; text-shadow:0 1px 7px #000c; }
+#hints span { display:flex; gap:7px; align-items:center; font-size:13px; }
+kbd { border:1px solid #ffffff72; border-radius:4px; padding:5px 6px; text-align:center; display:inline-block; background:#0c18205c; }
+#dot { position:absolute; left:50%;top:50%; border:1px solid #0007; background:#fffe; width:5px; height:5px; margin:-2.5px; border-radius:50%; }
+#markers button { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; height:29px; min-width:29px; padding:0 7px; gap:7px; border:1px solid #ffffff4a; border-radius:5px; font-size:13px; box-shadow:0 1px 7px #04131b33; background:#0c1821e8; }
+#markers button b { font-weight:500; }
+#markers button.tight b { display:none; }
+#markers button.tight:is(:hover,:focus-visible) b { display:block; }
+#markers button .num { font-size:11px; }
+#markers .station .num { color:#9be4eb; }
+#markers button.live { border-color:#74d5ae; }
+#markers button.live .num { color:#74d5ae; }
+#leaders { position:absolute; inset:0; width:100%; height:100%; stroke:#ffdd9e; stroke-width:1.25; }
+#leaders circle { fill:var(--accent); stroke:#17212d; stroke-width:1; }
+#you { position:absolute; width:23px; height:23px; color:#fff; stroke:#091924; stroke-width:1.5; fill:currentColor; margin:-11px; filter:drop-shadow(0 1px 5px #0007); }
+#markers button[aria-current=true], #markers button:hover { color:#14212b; background:var(--accent); z-index:5; }
+#markers button[aria-current=true] .num, #markers button:hover .num { color:#14212b; }
+#load { display:grid; place-content:center; font-size:16px; color:var(--accent); background:#14212b; text-align:center; padding:24px; }
+#useAction,#notice,#contents { position:absolute; left:50%; transform:translateX(-50%); font-weight:500; white-space:nowrap; padding:11px 15px; border:1px solid #fff3; background:#0a151cda; border-radius:6px; }
+#useAction { top:71%; color:var(--ink); }
+#contents { top:62%; font-size:clamp(11px,2.65vw,14px); }
+#useAction kbd { background:var(--accent); color:#111f23; font-weight:700; padding:4px 7px; }
+#notice { top:19%; color:var(--accent); font-size:14px; box-shadow:0 1px 10px #0003; }
+#system { position:absolute; display:flex; gap:12px; align-items:center; top:calc(var(--gap) + 62px); left:var(--gap); font:12px "Microsoft YaHei UI",sans-serif; text-shadow:0 1px 4px #000; }
+#system b { text-shadow:none; padding:5px 7px; background:#14212bd9; color:var(--accent); border-radius:3px; font-weight:500; }
+#objective { position:absolute; left:var(--gap); top:calc(var(--gap) + 96px); display:grid; grid-template-columns:21px auto auto; gap:7px 10px; align-items:center; text-align:left; line-height:1.45; padding:12px 16px 12px 13px; max-width:min(340px,34vw); }
+#objective svg { grid-row:span 3; color:var(--accent); height:22px; width:22px; fill:currentColor; stroke:none; }
+#phaseLabel,#progress { color:var(--accent); font-size:12px; }
+#progress { text-align:right; font-family:Consolas,monospace; white-space:nowrap; }
+#goalLabel { grid-column:2 / 4; font-size:15px; font-weight:500; }
+#direction { grid-column:2/4; font:12px "Microsoft YaHei UI",sans-serif; color:#c5cbd0; }
+#stageList { position:absolute; left:var(--gap); top:calc(var(--gap) + 98px); width:clamp(222px,21vw,294px); max-height:calc(100vh - 2*var(--gap) - 185px); padding:13px; overflow:auto; pointer-events:auto; scrollbar-width:thin; }
+#stageList .steps { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#stageList .steps button { height:24px; width:24px; background:#ffffff0d; font-size:18px; }
+#stageList .steps button:disabled { opacity:.3; pointer-events:none; }
+#stageName { font-weight:600; font-size:17px; margin:10px 6px 13px; }
+#stageStory,#routeNote { margin:8px 6px 12px; color:#d2d6d5; font-size:12px; line-height:1.6; }
+#routeNote { color:#b9c5c8; margin-bottom:0; border-top:1px solid #ffffff32; padding-top:9px; }
+#goals { border-top:1px solid #ffffff38; padding-top:6px; }
+#goals button { width:100%; justify-content:flex-start; line-height:1.5; font-size:13px; padding:7px 6px; text-align:left; border-radius:4px; }
+#goals button[aria-current=true] { background:#ffce7417; color:var(--accent); }
+#goals span { color:var(--accent); font-size:12px; white-space:nowrap; }
+#goals .done, #markers button.done { color:#79d8b6; }
+#markers button.goalPin { font:12px Consolas,monospace; border-radius:50%; border-color:#f0bf6a; }
+#stick { position:fixed; bottom:22%; left:6%; width:104px; height:104px; background:#0c182056; border:1px solid #fff6; border-radius:50%; touch-action:none; pointer-events:auto; display:none; }
+#stick i { position:absolute; inset:33px; background:#fffb; border-radius:50%; }
+[hidden], body.map #dot, body.map #stick, body.locked #actions, body.locked #location svg, body.locked #places { display:none!important; }
+@media (max-width:920px) { #hints { gap:10px; } #hints span:nth-child(n+4) { display:none; } #scale { width:130px; } }
+@media (max-width:620px), (max-height:480px) {
+  #compass, #hints { display:none; }
+  #brand { gap:8px; } #brand svg { width:31px; height:31px; } h1 { font-size:18px; } #brand small { font-size:9px; }
+  #actions button { height:37px; padding:0 10px; font-size:13px; gap:6px; } #actions #full { width:37px; }
+  #markers button { font-size:11px; min-width:25px; height:25px; padding:5px; } #places { max-height:46vh; }
+  #system { top:calc(var(--gap) + 48px); }
+  #objective { top:calc(var(--gap) + 78px); max-width:72vw; padding:8px; gap:4px 8px; }
+  #goalLabel { font-size:13px; } #stageList { top:102px; padding:9px; max-height:18vh; width:calc(100% - 2*var(--gap)); }
+  #stageName { font-size:14px; margin:6px; }
+  body.map #system {display:none;}
+  #layers { top:calc(var(--gap) + 46px); right:50%; transform:translateX(50%); white-space:nowrap; }
+  #layers button { padding:6px 9px; font-size:12px; }
+}
+@media (pointer:coarse) { #stick { display:block; } #hints {display:none;} }
+</style>
+<canvas id="scene" tabindex="0" aria-label="长安校区合作战役三维预览"></canvas>
+<div id="shade"></div>
+<div id="hud">
+  <div id="markers" hidden>
+    <svg id="leaders"></svg>
+    <svg id="you" viewBox="0 0 24 24" aria-label="目前位置与朝向"><path d="M12 1 22 22 12 17 2 22Z"/></svg>
+  </div>
+  <header>
+    <div id="brand">
+      <svg viewBox="0 0 44 44"><path d="M4 17a19 19 0 0 1 36 0M9 32a18 18 0 0 0 26 0M12 18a11 11 0 0 1 20 0M0 25h11l4-5 4 10 5-18 4 13h5l3-4 2 4h6"/></svg>
+      <div><h1>西电 · 失联</h1><small>XIDIAN 031</small></div>
+    </div>
+    <div id="actions">
+      <button class="surface" id="overview" title="切换俯瞰和步行视角 (M)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15m6-12v15"/></svg><span>俯瞰校园</span></button>
+      <button class="surface" id="full" title="切换全屏" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></button>
+    </div>
+  </header>
+  <div id="compass"><div id="scale"></div><div id="bearing"></div></div>
+  <nav id="layers" class="surface" hidden aria-label="地图标注">
+    <button aria-pressed="true">地标</button><button aria-pressed="false">路线</button><button aria-pressed="false">全部</button><button aria-pressed="false">隐藏</button>
+  </nav>
+  <div id="dot"></div>
+  <button id="useAction" hidden><kbd>E</kbd><span></span></button>
+  <div id="contents" hidden></div>
+  <div id="notice" hidden role="status"></div>
+  <div id="system"><b>路线预览　·　依次经过即可推进</b><b id="gridPower" hidden></b></div>
+  <button class="surface" id="objective" title="传送到当前目标" hidden>
+    <svg id="course" viewBox="0 0 24 24"><path d="M12 1 22 22 12 17 2 22Z"/></svg>
+    <span id="phaseLabel"></span><span id="progress"></span><span id="goalLabel"></span><span id="direction"></span>
+  </button>
+  <section id="stageList" class="surface" hidden>
+    <div class="steps"><button id="previousStage" aria-label="上一阶段">‹</button><small id="stageIndex"></small><button id="nextStage" aria-label="下一阶段">›</button></div>
+    <h2 id="stageName"></h2>
+    <p id="stageStory"></p>
+    <div id="goals"></div>
+    <p id="routeNote">按编号依次经过即可推进。点选地点可传送，提前到访会保留原进度。预览不模拟战斗。终章在北操场呼叫电台两次，搬运 6 桶汽油并在电台附近累计掩护 60 秒，再去西北门撤离。</p>
+  </section>
+  <div id="stick"><i></i></div>
+  <footer>
+    <div id="here">
+      <div id="places" class="surface" hidden></div>
+      <small id="index"></small>
+      <button id="location" title="切换地点" aria-expanded="false"><span></span><svg viewBox="0 0 20 20"><path d="m4 13 6-6 6 6"/></svg></button>
+    </div>
+    <div id="hints"></div>
+  </footer>
+</div>
+<div id="load" role="status">正在加载长安校区战役预览…</div>
+<script type="application/json" id="world">/* WORLD */</script>
+<script>
+/* VIEWER */
+</script>
+</html>

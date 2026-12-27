@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,"><title>西电 · 失联　|　长安校区离线漫游</title>
+<style>@@CSS@@</style>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="map-icon" viewBox="0 0 24 24"><path d="M3 5 9 3 15 5 21 3V19L15 21 9 19 3 21Z M9 3V19 M15 5V21"/></symbol>
+<symbol id="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1V5 M12 19V23 M1 12H5 M19 12H23 M4 4L7 7 M17 17L20 20 M20 4L17 7 M7 17L4 20"/></symbol>
+<symbol id="moon-icon" viewBox="0 0 24 24"><path d="M20 16A10 10 0 0 1 8 3 9.5 9.5 0 1 0 20 16Z"/></symbol>
+<symbol id="fly-icon" viewBox="0 0 24 24"><path d="M2 13 22 2 12 22 10 14Z M10 14 22 2"/></symbol>
+<symbol id="help-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3 m0 2.6v.5"/></symbol>
+<symbol id="arrow-icon" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="down-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="cross-icon" viewBox="0 0 24 24"><path d="m5 5 14 14 M19 5 5 19"/></symbol>
+<symbol id="find-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="loc-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1"/><path d="M12 1V5 M12 19V23 M1 12H5 M19 12H23"/></symbol>
+</defs></svg>
+<body>
+<canvas id="world" tabindex="0"></canvas>
+<div id="shade"></div>
+<div id="hud">
+ <header>
+  <button class="identity" id="title" title="查看战役章节和全校地图">
+   <strong>西电<i>·</i>失联</strong><span id="chapter">长安校区</span>
+   <svg><use href="#down-icon"/></svg>
+  </button>
+  <nav>
+   <button id="browse"><svg><use href="#map-icon"/></svg>地图 <kbd>M</kbd></button>
+   <button id="day" title="切换白天和夜晚 (L)"><svg><use id="lightIcon" href="#sun-icon"/></svg><span>白天</span></button>
+   <button id="fly" title="切换飞行与步行 (F)"><svg><use href="#fly-icon"/></svg><span>飞行</span></button>
+   <button id="helpBtn" title="操作及画质 (H)" aria-label="帮助"><svg><use href="#help-icon"/></svg></button>
+  </nav>
+ </header>
+ <div id="compass"></div>
+ <section id="objective">
+  <div class="micro" id="kind"></div><h2 id="task"></h2>
+  <div id="hint"></div><div id="progress"></div>
+ </section>
+ <div id="cross"></div><div id="timer" hidden></div>
+ <div id="note" role="status"></div><button id="action" hidden></button>
+ <button id="miniBtn" title="打开校区地图 (M)"><canvas id="mini"></canvas><b>北</b><small>M</small></button>
+ <div id="guide"><kbd>W A S D</kbd> 移动　拖动环视　<kbd>Shift</kbd> 加速　<kbd>E</kbd> 互动　<kbd>Tab</kbd> 纯画面</div>
+</div>
+<div id="atlas" hidden>
+ <aside>
+  <div class="head"><div><small>西电 · 失联　 /　长安校区</small><h1>校区导览</h1></div>
+   <button class="close" id="closeMap" title="回到漫游 (M)" aria-label="关闭地图"><svg><use href="#cross-icon"/></svg></button></div>
+  <div class="seg"><button id="chapters">战役路线</button><button id="places">地点检索</button></div>
+  <div class="search" id="find"><svg><use href="#find-icon"/></svg><input type="search" id="query" placeholder="搜地点或楼层，如 707、E 楼、泳馆"></div>
+  <div id="choices"></div>
+  <footer>
+   <strong id="mapName"></strong><span id="mapDesc"></span>
+   <div id="views" hidden aria-label="场景近看"></div>
+   <button id="go">进入该章</button>
+  </footer>
+ </aside>
+ <div class="plane">
+  <canvas id="chart"></canvas>
+  <div class="legend" id="legend"></div>
+  <div id="picker"></div>
+  <div class="mapZoom"><button id="widen" title="全校范围">全校</button><button id="centre" title="当前位置"><svg><use href="#loc-icon"/></svg></button><button id="grow" title="放大">＋</button><button id="shrink" title="缩小">−</button></div>
+  <div id="tips">滚轮缩放　·　拖动平移　·　点选位置预览</div>
+ </div>
+</div>
+<div id="dialog" hidden>
+ <section>
+  <button class="close" id="closeHelp" aria-label="关闭帮助"><svg><use href="#cross-icon"/></svg></button>
+  <small>西电 · 失联　 /　离线漫游</small><h1>操作与画质</h1>
+  <dl>
+   <dt>移动</dt><dd>W A S D 移动，Shift 加速，空格跳跃，Ctrl 蹲下。</dd>
+   <dt>视角</dt><dd>拖动或用方向键环视。双击锁定鼠标，Esc 释放。</dd>
+   <dt>出池</dt><dd>正对金属梯，抬头看上缘并按住 W。队友也能沿两侧宽梯上岸。</dd>
+   <dt>楼层</dt><dd>E 呼叫电梯，进入轿厢后用数字 1–7 选层。F 可自由飞行，空格上升，Ctrl 下降。</dd>
+   <dt>照明</dt><dd>L 切换白天和夜晚，T 开关手电。</dd>
+   <dt>路线</dt><dd>M 打开地图，R 回到本章起点，G 跳到目标附近，E 操作开关或搬运油桶。对准黄铜挂锁单击左键，药箱靠近自动接送。加注时对准接口，按住鼠标左键两秒。</dd>
+   <dt>界面</dt><dd>Tab 隐藏界面，H 开关帮助，Esc 返回。</dd>
+  </dl>
+  <div class="setting"><label for="quality">渲染画质</label><select id="quality"><option>流畅 · 关闭倒影</option><option selected>标准 · 地面倒影</option><option>精细 · 高分辨率</option></select></div>
+  <p>本地浏览器只演示行走、建筑和任务顺序。感染者、枪战、队友、营救与关卡结算请在游戏中体验。部分室内和导航按战役需要推演，车辆与绿化为预览用替身。<a href="全校楼位核对.html" target="_blank" rel="noopener" style="color: #cccfb2">按校图查楼位 ↗</a></p>
+  <button id="back">继续漫游</button>
+ </section>
+</div>
+<div id="loading">
+ <img id="key" src="@@COVER@@" alt="西电 · 失联">
+ <div class="strip"><div><span id="loadText">正在进入长安校区</span><b id="percent">0%</b></div><progress id="bar" value="0" max="1"></progress>
+ <div id="fault" hidden><button id="onlyMap">查看校区导览图</button></div></div>
+</div>
+<img hidden id="guideImage" alt="长安校区北向导览底图" src="@@CHART@@">
+@@DATA@@
+<script>const db=@@CONTENT@@;</script>
+<script>@@PROPS@@</script>
+<script>@@ENGINE@@</script>
+<script>@@APP@@</script>
+</body></html>

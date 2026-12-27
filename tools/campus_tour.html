@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>校园建筑巡览 · 西电 · 失联</title>
+<style>
+:root{--fog:#b5c1c1;--muted:#86979b;--line:#2f3d40;--fg:#eaece5;--ink:#101618;--c:#efc789;--serif:"STZhongsong","Songti SC","Noto Serif SC","SimSun",serif;--mono:"Consolas",monospace}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:var(--fg);background:#0e1315}
+button,a{font:inherit;color:inherit;touch-action:manipulation;text-decoration:none;cursor:pointer}
+button{background:none;border:none;padding:0}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--c);outline-offset:-2px}
+button:hover,a:hover{color:var(--c)}
+small{font-size:12px;color:var(--fog)}
+svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;width:19px;height:19px;vertical-align:middle}
+#icons{position:fixed;width:0;height:0}
+.head{border-bottom:1px solid var(--line);background:#11181b}
+.head>div,.layout{max-width:1660px;margin:0 auto;padding-inline:clamp(20px,3.5vw,58px)}
+.head>div{display:flex;align-items:center;height:76px;gap:19px}
+.head svg.mark{width:40px;height:46px;color:var(--c);stroke-width:1.4}
+.brand{display:flex;align-items:center;gap:12px;font:600 25px/1.2 var(--serif);white-space:nowrap;letter-spacing:.09em}
+.brand i{font-style:normal;color:var(--c)}
+.head h1{font-size:14px;font-weight:400;letter-spacing:.15em;padding-left:20px;border-left:1px solid #465457;color:var(--fog)}
+.head .links{margin-left:auto;display:flex;align-items:center;gap:24px;font-size:14px}
+.head a{display:flex;gap:8px;align-items:center}
+.game{border:1px solid #56625f;border-radius:4px;padding:7px 14px}
+.layout{display:grid;grid-template-columns:clamp(207px,19.5vw,296px) minmax(0,1fr);gap:clamp(22px,2.8vw,48px);margin:28px auto 32px}
+aside{min-width:0}
+.heading{display:flex;gap:8px;align-items:center;color:#c5cecc;text-transform:uppercase;font-size:13px;font-weight:500;letter-spacing:.11em;margin:0}
+.heading b{margin-left:auto;color:#8b9b9f;font:normal 13px var(--mono);letter-spacing:.04em}
+#chapters{margin:14px 0 16px;border-bottom:1px solid var(--line)}
+#chapters button{position:relative;min-height:clamp(35px,4.4vh,51px);display:flex;align-items:center;width:100%;border-top:1px solid #263136;gap:12px;color:#bec8c9;text-align:left;font-size:14px;line-height:1.4;padding:7px 9px}
+#chapters button:hover{background:#1b2426;color:#fff}
+#chapters b{font:normal 13px var(--mono);color:#849596;letter-spacing:.07em}
+#chapters button[aria-current=true]{background:linear-gradient(90deg,#3f3729,#25251f66);color:#ffe6bf;box-shadow:inset 3px 0 var(--c)}
+#chapters button[aria-current=true] b{color:var(--c)}
+#chapters button span{display:block}
+.foot{font-size:12px;color:var(--muted);line-height:1.9;margin:9px 0}
+.foot a{color:#c3d1d1;border-bottom:1px solid #536260;margin-right:6px}
+main{min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;gap:10px;height:24px}
+#section{font-size:14px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#section b{color:var(--c);font:normal 15px var(--mono);margin-right:10px}
+.page{display:flex;align-items:center;gap:13px;flex:none}
+.page button{width:30px;height:30px;font-size:0;border:1px solid #374549;border-radius:50%;background:#11181b}
+.page button:hover{border-color:#d3b180}
+.counter{font:14px var(--mono);letter-spacing:.08em;color:#bdcaca}
+.counter span{color:var(--c)}
+.hero{background:#182022;border:1px solid #3d4a4b;position:relative;display:block;overflow:hidden;width:100%;isolation:isolate;aspect-ratio:16/8;max-height:60vh;max-height:60svh;min-height:315px;cursor:zoom-in}
+.hero img{display:block;inset:0;position:absolute;width:100%;height:100%;object-fit:cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#091012d6,transparent 32%)}
+.info{position:absolute;bottom:6%;left:3.7%;z-index:1;text-align:left;text-shadow:0 2px 10px #0008;color:#fff}
+h2{font:600 clamp(27px,2.6vw,43px)/1.3 var(--serif);margin:6px 0 0;letter-spacing:.065em}
+.info em{font-style:normal;font-size:13px;letter-spacing:.14em;color:#f6d5a8}
+.badge,.zoom{position:absolute;top:20px;display:flex;align-items:center;z-index:1;background:#091011c9;padding:5px 10px;border-radius:2px}
+.badge{left:22px;letter-spacing:.1em;color:#e1e4e2;font-size:12px;gap:8px}
+.badge:before{content:"";width:6px;height:6px;border:1px solid #ffd79c;transform:rotate(45deg)}
+.zoom{right:20px;color:#ddd;padding:8px}
+.hero:hover .zoom{color:var(--c)}
+.desc{display:flex;align-items:center;gap:24px;margin:20px 0 23px}
+.desc p{margin:0;color:#c7d1cf;flex:1;line-height:1.85;max-width:54em}
+.enter{flex:none;background:var(--c);color:#201c14;padding:12px 20px;font-weight:600;letter-spacing:.05em;display:flex;gap:13px;align-items:center;border-radius:3px;margin-left:auto}
+.enter:hover{color:#13100b;background:#ffda9f}
+.strip{border-top:1px solid var(--line);padding-top:15px}
+.strip .heading{display:flex;justify-content:space-between;align-items:center}
+.strip .heading a{color:#d7bf9a;font-size:13px;display:flex;gap:7px;align-items:center;letter-spacing:.02em}
+#thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:13px;margin-top:12px}
+#thumbs button{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:13px;text-align:left;color:#bac5c4}
+#thumbs img{aspect-ratio:16/9;width:100%;object-fit:cover;display:block;border:1px solid #344146;filter:brightness(.85)}
+#thumbs button[aria-current=true],#thumbs button:hover{color:var(--c)}
+#thumbs button[aria-current=true] img,#thumbs button:hover img{outline:2px solid var(--c);outline-offset:-2px;filter:none}
+#thumbs button span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.bottom{display:flex;gap:12px;justify-content:space-between;margin:20px 0;color:var(--muted);font-size:12px}
+.bottom kbd{font:inherit;color:#c2ccca;border:1px solid var(--line);padding:1px 5px}
+select,.mobile{display:none}
+dialog{padding:0;margin:auto;color:var(--fg);background:#0a0e0ffc;border:0;max-width:none;max-height:none;width:100vw;height:100dvh}
+dialog::backdrop{background:#05080a}
+dialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+dialog img{width:100%;max-width:1720px;max-height:calc(100dvh - 115px);object-fit:contain}
+.fullbar{display:flex;align-items:center;justify-content:center;gap:20px;padding:0 20px;font-size:14px;text-align:center}
+.fullbar button{padding:8px}
+#leave{position:absolute;top:12px;right:14px;z-index:2;background:#13191de0;padding:12px}
+@media(min-width:1480px){#thumbs{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:1120px){.layout{grid-template-columns:205px minmax(0,1fr)}.head>div,.layout{padding-inline:23px}#chapters button{font-size:13px;padding-inline:7px;gap:9px}.bottom kbd{display:none}#thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:860px){.layout{display:block;margin:16px auto}.head>div,.layout{padding-inline:17px}.head>div{gap:12px;height:62px}.brand{font-size:19px;gap:7px}.head svg.mark{width:30px;height:35px}.head .links{gap:13px;font-size:13px}.head h1,aside,.bottom span:nth-child(2){display:none}.game{padding:5px 9px}.hero{min-height:0;aspect-ratio:16/9}.mobile{display:block;font-size:12px;color:var(--muted);margin-top:18px}.top{height:auto}select{display:block;background:#192225;border:1px solid #3b484a;padding:9px 7px;font:inherit;font-size:14px;min-width:0;max-width:68%;color:#f6dfbf}#section{display:none}.desc{margin:13px 0;gap:16px;font-size:14px}.page{gap:7px}.counter{font-size:12px}.info em{font-size:12px}.badge{left:12px;top:12px;font-size:11px}.zoom{right:11px;top:11px}.mobile a{color:var(--c)}}
+@media(max-width:570px){.head .links a svg{display:none}.brand{letter-spacing:.025em}.head .links{gap:10px}.head>div{padding-inline:12px}.layout{padding-inline:13px}.hero{width:calc(100% + 26px);margin-inline:-13px;border:0}.hero:after{background:linear-gradient(0deg,#091012c9,transparent 38%)}h2{font-size:24px;letter-spacing:.04em}.desc{display:block}.desc p{line-height:1.7}.enter{justify-content:center;padding:10px;margin:12px 0 17px}.info em{font-size:11px}#thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom{margin:16px 0}.page{gap:5px}.zoom{padding:6px}.page button{width:28px;height:28px}.page button svg{width:15px}select{font-size:13px}.fullbar{gap:7px}.fullbar button{flex:none}}
+@media(prefers-reduced-motion:no-preference){.reveal{animation:show .27s ease-out}@keyframes show{from{opacity:.68}to{opacity:1}}}
+</style>
+</head>
+<body>
+<svg id="icons" aria-hidden="true"><defs>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="big" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="m2 6 7-3 7 3 6-3v15l-6 3-7-3-7 3zM9 3v15M16 6v15"/></symbol>
+</defs></svg>
+<header class="head"><div>
+<a class="brand" href="#name" aria-label="西电失联，返回东门"><svg viewBox="0 0 44 50" class="mark" aria-hidden="true"><path d="M3 45h38M6 42h32M10 39h24M15 36V21h14v15M12 20h20l-1-3H13l-1 3ZM16 16V7l6-3 6 3v9M21 23v13m5-13v13M15 29h-5l-5 6m24-6h5l5 6"/><circle cx="22" cy="11" r="3.7"/><path d="M22 8.9V11l1.8.7M22 4V1"/></svg><span>西电<i>·</i>失联</span></a><h1>校园建筑巡览</h1>
+<nav class="links" aria-label="打开离线预览"><a href="战役地图.html" target="xduRoute"><svg><use href="#book"/></svg>校区地图</a><a class="game" href="preview.html#1" target="xduPreview">从东门出发<svg><use href="#arrow"/></svg></a></nav>
+</div></header>
+<div class="layout">
+<aside><h2 class="heading">战役章节<b>01 — 15</b></h2><nav id="chapters" aria-label="章节选择"></nav>
+<p class="foot">长安校区　 ·　合作战役 <span id="ver"></span><br>图片取自网页三维预览。游戏内的道具、灯光和战斗以实机为准。部分室内为推测布局。</p>
+<p class="foot"><a class="refuges" href="安全屋巡览.html">安全屋巡览 ↗</a>　<a target="_blank" rel="noopener" href="https://gis.xidian.edu.cn/#/home?campus=21047">校方智慧地图 ↗</a></p></aside>
+<main><div class="top"><div id="section"></div><select id="select" aria-label="选择战役章节"></select>
+<div class="page"><button data-skip="-1" aria-label="上一张"><svg><use href="#prev"/></svg></button><div class="counter"><span id="count"></span> / <b id="total"></b></div><button data-skip="1" aria-label="下一张"><svg><use href="#next"/></svg></button></div></div>
+<div class="hero" id="hero" role="button" tabindex="0" aria-label="放大当前画面"><img id="main" alt=""><div class="badge">网页模型预览</div><div class="zoom"><svg><use href="#big"/></svg></div>
+<div class="info"><em id="kind"></em><h2 id="name" aria-live="polite"></h2></div></div>
+<div class="desc"><p id="story"></p><a class="enter" id="enter" target="xduPreview">到这里走走<svg><use href="#arrow"/></svg></a></div>
+<div class="strip"><h3 class="heading">本章取景<a id="route" target="xduRoute"><svg><use href="#book"/></svg>看本章路线</a></h3><div id="thumbs"></div></div>
+<footer class="bottom"><span>首次打开三维预览需载入约 @@MIB@@ MiB 本地数据</span><span><kbd>←</kbd> <kbd>→</kbd> 切换画面　<kbd>Esc</kbd> 退出放大</span></footer>
+<div class="mobile">网页模型与实机光照、道具有差异。部分室内为推测布局。<a class="refuges" href="安全屋巡览.html">安全屋巡览 ↗</a>　<a target="_blank" rel="noopener" href="https://gis.xidian.edu.cn/#/home?campus=21047">校方智慧地图 ↗</a></div>
+</main></div>
+<dialog id="modal" aria-labelledby="fullName"><button id="leave" aria-label="关闭大图"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button><img id="bigPhoto" alt="">
+<div class="fullbar"><button data-skip="-1" aria-label="上一张大图"><svg><use href="#prev"/></svg></button><span id="fullName"></span><button data-skip="1" aria-label="下一张大图"><svg><use href="#next"/></svg></button></div></dialog>
+<script>
+"use strict";
+const data=@@VIEWS@@;
+const $=id=>document.getElementById(id), rows=data.views, pad=n=>String(n).padStart(2,"0");
+const first=n=>rows.find(r=>r.ch===n);
+let current=0,active=-1;
+$("total").textContent=pad(rows.length);$("ver").textContent=data.version;
+const nav=data.chapters.map((name,i)=>{
+  const n=i+1,b=document.createElement("button"),tag=document.createElement("b"),span=document.createElement("span");
+  tag.textContent=pad(n);span.textContent=name;b.append(tag,span);
+  b.onclick=()=>choose(first(n).id);$("chapters").append(b);
+  $("select").add(new Option(pad(n)+"　"+name,n));
+  return b;
+});
+$("select").onchange=()=>choose(first(Number($("select").value)).id);
+function choose(id){
+  const v=rows.findIndex(r=>r.id===id);
+  current=v<0?0:v;
+  const target=rows[current];
+  if(location.hash!=="#"+target.id)history.replaceState(null,"","#"+target.id);
+  $("main").src=target.img;$("main").alt=target.title;$("main").classList.remove("reveal");
+  void $("main").offsetWidth;$("main").classList.add("reveal");
+  $("name").textContent=target.title;
+  $("story").textContent=target.blurb;
+  $("kind").textContent="长安校区　 /　"+target.tag;
+  $("count").textContent=pad(current+1);
+  $("enter").href="preview.html#"+target.ch+"-view-"+target.id;
+  $("enter").title="在网页预览中走进"+target.title;
+  $("route").href="战役地图.html#"+target.ch;
+  document.querySelectorAll(".refuges").forEach(e=>e.href="安全屋巡览.html#"+(target.ch===15?"14-2":target.ch+"-0"));
+  $("bigPhoto").src=target.img;$("bigPhoto").alt=target.title;
+  $("fullName").textContent=pad(current+1)+"　"+target.title+"　·　网页模型预览";
+  if(target.ch!==active){
+    active=target.ch;$("select").value=active;
+    nav.forEach((b,i)=>b.setAttribute("aria-current",String(i+1===active)));
+    const tag=document.createElement("b");tag.textContent=pad(active);
+    $("section").replaceChildren(tag,data.chapters[active-1]);$("thumbs").replaceChildren();
+    for(const view of rows.filter(v=>v.ch===active)){
+      const b=document.createElement("button"),img=new Image(),label=document.createElement("span");
+      b.dataset.id=view.id;img.src=view.img;img.alt="";label.textContent=view.title;
+      b.append(img,label);b.onclick=()=>choose(view.id);$("thumbs").append(b);
+    }
+  }
+  for(const b of $("thumbs").children)b.setAttribute("aria-current",String(b.dataset.id===target.id));
+}
+function advance(dir){choose(rows[(current+dir+rows.length)%rows.length].id)}
+for(const button of document.querySelectorAll("[data-skip]"))button.onclick=()=>advance(+button.dataset.skip);
+$("hero").onclick=()=>$("modal").showModal();
+$("hero").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("hero").click();}};
+$("leave").onclick=()=>$("modal").close();
+window.addEventListener("keydown",e=>{
+  if(e.target.tagName==="SELECT"||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();advance(e.key==="ArrowLeft"?-1:1)}
+});
+window.addEventListener("hashchange",()=>choose(location.hash.slice(1)));
+choose(location.hash.slice(1)||"gym");
+</script></body></html>

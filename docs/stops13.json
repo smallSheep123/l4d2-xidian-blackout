@@ -1,0 +1,218 @@
+[
+  {
+    "id": 1,
+    "basis": "位置参考",
+    "fact": "校方办公指南列出行政楼多个首层办公室。西南侧是游戏内方位，房间边界和门位待核。",
+    "url": "https://www.xidian.edu.cn/xyfw/bgzn.htm"
+  },
+  {
+    "id": 2,
+    "basis": "战役虚构",
+    "fact": "后勤图可定位东门、办公楼与 G 楼。此处下穿道路的地道及深度为战役设计。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/9/54/79/73C6166B401BFECF60716BFA732_156A846C_966AF.jpeg"
+  },
+  {
+    "id": 3,
+    "basis": "待核",
+    "fact": "学院列出 G 楼 306、308、323 等面试房间，未注明常设讨论区或家具布局。",
+    "url": "https://cs.xidian.edu.cn/info/1003/21924.htm"
+  },
+  {
+    "id": 4,
+    "basis": "位置参考",
+    "fact": "后勤图显示内环北路经过 G 楼北侧。战役路口中心和掩体位置经过调整。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/9/54/79/73C6166B401BFECF60716BFA732_156A846C_966AF.jpeg"
+  },
+  {
+    "id": 5,
+    "basis": "位置参考",
+    "fact": "后勤图中的信远楼Ⅱ区在内环北路以北，靠东门一侧。南向入口的位置和门宽待核。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/9/54/79/73C6166B401BFECF60716BFA732_156A846C_966AF.jpeg"
+  },
+  {
+    "id": 6,
+    "basis": "位置参考",
+    "fact": "校图可辨信远楼两区的位置。Ⅱ区首层西北侧仅指战役内方位，未取得该区首层分室图。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/9/54/79/73C6166B401BFECF60716BFA732_156A846C_966AF.jpeg"
+  },
+  {
+    "id": 7,
+    "basis": "实景参考",
+    "fact": "铭牌及航拍显示信远楼由两个 L 形围合，楼间可见连廊和院落。战役通道宽度为估算。",
+    "url": "https://img.mp.sohu.com/upload/20161001/e8c441a54dca41f688672f4755e10c1b_th.jpeg"
+  },
+  {
+    "id": 8,
+    "basis": "实景参考",
+    "fact": "物业图标明 111 由主廊南侧进入，学院活动照可见米色联排座、拼接屏和两条过道。朝向、门宽和五排座位是关卡取舍。",
+    "url": "https://map.xidian.cc/maps/building/xinyuan/floor_1.JPG"
+  },
+  {
+    "id": 9,
+    "basis": "实景参考",
+    "fact": "Ⅰ区物业图显示 113 值班室与 111 教室之间有南向通道。战役目标设在楼外，门宽和目标距离为游戏值。",
+    "url": "https://map.xidian.cc/maps/building/xinyuan/floor_all.JPG"
+  },
+  {
+    "id": 10,
+    "basis": "实景参考",
+    "fact": "校方改造报道标出 F 楼二至五层南侧区域，可参考落地窗、护栏和遮阳帘，四层走廊的长度和门位待核。",
+    "url": "https://news.xidian.edu.cn/info/2103/196809.htm"
+  },
+  {
+    "id": 11,
+    "basis": "位置参考",
+    "fact": "E 楼铭牌和航拍确认长条形实验楼。目标选在游戏内首层东侧，实际分区边界和房间用途待核。",
+    "url": "https://img.mp.sohu.com/upload/20161001/701022a60da040809605e93057bf2a94_th.jpeg"
+  },
+  {
+    "id": 12,
+    "basis": "位置参考",
+    "fact": "后勤图可见 E 楼南侧的绿化、步道及铺装，游戏将其中一段留作作战空地。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/9/54/79/73C6166B401BFECF60716BFA732_156A846C_966AF.jpeg"
+  },
+  {
+    "id": 13,
+    "basis": "战役虚构",
+    "fact": "巨构铭牌确认各栋之间有廊桥，不能证明 E 楼南侧这里存在独立的东区廊桥。",
+    "url": "https://img.mp.sohu.com/upload/20161001/701022a60da040809605e93057bf2a94_th.jpeg"
+  },
+  {
+    "id": 14,
+    "basis": "位置参考",
+    "fact": "后勤图在网安大楼北侧标出内环南路。会场路口按图取位，道宽与掩体间距由战役调整。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/9/54/79/73C6166B401BFECF60716BFA732_156A846C_966AF.jpeg"
+  },
+  {
+    "id": 15,
+    "basis": "名称已证",
+    "fact": "会议中心在网安大楼内。校方颁奖报道确认 103 报告厅，屏幕及座席参照照片。门向、厅内尺寸及楼层通道为推测。",
+    "url": "https://jjh.xidian.edu.cn/info/1108/1894.htm"
+  },
+  {
+    "id": 16,
+    "basis": "位置参考",
+    "fact": "后勤局部图显示网安大楼东面有南北走向的道路和独立楼翼，具体穿行口待核。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/2/9D/FC/27980703F199D2507AFE7AEDF09_A1835F03_46DD9.jpeg"
+  },
+  {
+    "id": 17,
+    "basis": "位置参考",
+    "fact": "网安大楼东北侧有绿地和斜向步道。草坪边界、树种和通行条件未逐项核实。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/2/9D/FC/27980703F199D2507AFE7AEDF09_A1835F03_46DD9.jpeg"
+  },
+  {
+    "id": 18,
+    "basis": "位置参考",
+    "fact": "后勤图显示远望谷圆形主馆西北侧临弧形道路，馆外有平台。游戏交战位置为近似值。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/2/9D/FC/27980703F199D2507AFE7AEDF09_A1835F03_46DD9.jpeg"
+  },
+  {
+    "id": 37,
+    "basis": "位置参考",
+    "fact": "后勤局部图可见丁香公寓东侧的斜向道路、绿地和路口。战役将路口收窄。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/2/9D/FC/27980703F199D2507AFE7AEDF09_A1835F03_46DD9.jpeg"
+  },
+  {
+    "id": 38,
+    "basis": "位置参考",
+    "fact": "后勤图标明外环南路经过丁香餐厅北侧。丁香段是战役内的定位用语，路缘和树列间距待核。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/9/54/79/73C6166B401BFECF60716BFA732_156A846C_966AF.jpeg"
+  },
+  {
+    "id": 39,
+    "basis": "战役虚构",
+    "fact": "后勤图显示丁香餐厅与南操场之间有道路及绿地。临时栈桥、桥面高差和两端坡道为战役设置。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/2/9D/FC/27980703F199D2507AFE7AEDF09_A1835F03_46DD9.jpeg"
+  },
+  {
+    "id": 40,
+    "basis": "名称已证",
+    "fact": "后勤公告明确提到梧桐大道西南门至内环南路口段。校方施工管制只反映当时情况。",
+    "url": "https://hqbzb.xidian.edu.cn/info/1029/6676.htm"
+  },
+  {
+    "id": 41,
+    "basis": "名称已证",
+    "fact": "体育部将南操场、北操场和远望谷体育馆分列为教学场地，战役目标落点并非校方标识。",
+    "url": "https://tyb.xidian.edu.cn/info/1021/6792.htm"
+  },
+  {
+    "id": 42,
+    "basis": "名称已证",
+    "fact": "教务处指南将双创办公室和实践科列在大学生活动中心Ⅱ区 103。房间朝向及工位布局待核。",
+    "url": "https://jwc.xidian.edu.cn/jgjj/bszn.htm"
+  },
+  {
+    "id": 43,
+    "basis": "战役虚构",
+    "fact": "活动中心航拍能看到岸边和水面。游戏里这座可战斗的高架廊桥、桥头和高差为推演。",
+    "url": "https://img.mp.sohu.com/upload/20161001/3309ecd71b5c4018939f744854fc881b_th.jpeg"
+  },
+  {
+    "id": 44,
+    "basis": "名称已证",
+    "fact": "学院消防活动记录明确称南校区 A102 为教室。讲台位置、桌椅样式及座位数尚未核实。",
+    "url": "https://soe.xidian.edu.cn/info/1094/11084.htm"
+  },
+  {
+    "id": 45,
+    "basis": "实景参考",
+    "fact": "后勤实拍可见蓝色连排座椅和两条纵向通道。照片未标楼层，游戏将阶梯教室设在三层并通过南翼斜廊连接其他楼层。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/A/34/5D/26AE26B64CBB168A2D5BD5F14D4_D16DFEA2_1A4A0.png"
+  },
+  {
+    "id": 46,
+    "basis": "实景参考",
+    "fact": "光电工程学院毕业典礼记录及配图可核对南校区图书馆西侧场地。临时布置不能代表常设设施。",
+    "url": "https://soe.xidian.edu.cn/info/1094/10739.htm"
+  },
+  {
+    "id": 47,
+    "basis": "战役虚构",
+    "fact": "图书馆有 B 区长廊和书库的记录，不能证明楼外有这座架空藏书廊桥。",
+    "url": "https://news.xidian.edu.cn/info/1405/94488.htm"
+  },
+  {
+    "id": 48,
+    "basis": "名称已证",
+    "fact": "校方转载报道明确西军电文库位于图书馆三楼，收藏手稿、教材及笔记。书架排布待核。",
+    "url": "https://news.xidian.edu.cn/info/2106/315076.htm"
+  },
+  {
+    "id": 49,
+    "basis": "名称已证",
+    "fact": "信息网络技术中心确认 C 楼 103 数字生活体验服务平台可自助打印。游戏内两组终端、打印机及纸张摆放为推测。",
+    "url": "https://xxzx.xidian.edu.cn/info/1275/2351.htm"
+  },
+  {
+    "id": 50,
+    "basis": "名称已证",
+    "fact": "D 楼铭牌记为中心大教室，设计用途为大型阶梯教室。资料未列总层数，室内座席和通道按战役调整。",
+    "url": "https://img.mp.sohu.com/upload/20161001/06c8bcdefd3a4fc288e74e585edeb573_th.jpeg"
+  },
+  {
+    "id": 51,
+    "basis": "战役虚构",
+    "fact": "校方有西电之声广播站的记录，未见其设在 D 楼二层的依据。录音间为战役安排。",
+    "url": "https://news.xidian.edu.cn/info/2105/94859.htm"
+  },
+  {
+    "id": 52,
+    "basis": "战役虚构",
+    "fact": "校图显示 D 楼以北通向礼仪广场。室外应急广播台及控制设备由战役设置。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/9/54/79/73C6166B401BFECF60716BFA732_156A846C_966AF.jpeg"
+  },
+  {
+    "id": 53,
+    "basis": "实景参考",
+    "fact": "朝南看，扇形叠水后是 D 楼四块低翼。钟塔在低翼与高格栅之间，偏右。游戏中叠水干涸，12 级石阶可登，级数和塔高为估算。",
+    "url": "https://smapse.ru/storage/2021/08/img-xd.jpg"
+  },
+  {
+    "id": 54,
+    "basis": "位置参考",
+    "fact": "校图可见礼仪广场北段的草坪和地面步道，向北过厚德路通往两综之间的绿地。北步道是战役定位用语，目标落点及路宽为估排。",
+    "url": "https://hqbzb.xidian.edu.cn/__local/9/54/79/73C6166B401BFECF60716BFA732_156A846C_966AF.jpeg"
+  }
+]

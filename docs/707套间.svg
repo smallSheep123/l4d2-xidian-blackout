@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 880 836" width="880" height="836" role="img" aria-labelledby="title desc">
+<title id="title">海棠 18 号楼 707 套间　站在走廊朝里看</title>
+<desc id="desc">套间大门在下方，向上进门，左手进左室。左室门正对着两张床中间的行李箱，肥嘟嘟坐在上面。阳台都在上方。共用洗漱台在左，两间相邻的淋浴房在右，过道最深处正对一扇窗，走到窗前分别左转、右转进两间带门的厕所。点击房间可进入对应的场景预览。</desc>
+<defs>
+<style>
+text{font-family:'Microsoft YaHei','PingFang SC',sans-serif;fill:#263733}
+.lite{font-size:17px;fill:#56655e}.small{font-size:14px;fill:#45544e}.bold{font-size:22px;font-weight:700}.b{font-size:19px;font-weight:600}
+.room{fill:#fcf8f0}.wall{fill:#384949}.edge{stroke:#384949;stroke-width:2;fill:none}.thin{stroke:#7a8b80;stroke-width:1.4;fill:none}.wet{fill:#dae8e6}.bed{fill:#e4dfd2;stroke:#696f65;stroke-width:1.5}.mark{font-weight:700;fill:#924129}.note{font-size:18px;fill:#424e4b}.pointer{fill:none;stroke:#923d29;stroke-width:2.8;stroke-dasharray:8 6}
+a:focus-visible text,a:hover text{fill:#85381f;text-decoration:underline}
+</style>
+<pattern id="tiles" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16V0H16" fill="none" stroke="#c7d7d3" stroke-width="1.4"/></pattern>
+<g id="bed">
+ <rect x="0" y="0" width="40" height="80" class="bed" rx="2"/>
+ <rect x="5" y="5" width="30" height="17" rx="4" fill="#faf9ee" stroke="#aaa898"/>
+ <path d="M1 28H39M1 32H39" class="thin"/>
+ <text x="20" y="60" text-anchor="middle" class="small">床</text>
+</g>
+<g id="shell">
+ <rect width="224" height="422" class="room"/>
+ <path d="M0 0H224V230H212V12H14V408H212V306H224V422H0Z" class="wall"/>
+ <path d="M14 95H78V107H14Z M146 95H212V107H146Z" class="wall"/>
+ <path d="M36 101H78M146 101H188" stroke="#e7f0ec" stroke-width="6"/>
+ <rect x="14" y="12" width="198" height="83" fill="#e8efea"/>
+ <rect x="14" y="12" width="198" height="83" fill="url(#tiles)"/>
+ <path d="M22 7H202" stroke="#c6d8d0" stroke-width="4"/>
+ <path d="M28 26H196M28 30H196" class="thin"/>
+ <path d="M218 230v5M218 301v5" stroke="#a05239" stroke-width="6"/>
+ 
+</g>
+<g id="stalls">
+ <rect width="96" height="60" fill="url(#tiles)"/>
+ <circle cx="70" cy="30" r="8" class="edge"/>
+ <path d="M78 30H94M91 21V39M10 8H26" class="edge"/>
+ <text x="32" y="36" class="small" text-anchor="middle">淋浴</text>
+</g>
+<g id="wc">
+ <rect x="3" y="23" width="12" height="31" rx="2" class="edge"/>
+ <ellipse cx="27" cy="38" rx="16" ry="11" class="edge"/>
+</g>
+</defs>
+<rect width="880" height="836" fill="#eeeae0"/>
+<g transform="translate(56,0)">
+ <text x="0" y="76" font-size="59" font-weight="700" letter-spacing="-2">707</text>
+ <text x="136" y="48" font-size="24" font-weight="600">海棠 18 号楼　七层</text>
+ <text x="137" y="78" class="lite">站在套间大门外，朝里看</text>
+ <text x="768" y="47" text-anchor="end" class="lite">西电 · 失联</text>
+ <text x="768" y="77" text-anchor="end" class="lite">第十四章</text>
+ <path d="M0 102H768" class="thin"/>
+ <g id="suite" transform="translate(0 151)">
+  <rect width="768" height="422" fill="#fdf9f1"/>
+  <a xlink:href="../dist/preview.html#14-room" aria-label="左室门口">
+   <use xlink:href="#shell"/>
+   <use xlink:href="#bed" x="13" y="146"/><use xlink:href="#bed" x="171" y="146"/>
+   <use xlink:href="#bed" x="13" y="310"/><use xlink:href="#bed" x="171" y="310"/>
+   <text x="112" y="179" text-anchor="middle" class="bold">左室</text>
+   <text x="112" y="201" text-anchor="middle" class="small">四人间</text>
+  </a>
+  <a xlink:href="../dist/preview.html#14-twin" aria-label="右室">
+   <use xlink:href="#shell" transform="translate(768 0)scale(-1 1)"/>
+   <use xlink:href="#bed" x="557" y="146"/><use xlink:href="#bed" x="715" y="146"/>
+   <use xlink:href="#bed" x="557" y="310"/><use xlink:href="#bed" x="715" y="310"/>
+   <text x="656" y="179" text-anchor="middle" class="bold">右室</text>
+   <text x="656" y="201" text-anchor="middle" class="small">四人间</text>
+  </a>
+  <a xlink:href="../dist/preview.html#14-balcony" aria-label="阳台">
+   <g fill="transparent"><rect x="14" y="10" width="198" height="84"/><rect x="556" y="10" width="198" height="84"/></g>
+   <text x="112" y="69" text-anchor="middle" class="b">阳台</text><text x="656" y="69" text-anchor="middle" class="b">阳台</text>
+  </a>
+  <path d="M224 0h320v228H224Z" class="wet"/>
+  <a xlink:href="../dist/preview.html#14-leftwc" aria-label="到窗前左转，按 E 开左侧厕所门">
+   <rect x="224" y="10" width="130" height="78" class="wet"/>
+   <use xlink:href="#wc" x="228" y="3"/>
+   <text x="292" y="55" text-anchor="middle" class="b">厕所</text>
+  </a>
+  <a xlink:href="../dist/preview.html#14-rightwc" aria-label="到窗前右转，按 E 开右侧厕所门">
+   <rect x="414" y="10" width="130" height="78" class="wet"/>
+   <use xlink:href="#wc" transform="translate(540 3)scale(-1 1)"/>
+   <text x="476" y="55" text-anchor="middle" class="b">厕所</text>
+  </a>
+  <path class="wall" d="M346 5h9v20h-9z M346 85h9v12h-9z M413 5h9v20h-9z M413 85h9v12h-9z"/>
+  <path d="M352 27A56 56 0 0 0 296 83M416 27A56 56 0 0 1 472 83" stroke-dasharray="3 3" class="thin"/>
+  <path d="M352 83H296 M416 83H472" stroke="#875232" stroke-width="4"/>
+  <a xlink:href="../dist/preview.html#14-window" aria-label="过道尽头正对窗户">
+   <rect x="355" y="10" width="58" height="76" class="wet"/>
+   <text x="384" y="38" text-anchor="middle" class="b">窗前</text>
+   <path d="M373 58H337M395 58H431M342 52l-8 6 8 6 M426 52l8 6 -8 6" fill="none" stroke="#6c5840" stroke-width="1.5"/>
+  </a>
+  <a xlink:href="../dist/preview.html#14-vanity" aria-label="公用洗漱台">
+   <rect x="224" y="97" width="100" height="130" class="wet"/>
+   <rect x="227" y="98" width="82" height="128" fill="#eff3ed" stroke="#a8b7ae"/>
+   <rect x="267" y="100" width="40" height="123" rx="3" class="edge"/>
+   <ellipse cx="287" cy="132" rx="14" ry="24" class="edge"/><ellipse cx="287" cy="188" rx="14" ry="24" class="edge"/>
+   <text x="246" y="120" text-anchor="middle" font-size="16"><tspan x="246">公</tspan><tspan x="246" dy="24">用</tspan><tspan x="246" dy="24">洗</tspan><tspan x="246" dy="24">漱</tspan><tspan x="246" dy="24">台</tspan></text>
+  </a>
+  <a xlink:href="../dist/preview.html#14-stalls" aria-label="双淋浴间">
+   <rect x="444" y="103" width="100" height="124" class="wet"/>
+   <use xlink:href="#stalls" x="448" y="103"/><use xlink:href="#stalls" x="448" y="167"/>
+  </a>
+  <path class="wall" d="M224 0h134v10H224z M410 0h134v10H410z M224 88h122v9H224z M422 88h122v9H422z M224 227h100v7H224z M444 227h100v7H444z M444 97h100v6H444z M444 163h100v4H444z M444 103h8v124h-8z M224 408h97v14h-97z M448 408h96v14h-96z"/>
+  <path d="M358 0H410V10H358Z M384 0V10 M358 5H410" stroke="#426e77" stroke-width="2" fill="#edf9fa"/>
+  <path d="M442 107h12v52h-12z M442 171h12v52h-12z" class="wet"/>
+  <path d="M448 106h52M448 170h52" class="edge"/>
+  <path d="M224 379h66v29h-66z M478 379h66v29h-66z" class="bed"/>
+  <text x="384" y="157" class="lite" text-anchor="middle">盥洗区</text>
+  <text x="384" y="-18" text-anchor="middle" class="lite">过道尽头的窗户</text>
+  <a xlink:href="../dist/preview.html#14-foyer" aria-label="共用厅">
+   <rect x="224" y="237" width="320" height="140" fill="transparent"/>
+   <text x="316" y="342" class="b" text-anchor="middle">共用厅</text>
+   <text x="384" y="481" class="bold" text-anchor="middle">707 套间入口</text>
+  </a>
+  <path d="M384 450V282Q384 268 370 268H65" class="pointer" pointer-events="none"/>
+  <path d="M375 422l9 -17 9 17z M213 259l-17 9 17 9z M74 259l-17 9 17 9z" fill="#923d29" pointer-events="none"/>
+  <text x="346" y="293" text-anchor="end" font-size="17" class="mark">左转</text>
+  <a xlink:href="../dist/preview.html#14-toy" aria-label="行李箱上的肥嘟嘟">
+   <rect x="16" y="246" width="30" height="44" fill="#303e3f" rx="4"/>
+   <path d="M21 249v38M41 249v38M16 268h30" stroke="#acb3a9"/>
+   <path d="M24 264Q11 246 23 251L30 257L39 251Q48 246 39 265" fill="#d7a144" stroke="#65452b"/>
+   <circle cx="31" cy="268" r="11.6" fill="#e7b960" stroke="#6e4827"/>
+   <path d="M26 265v3M36 265v3" stroke="#342a21" stroke-width="2"/>
+   <ellipse cx="31" cy="272" rx="3.6" ry="2.3" fill="#523020"/>
+   <text x="61" y="248" font-size="18" class="mark">肥嘟嘟</text>
+   <text x="61" y="293" class="small">行李箱</text>
+  </a>
+ </g>
+ <path d="M0 665H768" class="thin"/>
+ <text y="705" class="note"><tspan class="mark">进左室</tspan><tspan dx="24">门开在长墙中间，进门左右各有一张床。</tspan></text>
+ <text y="741" class="note"><tspan class="mark">看对面</tspan><tspan dx="24">两张床中间是行李箱，靠近箱上的肥嘟嘟，按 E 带走。</tspan></text>
+ <text y="777" class="note"><tspan class="mark">看尽头</tspan><tspan dx="24">穿过盥洗区，正前方是窗户。在窗前向左、向右各有一扇厕所门。</tspan></text>
+ <text y="816" class="small">按游戏俯视方向绘制　点击房间进入走动预览</text>
+ <text x="768" y="816" text-anchor="end" class="small">虚线仅标示视线和走向</text>
+</g></svg>

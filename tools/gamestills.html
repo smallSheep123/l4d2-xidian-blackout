@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>西电 · 失联　合作战役实机巡览</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#e5e4dc;--grey:#a6aeac;--ochre:#d3b584;--ink:#111618;--line:#333c3d}
+body{margin:0;background:var(--ink);color:var(--text);font:15px/1.68 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main,header,footer{width:min(1360px,91%);margin:auto}
+header{display:flex;align-items:center;gap:24px;justify-content:space-between;border-bottom:1px solid var(--line);padding:18px 0}
+header strong{font:800 19px SimSun,serif;letter-spacing:3px}
+header span{color:var(--grey);font-size:13px}
+a{color:var(--ochre);text-decoration:none;border-bottom:1px solid #d3b58446}
+a:hover{color:white}
+nav{position:sticky;top:0;z-index:2;background:var(--ink);padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center;overflow:auto;scrollbar-width:thin}
+nav button,nav select{font-size:14px;flex-shrink:0;border:1px solid #364140;padding:6px 11px;border-radius:3px;color:#ccd0c7;background:#1b2223;cursor:pointer}
+nav select{max-width:49vw}
+button{font:inherit;cursor:pointer;color:inherit;padding:0;background:none;border:0}button:hover{color:var(--ochre)}
+nav button.on{background:var(--ochre);color:#14191a;border-color:var(--ochre)}
+nav em{margin-left:auto;color:var(--grey);font:13px Consolas,monospace;white-space:nowrap}
+#hero{display:grid;grid-template-columns:1fr 1.5fr;align-items:center;gap:4vw;padding:32px 0 22px}
+#mainpic{position:relative;text-align:left;background:#050708;overflow:hidden}
+#mainpic img{width:100%;display:block;aspect-ratio:1.6;object-fit:contain}
+#mainpic span{display:inline-block;position:absolute;top:12px;left:12px;background:#111819d9;border-left:3px solid var(--ochre);padding:6px 12px;font-size:13px}
+h1{margin:13px 0;font:700 clamp(32px,4.3vw,67px)/1.14 SimSun,serif;letter-spacing:.04em}
+p{color:var(--grey);margin:10px 0;max-width:60em}
+.kicker{color:var(--ochre);font-size:13px;letter-spacing:3px}
+.actions{display:flex;gap:20px;flex-wrap:wrap;margin-top:24px}
+section{padding:36px 0 40px;border-bottom:1px solid var(--line);scroll-margin-top:76px}
+.info{margin:0 0 22px;display:flex;align-items:center;gap:19px}
+.info>span{font:normal 42px/1 Consolas,monospace;color:var(--ochre);border-right:1px solid #675947;padding-right:18px}
+.info a{margin-left:auto;flex-shrink:0}
+h2{font-size:23px;font-weight:550;letter-spacing:2px;margin:0}
+.info p{font-size:14px;margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);column-gap:16px;row-gap:22px}
+.grid button{min-width:0;text-align:left}
+.grid img{width:100%;object-fit:contain;aspect-ratio:1.6;background:#070a0b;display:block;border:1px solid #303c3d}
+.grid button:hover img,#mainpic:hover{outline:1px solid var(--ochre)}
+.grid span{display:flex;padding-top:9px;align-items:center;gap:12px}
+.grid small{font:12px Consolas,monospace;color:#989e98}
+footer{padding:26px 0 50px}
+dialog{color:var(--text);background:#090d0e;border:1px solid #344242;padding:0;width:min(96vw,1520px);max-width:none;max-height:96dvh}
+dialog::backdrop{background:#060808f0}
+dialog img{width:100%;object-fit:contain;display:block;max-height:calc(94dvh - 91px)}
+dialog>div{min-height:66px;display:flex;padding:6px 20px;gap:20px;align-items:center}
+dialog b{margin-right:auto;font-weight:normal}
+dialog button{white-space:nowrap}
+:focus-visible{outline:2px solid var(--ochre);outline-offset:-2px}
+[hidden]{display:none!important}
+@media(max-width:1000px){#hero{grid-template-columns:1fr 1.25fr}.grid{grid-template-columns:repeat(2,1fr)}nav em{display:none}.info{align-items:flex-start}.info p{line-height:1.55}}
+@media(max-width:700px){#hero{display:flex;flex-direction:column;align-items:stretch;padding-top:24px}.actions{margin-top:12px}header{gap:12px}header span{font-size:11px}header strong{font-size:16px}h1{font-size:38px}.info{flex-wrap:wrap;gap:10px}.info div{flex:1}.info>span{font-size:27px;padding-right:10px}.info a{font-size:12px}h2{font-size:20px}.grid{grid-template-columns:1fr}dialog>div{padding:6px 9px;gap:9px;font-size:12px}section{padding:24px 0}}
+
+.pair{background:#0d1214;padding:16px;border:1px solid var(--line);margin-bottom:25px}
+.pair .tab{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:14px;margin:0 0 10px}
+.pair b{color:var(--ochre);font-size:16px;margin-right:auto}.tab button{padding:4px 0;border-bottom:2px solid transparent}
+.tab .on{border-bottom-color:var(--ochre);color:var(--ochre)}
+.pair .photo{display:block;width:min(100%,92vh);position:relative;isolation:isolate;margin:auto;overflow:hidden;--x:50%;aspect-ratio:1.6}
+.pair img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pair img:first-of-type{z-index:1;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.pair .photo span{position:absolute;background:#0b1012e8;color:#e6dbc3;top:9px;z-index:2;font-size:13px;padding:4px 9px}
+.pair .photo span:first-of-type{left:9px}.pair .photo span:last-of-type{right:9px}
+.pair .photo i{position:absolute;width:2px;z-index:3;top:0;bottom:0;background:#d9c496;left:var(--x);transform:translateX(-1px);pointer-events:none}
+.pair .photo i:after{content:'↔';padding:4px 8px;background:#d9c496;border-radius:50%;color:#121719;position:absolute;top:50%;transform:translate(-50%,-50%);font-size:19px;font-style:normal}
+.pair .photo input{position:absolute;inset:0;z-index:4;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.pair .photo:focus-within{outline:1px solid var(--ochre)}
+.pair p{margin:11px auto 0;font-size:13px;text-align:center}
+@media(max-width:700px){.pair{padding:10px}.pair .tab{gap:9px}.pair b{width:100%}.pair .photo span{font-size:11px}.pair p{text-align:left}}
+.reel{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(245px,1fr);gap:24px;align-items:center;padding:16px;background:#0d1214;border:1px solid var(--line);margin-bottom:22px}
+.reel[hidden]{display:none}
+.reel video{width:100%;display:block;max-height:64vh;background:#050708;aspect-ratio:1.6}
+.reel h3{margin:12px 0;font:600 clamp(19px,2.2vw,29px)/1.45 SimSun,serif}
+.reel p{font-size:14px}
+.reel .note{font-size:12px;color:#949d9e;margin:10px 0 0}
+.reel .cuts{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+.cuts button{border:1px solid var(--line);border-radius:3px;padding:5px 11px;font-size:13px}
+.cuts button.active{color:var(--ochre);border-color:#77674f}
+@media(max-width:860px){.reel{grid-template-columns:1fr;gap:15px;padding:10px}.reel h3{margin:7px 0}.reel p{margin:5px 0}.reel .cuts{margin:9px 0}}
+#suiteGuide .angles{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+#suiteGuide .angles button{text-align:left;cursor:zoom-in}
+#suiteGuide .angles img{aspect-ratio:1.6;width:100%;display:block;object-fit:cover}
+#suiteGuide .angles span{display:block;padding-top:5px;font-size:14px}
+@media(max-width:780px){#suiteGuide .angles{grid-template-columns:1fr 1fr;gap:10px}}
+#doorView{padding:25px 0}
+#doorView .lead{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+#doorView .joint{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(248px,1fr);gap:20px;align-items:start;margin-top:16px}
+#doorView .photo{width:100%}
+#doorView .grid{grid-template-columns:1fr 1fr;gap:12px}
+#doorView .grid span{font-size:13px}
+#doorView .grid button{cursor:zoom-in;text-align:left}
+#doorView .numbers{display:flex;flex-wrap:wrap;gap:7px;margin:17px 0 14px}
+#doorView .numbers button{padding:3px 11px;border:1px solid var(--line);border-radius:2px;font-variant-numeric:tabular-nums}
+#doorView .numbers [aria-pressed=true]{border-color:var(--ochre);color:var(--ochre);background:#30291ff0}
+#doorView .stock{grid-column:1/-1;color:#c4c9c1;font-size:14px}
+#doorView .stock b{display:block;color:#e7deca;margin-bottom:4px}
+#doorView .advice{margin:0;color:#adb9b8}
+#doorView .pair{margin:0}
+@media(max-width:920px){#doorView .joint{grid-template-columns:1fr}#doorView .numbers{gap:4px}#doorView .numbers button{padding:4px 8px}}
+#suiteGuide{display:grid;grid-template-columns:minmax(285px,42%) minmax(0,1fr);gap:clamp(15px,2vw,32px);align-items:start;padding:16px;background:#181f20;border:1px solid var(--line);margin:0 0 20px}
+#suiteGuide[hidden]{display:none}
+#suiteGuide .focused{display:block;width:100%;cursor:zoom-in;overflow:hidden}
+#suiteGuide .focused img{display:block;width:100%;aspect-ratio:1.6;object-fit:cover}
+#suiteGuide .see,#suiteGuide .spots{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px}
+#suiteGuide .see{justify-content:space-between}
+#suiteGuide .see strong{font:600 20px/1.6 SimSun,serif}
+#suiteGuide .see a{font-size:14px}
+#suiteGuide p{font-size:14px;margin:6px 0;color:#c3cbc8}
+#suiteGuide .spots button{border:1px solid #3a4344;border-radius:3px;padding:4px 9px;font-size:14px}
+#suiteGuide .spots [aria-pressed=true]{border-color:var(--ochre);color:var(--ochre)}
+@media(max-width:780px){#suiteGuide{grid-template-columns:1fr;padding:10px}#suiteGuide .viewer{grid-row:1}#layout{width:min(100%,530px);margin:auto}}
+</style>
+<header><strong>西电 · 失联</strong><span>长安校区　/　0.9.4 实机画面　/　0.9.5 预览入口</span></header>
+<main>
+<div id="hero">
+<div><div class="kicker">实机巡览　/　十五章</div>
+<h1>校园熄灯后</h1>
+<p>从西沣路走到北操场。这里收录《求生之路 2》里拍到的街角、教室、泳池和撤离现场。点图片看大图，左右键翻页。</p>
+<div class="actions"><a href="@ROOT@preview.html#2-pool">进终南馆走走 ↗</a><a href="@ROOT@战役地图.html">看全程地图 ↗</a></div>
+</div><button id="mainpic"><img alt="比赛池岸"><span>02　终南游泳馆　↗</span></button>
+</div>
+<nav aria-label="筛选实拍"><select aria-label="选择章节" id="chapter"><option value="0">全十五章</option></select>
+<button data-group="0" class="on">沿途全部</button><button data-group="2">泳池</button><button id="allDoors" hidden>安全屋</button><button data-group="1">第一章</button><button data-group="9">论文护送</button><button data-group="14">707</button><button data-group="15">终章</button><em></em></nav>
+<div id="doorView" hidden></div><div id="route"></div>
+</main><footer><p>画面取自本地开发与回归测试。部分镜头定位到待测位置，或关闭了感染者以检查通行。地图含依据现场资料推测的房间和虚构的灾后布景。测试中的补给、光照和个别物件与后续调整可能有差异。</p><a href="#top" onclick="window.scrollTo(0,0);return false">回到顶部 ↑</a></footer>
+<dialog aria-label="原图浏览"><img alt=""><div><b></b><button id="prev" aria-label="上一张">← 上一张</button><button id="next" aria-label="下一张">下一张 →</button><button id="close">关闭 ×</button></div></dialog>
+<script>
+const groups=@GROUPS@, V=@IMAGES@, $=q=>document.querySelector(q);
+const root=$('#route'),picker=$('#chapter'),dlg=$('dialog'),prev=$('#prev'),next=$('#next'),stamp=i=>String(i).padStart(2,'0');
+const poolMovie=@MOVIE@,dormMovie=@DORM@,clockMovie=@CUT@;
+let ix=0,active=[],items=[];
+function reel(section,kind=2){
+ const suite=kind===14,clock=kind===9;
+ const movie=clock?clockMovie:suite?dormMovie:poolMovie;
+ if(!movie)return;
+ const box=document.createElement('div');
+ box.className='reel';
+ box.id=clock?'clockReel':suite?'dormReel':'reel';
+ const shots=clock?[[0,'最后两秒'],[1.91,'钟面'],[3.81,'两侧屋檐'],[5.68,'取稿台']]:suite?[[0,'七楼北廊'],[4.1,'进门'],[8.7,'左室'],[15.8,'朝阳台看'],[20.8,'另一间卧室'],[27.9,'洗漱台'],[32.1,'过道尽头'],[34.8,'两间淋浴'],[37.8,'窗前'],[40.6,'左侧厕所'],[46.5,'右侧厕所'],[54.6,'带上肥嘟嘟']]:[[0,'比赛池'],[4.07,'浮绳'],[7.37,'训练池'],[10.47,'开泵'],[12.04,'水位变化'],[21.84,'扶梯'],[24.60,'更衣室'],[27.17,'淋浴']];
+ box.innerHTML=clock?'<video playsinline controls muted preload="none" aria-label="钟下撤离超时实录"></video><div><div class="kicker">钟楼　/　实机录像</div><h3>没赶上撤离的最后几秒</h3><p>此处为早期版本录像。现版取稿后限时两分半。只有超时才会切到这三个镜头，正常撤离时仍能自由行动。</p><div class="cuts"></div><p class="note">含短暂闪光和爆炸画面。点击播放，无声。</p></div>':suite?'<video playsinline controls muted preload="none" aria-label="707 宿舍进门与拾取实录"></video><div><div class="kicker">海棠 18 号楼　/　实机录像</div><h3>进门就能看见肥嘟嘟</h3><p>从共用厅进左室，门正对着两床之间的行李箱。转向阳台，袋鼠就到了左手边。片末演示按 E 带走。</p><div class="cuts"></div><p class="note">按住户的草图和照片搭建。回归测试时控制镜头、清除感染者并分段录制。视频无声。</p></div>':'<video playsinline controls muted preload="none" aria-label="终南游泳馆排水实录"></video><div><div class="kicker">终南游泳馆　/　实机录像</div><h3>从出发台看到水位下降</h3><p>先看两个池子的深浅和池壁，再看泵启动后浮绳和水面一起下降。下方可拖动分隔线对照静帧。</p><div class="cuts"></div><p class="note">实机测试镜头，关闭感染者，分段拍摄。排水过程按原速播放，视频无声。</p></div>';
+ const player=box.querySelector('video'),cuts=box.querySelector('.cuts');
+ player.poster=clock?V['09钟塔近景']:V[suite?'14左室门口正对两床间的袋鼠':'终南比赛池出发台']||V[groups[suite?13:1][3][0]];
+ player.src=movie;
+ player.onplay=()=>document.querySelectorAll('video').forEach(v=>{if(v!==player&&!v.paused)v.pause()});
+ const buttons=shots.map(([start,label])=>{
+   const b=document.createElement('button');
+   b.textContent='▶　'+label;
+   b.onclick=()=>{
+     const seek=()=>{player.currentTime=start;player.play().catch(()=>{})};
+     if(player.readyState)seek();
+     else{player.addEventListener('loadedmetadata',seek,{once:true});player.load()}
+   };
+   cuts.append(b);
+   return b;
+ });
+ player.ontimeupdate=()=>buttons.forEach((b,i)=>b.classList.toggle('active',shots[i][0]<=player.currentTime&&(i===shots.length-1||player.currentTime<shots[i+1][0])));
+ player.onerror=()=>{box.hidden=true};
+ section.insertBefore(box,section.lastElementChild);
+}
+
+
+const positions={"room":["左室门口","14左室门口正对两床间的袋鼠","门开在长墙中间。两张床在进门左右，另两张正对着门。"],"toy":["肥嘟嘟","14行李箱上的肥嘟嘟","靠近行李箱，瞄准玩偶按 E。拿到后立刻就能带它走。"],"balcony":["朝阳台看","14转向阳台后袋鼠在左手边","从过道朝两扇窗中间的阳台门看，行李箱在左手边。"],"foyer":["共用厅","14从套间入口看共用厅","从七楼北廊进来，左右是卧室，前面通向洗漱区。"],"twin":["另一间卧室","14另一间四人间","右室也是四张上床下桌，有自己的阳台。"],"vanity":["公用洗漱台","14公用洗漱台","双盆洗漱台和镜柜对着两间淋浴。"],"stalls":["两间淋浴","14相邻的独立淋浴间","两间独立淋浴挨在一起，各自有入口。"],"window":["窗前","14穿过盥洗区正对窗户","尽头正对着窗户，厕所入口在左右两侧。"],"leftwc":["窗前左转","14打开左侧厕所门","走到窗前左转，按 E 开门。"],"rightwc":["窗前右转","14打开右侧厕所门","走到窗前右转，另一间也有独立的门。"]};
+function suiteGuide(section){
+ const box=document.createElement('div');
+ box.id='suiteGuide';
+ box.innerHTML='<div id="layout"></div><div class="viewer"><button class="focused"><img loading="lazy" alt=""></button><div class="see"><strong></strong><a>去这个位置走走 ↗</a></div><p></p><div class="spots"></div></div>';
+ const diagram=box.querySelector('#layout').attachShadow({mode:'open'});
+ diagram.innerHTML='<style>:host{display:block}svg{display:block;width:100%;height:auto;background:#eeeae0}a{cursor:pointer}a:is(:hover,:focus-visible,[data-active]) text{fill:#8e4324;text-decoration:underline}a:is(:hover,[data-active]) .room,a:is(:hover,[data-active]) .wet{fill:#e5ceac}</style>'+@SUITE@;
+ const svg=diagram.querySelector('svg');
+ svg.setAttribute('viewBox','40 105 800 550');
+ svg.setAttribute('width','800');svg.setAttribute('height','550');
+ const labels=Array.from(diagram.querySelectorAll('a'));
+ const photo=box.querySelector('img'), target=box.querySelector('.see a');
+ const where=a=>a.getAttribute('xlink:href').split('#14-')[1];
+ function focusOn(key){
+   const [title,name,caption]=positions[key];
+   const id=items.findIndex(x=>x.name===name);
+   if(id<0)return;
+   photo.alt=title;
+   photo.src=V[name];
+   photo.parentElement.onclick=()=>openShot(id);
+   target.href='@ROOT@preview.html#14-'+key;
+   box.querySelector('.see strong').textContent=title;
+   box.querySelector('p').textContent=caption;
+   for(const node of labels)node.toggleAttribute('data-active',where(node)===key);
+   for(const b of box.querySelectorAll('.spots button'))b.setAttribute('aria-pressed',b.dataset.key===key);
+ }
+ labels.forEach(a=>{
+   const key=where(a);
+   if(!positions[key])return;
+   a.setAttribute('aria-label',positions[key][0]);
+   a.onclick=e=>{e.preventDefault();focusOn(key)};
+ });
+ for(const [key,[title]] of Object.entries(positions)){
+    const b=document.createElement('button');
+    b.dataset.key=key;b.textContent=title;b.onclick=()=>focusOn(key);
+    box.querySelector('.spots').appendChild(b);
+ }
+ const strip=document.createElement('div');
+ strip.className='angles';
+ const angles=[['进门左手','14进门左手的床梯和挂衣架'],['面对行李箱',positions.room[1]],['进门右手','14进门右手的书桌和床梯'],['回头看门','14从箱子回望门两边的床']];
+ for(const [title,shot] of angles){
+    const id=items.findIndex(i=>i.name===shot);
+    if(id<0)continue;
+    const b=document.createElement('button');
+    b.innerHTML='<img loading="lazy" alt=""><span>'+title+'</span>';
+    b.firstChild.src=V[shot];b.firstChild.alt=shot.slice(2);
+    b.onclick=()=>openShot(id);
+    strip.appendChild(b);
+ }
+ box.appendChild(strip);
+ section.insertBefore(box,section.querySelector('.grid'));
+ focusOn('room');
+}
+function comparison(section, title, left, right, note, views) {
+ const box=document.createElement('div');
+ box.className='pair';
+ const tabs=views.length>1?views.map(([name])=>'<button>'+name+'</button>').join(''):'';
+ box.innerHTML='<div class="tab"><b>拖动分隔线，看'+title+'</b>'+tabs+'</div><label class="photo"><img alt="'+left+'"><img alt="'+right+'"><span>'+left+'</span><span>'+right+'</span><i></i><input type="range" aria-label="'+title+'分隔位置" min="0" max="100" value="50"></label><p>'+note+'</p>';
+ const photo=box.querySelector('label'),drag=box.querySelector('input'),buttons=box.querySelectorAll('button'),images=box.querySelectorAll('img');
+ drag.oninput=()=>photo.style.setProperty('--x',drag.value+'%');
+ function show(index){
+   buttons.forEach((b,j)=>{b.classList.toggle('on',index===j);b.setAttribute('aria-pressed',index===j)});
+   const [,before,after]=views[index];
+   images[0].src=V[before];images[1].src=V[after];
+   drag.value=50;drag.oninput();
+ }
+ buttons.forEach((b,j)=>b.onclick=()=>show(j));show(0);
+ section.insertBefore(box,section.lastElementChild);
+ return box;
+}
+
+groups.forEach(([title,copy,key,names],n)=>{
+ const i=n+1,s=document.createElement('section'),link='@ROOT@preview.html#'+i+(key?'-'+key:'');
+ s.dataset.i=i;
+ s.innerHTML='<div class="info"><span>'+stamp(i)+'</span><div><h2>'+title+'</h2><p>'+copy+'</p></div><a href="'+link+'">走进场景 ↗</a></div><div class="grid"></div>';
+ picker.add(new Option(stamp(i)+'　'+title,i));
+ names.forEach((name,j)=>{
+   const x=document.createElement('button'),id=items.length,cap=name.replace(/^\d\d(?=[^\d])/,'');
+   x.innerHTML='<img loading="lazy" decoding="async" alt="'+cap+'"><span><small>'+stamp(i)+' / '+stamp(j+1)+'</small>'+cap+'</span>';
+   x.firstChild.src=V[name];x.onclick=()=>openShot(id);
+   items.push({title:stamp(i)+'　'+title+'　/　'+cap,name,i});
+   s.lastElementChild.append(x);
+ });
+ if(i===1)comparison(s,'路栅开合','关闭','升起','第一章同机位实拍。图为旧版，现需在行政楼南厅送电，闸边无法直接开启。',[['路栅','01路栅关闭','01路栅升起']]).id='gatePair';
+ if(i===14)suiteGuide(s);
+ if(i===14)comparison(s,'轿厢到站开门','行驶中','七楼停稳','东北角电梯。从里面看，两扇内门跟随轿厢，到站后和外门一起打开。出门沿北廊找画着小袋鼠的纸牌。',[['轿厢','14内门随轿厢升起','14七楼开门']]).id='liftPair';
+ if(i===2)reel(s);
+ const film=i===14?dormMovie:i===9?clockMovie:null;
+ if(film){
+   if(location.protocol==='file:'||film.startsWith('data:video/'))reel(s,i);
+   else fetch(film,{method:'HEAD'}).then(r=>{if(r.ok&&r.headers.get("content-type")?.includes("video/mp4"))reel(s,i)}).catch(()=>{});
+ }
+ if(i===2)comparison(s,'排水前后','开泵前','开泵后','第二章同机位实拍。看浮绳相对池沿的高度，比赛池下降 36 个游戏单位，训练池下降 24 个，池底仍有积水。',['比赛池底','比赛池岸','训练池岸'].map(pos=>[pos,'02'+pos+'开泵前','02'+pos+'开泵后']));
+ root.append(s);
+});
+const doorView=$('#doorView'),stock=@LOADOUT@;
+let doorNumber=1,doorOpen=false;
+const joints=groups.slice(0,14).map((_,i)=>[stamp(i+1)+'关门前的卷闸',stamp(i+2)+'换章后同一出口',stamp(i+1)+'沿路看安全屋',stamp(i+1)+'站在安全门外',stamp(i+1)+'换枪桌',stamp(i+1)+'急救包和弹药桌']);
+const available=joints.every(row=>row.every(k=>V[k]));
+if(available){
+ const doorNav=$('#allDoors');
+ doorNav.hidden=false;
+ doorNav.onclick=()=>openDoors(Number(picker.value)||doorNumber);
+ picker.add(new Option('安全屋换章',16));
+}
+function openDoors(n,move=true){
+ if(!available)return select(1,move);
+ n=Number.isInteger(n)&&n>=1&&n<=14?n:1;
+ doorOpen=true;doorNumber=n;
+ $('#reel video')?.pause();$('#dormReel video')?.pause();$('#clockReel video')?.pause();
+ root.hidden=true;picker.value=16;
+ doorView.hidden=false;
+ $('nav em').textContent='安全屋　'+stamp(n)+' / 14';
+ document.querySelectorAll('nav button').forEach(b=>{
+    const chosen=b.id==='allDoors';b.classList.toggle('on',chosen);b.setAttribute('aria-pressed',chosen)
+ });
+ const shots=joints[n-1];
+ active=shots.map(key=>items.findIndex(it=>it.name===key));
+ doorView.innerHTML='<div class="lead"><h2>'+groups[n-1][0]+'　→　'+groups[n][0]+'</h2><a href="#'+stamp(n)+'">看第 '+n+' 章沿途实拍 ↗</a></div><div class="numbers" aria-label="选择安全屋"></div><p class="advice">认屋形涂记和能推开的安全门。全员进屋后回头按 E 关门。换章后，原先挂锁的一端才通往下一段。</p><div class="joint"><div class="grid"></div></div>';
+ const row=doorView.querySelector('.numbers'),body=doorView.querySelector('.joint'),grid=body.lastElementChild;
+ joints.forEach((_,j)=>{
+    const b=document.createElement('button');b.textContent=stamp(j+1);b.title=groups[j][0]+' → '+groups[j+1][0];b.setAttribute('aria-pressed',j+1===n);
+    b.onclick=()=>openDoors(j+1);row.append(b)
+ });
+ comparison(body,'出口变化','第 '+n+' 章','第 '+(n+1)+' 章','在同一间屋里看向下一段路。两张实拍对齐门框，拖动中间的竖线对照。',[['出口',shots[0],shots[1]]]);
+ ['靠近安全屋','从门外看','武器桌','医疗桌'].forEach((title,j)=>{
+    const b=document.createElement('button');b.innerHTML='<img alt=""><span>'+title+'</span>';b.firstChild.alt=title;b.firstChild.src=V[shots[2+j]];
+    b.onclick=()=>openShot(active[j+2]);grid.append(b)
+ });
+ const caption=document.createElement('div');caption.className='stock';
+ caption.innerHTML='<b>本间补给</b>'+stock[n-1].join('　·　')+'<br>四处急救包刷新点和弹药堆。换章后物品受前一章拾取情况影响。';
+ grid.append(caption);
+ if(move){$('nav').scrollIntoView({block:'start'});try{history.replaceState(null,'','#door-'+n)}catch(_){}}
+}
+const cover='终南比赛池出发台';
+$('#mainpic img').src=V[cover];
+$('#mainpic').onclick=()=>{const k=items.findIndex(x=>x.name===cover);if(!active.includes(k))active=items.map((_,j)=>j);openShot(k)};
+function openShot(k){ix=k;const shot=items[k];$('dialog img').src=V[shot.name];$('dialog img').alt=shot.title;$('dialog b').textContent=shot.title;if(!dlg.open)dlg.showModal()}
+function step(d){openShot(active[(active.indexOf(ix)+d+active.length)%active.length])}
+prev.onclick=()=>step(-1);next.onclick=()=>step(1);$('#close').onclick=()=>dlg.close();
+window.addEventListener('keydown',e=>{if(dlg.open&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+function select(i,move=true){
+ if(i===16&&available)return openDoors(doorNumber,move);
+ doorView.hidden=true;root.hidden=false;doorOpen=false;
+ if(!(i>=0&&i<=15&&Number.isInteger(i)))i=0;
+ if(i!==2&&i!==0)$('#reel video')?.pause();
+ if(i!==14&&i!==0)$('#dormReel video')?.pause();
+ if(i!==9&&i!==0)$('#clockReel video')?.pause();
+ picker.value=i;
+ $('#gatePair').hidden=i!==1;
+ $('#liftPair').hidden=i!==14;
+ $('#suiteGuide').hidden=i!==14;
+ document.querySelectorAll('nav button').forEach(b=>{const on=+b.dataset.group===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ root.querySelectorAll('section').forEach(s=>s.hidden=i!==0&&i!==+s.dataset.i);
+ active=items.map((v,j)=>!i||v.i===i?j:-1).filter(j=>j>=0);
+ $('nav em').textContent=active.length+' 张';
+ if(move){$('nav').scrollIntoView({block:'start'});try{history.replaceState(null,'','#'+stamp(i))}catch(_){}}
+}
+picker.onchange=()=>select(+picker.value);
+document.querySelectorAll('nav button[data-group]').forEach(b=>b.onclick=()=>select(+b.dataset.group));
+dlg.onclose=()=>select(+picker.value,false);
+const pick=()=>{
+ const match=location.hash.match(/^#door-(\d+)$/);
+ if(match&&available)openDoors(+match[1]);else select(Number(location.hash.slice(1))||0,Boolean(location.hash));
+};
+window.onhashchange=pick;pick();
+</script></html>

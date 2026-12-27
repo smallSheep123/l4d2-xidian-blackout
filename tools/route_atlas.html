@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>西电 · 失联　路线与地标对照</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#e4e7df;--mute:#a1b2b2;--hair:#374646;--bg:#10191c;--amber:#f0cb94;--green:#91cabb}
+body{margin:0;color:var(--paper);background:#0d1518;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+button,select,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button,select{background:#19272b;border:1px solid var(--hair);border-radius:7px;padding:6px 12px}
+button:hover,a:hover,select:hover{color:white;border-color:var(--green);background:#27393a}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--amber)}
+header,nav,.row,.modes,.opts,.brand,.caption,.foot,.framebar{display:flex;align-items:center}
+header,nav,.row,.caption,.foot,.framebar{justify-content:space-between}
+header{gap:16px;padding:19px 26px;border-bottom:1px solid var(--hair)}
+.brand{gap:14px;font-size:18px;letter-spacing:2px;font-weight:640}
+.brand svg{width:36px;stroke:#d7b47b;stroke-width:1.8;fill:none}
+.brand small{color:var(--mute);font-size:13px;letter-spacing:1px;border-left:1px solid var(--hair);padding-left:14px;font-weight:400}
+nav{gap:6px}nav button,.caption button,.tools button{padding:3px 11px;font-size:19px;height:38px;line-height:1}
+select{min-height:38px;width:min(350px,38vw);font-size:15px}
+main{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) clamp(302px,29vw,438px);margin:20px 26px}
+.map,.sidebar{background:#142025;border:1px solid var(--hair);border-radius:12px;overflow:hidden}
+.map{display:flex;flex-direction:column}
+.framebar{flex-wrap:wrap;padding:12px 16px;gap:12px;background:#162328}
+.modes{border-radius:8px;padding:3px;background:#0c1619}.modes button{border:0;padding:6px 14px;font-size:14px;background:transparent;color:var(--mute)}
+.modes button[aria-pressed=true]{color:#162321;background:#c8d8cc;font-weight:650}
+.opts{gap:14px;font-size:13px;color:#d2d9d6}.opts label{display:flex;gap:5px;align-items:center;cursor:pointer}
+input{accent-color:#8bb9ab;cursor:pointer}
+.stage{position:relative;flex:1;min-height:clamp(460px,65vh,1050px);overflow:hidden;background:#101a22}
+canvas{display:block}#plot{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}#plot:active{cursor:grabbing}
+.tools{position:absolute;right:14px;bottom:14px;display:grid;gap:5px}
+.tools button{height:34px;width:36px;font-size:18px;padding:0;background:#142126ed}
+.tools button:last-child{font-size:12px}
+.north{position:absolute;right:20px;top:19px;font:12px/1.4 system-ui;color:#ecdfc9;text-align:center;pointer-events:none;text-shadow:0 0 4px #111}
+.north svg{display:block;margin-top:4px}
+#overview{position:absolute;left:16px;bottom:16px;box-shadow:0 2px 7px #0008;border:1px solid #6b827e;border-radius:6px;width:93px;height:115px;background:var(--bg);pointer-events:none}
+.leg{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;font-size:13px;color:#d0dad8;padding:14px 18px;border-top:1px solid var(--hair)}
+.leg span{display:flex;align-items:center;gap:7px}
+.leg i{width:23px;border-top:3px solid var(--amber)}
+#long i{border-top:3px dashed var(--green)}
+#net i{height:9px;border-top:2px solid #dd9482;border-bottom:2px solid #dd9482;background:repeating-linear-gradient(90deg,#dd9482, #dd9482 2px,transparent 2px,transparent 6px)}
+#bound i{border-top:1px dashed #c0cfdb}.leg strong{color:var(--amber);font-size:16px;line-height:1}.leg .off{display:none}
+.sidebar{padding:20px 20px 18px;display:flex;flex-direction:column;gap:13px}
+h1,h2,p{margin:0}h1{font-size:clamp(20px,1.7vw,25px);line-height:1.45;font-weight:650}
+h2,.eyebrow{font:600 12px/1.55 system-ui;letter-spacing:1.5px;color:var(--green)}
+.eyebrow{color:var(--amber);margin-bottom:6px}
+.photo{position:relative;display:block;border:1px solid #48615e;overflow:hidden;border-radius:8px;background:#162020}
+img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.photo .tour{position:absolute;bottom:10px;right:9px;background:#081619d9;border:1px solid #77878055;padding:4px 10px;border-radius:5px;color:#eff5ee;font-size:13px}
+.caption{margin-top:9px;gap:8px}.caption b{font-size:16px;line-height:1.4}.caption small{color:var(--mute);font:12px/1.5 ui-monospace,monospace;white-space:nowrap}
+.caption button{width:31px;height:30px;font-size:16px;padding:2px}.caption .row{gap:7px}
+.note{border-top:1px solid var(--hair);padding-top:12px}
+.note p{margin-top:4px;font-size:14px;line-height:1.78;color:#d5dbda}
+.foot{gap:18px;align-items:flex-start;color:var(--mute);font-size:13px;padding:0 28px 18px}
+.foot a{color:var(--amber);white-space:nowrap}.warn{color:#bcaaa3}
+#tip{font-size:13px;color:var(--mute);margin-top:auto;border-top:1px solid var(--hair);padding-top:12px}
+.summary{color:#9eaeaf;font-size:13px;padding-top:4px}
+#marker{position:absolute;left:16px;top:14px;background:#0f1c20e0;max-width:76%;border:1px solid #425252;border-radius:6px;padding:5px 10px;font-size:12px;color:#d6e0dd;pointer-events:none}
+@media(max-width:980px){main{grid-template-columns:1fr;margin:14px;gap:14px}header{padding:15px} .stage{min-height:55vh}.sidebar{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}.heading,.viewer{grid-column:1}.viewer{grid-row:2/5}.note,#tip{grid-column:2}.note:first-of-type{grid-row:1}.foot{padding:0 16px 18px}}
+@media(max-width:650px){header{display:grid;padding:12px 14px;gap:10px}nav{width:calc(100vw - 28px)}nav select{flex:1;width:0;min-width:1px}.brand{font-size:16px}.brand svg{width:28px}main{margin:10px}.framebar{gap:8px;padding:10px}.opts{padding-left:3px}.modes{width:100%}.modes button{flex:1;padding:6px 0}.stage{min-height:45svh}#overview{width:55px;height:68px;left:9px;bottom:9px}.leg{padding:9px 12px;font-size:12px;gap:5px 12px}.sidebar{display:flex;padding:15px}.caption b{font-size:15px}.foot{display:grid;gap:8px}.north{top:12px;right:9px}.tools{right:8px;bottom:8px}.note p{font-size:14px}#marker{left:9px;top:8px}}
+#level{width:auto;min-height:32px;padding:4px 6px;font-size:13px;background:#162327}#level[hidden]{display:none}#fuel strong{color:#91acbe}.opts{flex-wrap:wrap;gap:10px}@media(max-width:650px){#level{max-width:116px}.opts{gap:5px;font-size:12px}#marker{max-width:82%}}</style>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 26 3 6 12 3 21 7 29 4 29 25 21 28 12 24zM12 3v21m9-17v21"/><path stroke-dasharray="2 2" d="M6 19q7-10 11-4t9-4"/></svg>西电 · 失联<small>路线与地标对照</small></div>
+<nav><button id="prev" aria-label="上一章">‹</button><select id="sel" aria-label="选择章节"></select><button id="next" aria-label="下一章">›</button></nav></header>
+<main>
+<section class="map">
+<div class="framebar"><div class="modes"><button data-mode="all" aria-pressed="true">对照</button><button data-mode="fast">可行近路</button><button data-mode="draw">折图路线</button></div>
+<div class="opts"><select id="level" aria-label="筛选路线所在楼层"></select><label><input type="checkbox" id="finds">搜寻点</label><label><input type="checkbox" id="fences" checked>分流围挡</label><label><input type="checkbox" id="sheet">折图边界</label></div></div>
+<div class="stage"><canvas id="plot" aria-label="校区平面图，可拖动和缩放"></canvas><div class="north">北<svg height="25" width="20" viewBox="0 0 20 25"><path d="M10 1 1 24 10 18" fill="#f1d7a8"/><path d="M10 1 19 24 10 18" fill="#9c7953"/></svg></div>
+<canvas id="overview" width="182" height="225" aria-label="本章在校区的位置"></canvas><div id="marker"></div>
+<div class="tools"><button id="plus" aria-label="放大">+</button><button id="minus" aria-label="缩小">−</button><button id="home">复位</button></div></div>
+<div class="leg"><span id="quick"><i></i>可行近路</span><span id="long"><i></i>折图路线</span><span id="net"><i></i>分流围挡</span><span id="bound"><i></i>折图边界</span><span id="key"><strong>◇</strong>交互点</span><span id="fuel"><strong>▪</strong>油桶初始位置</span><span id="dot"><strong>◉</strong>取景位置</span></div>
+</section>
+<aside class="sidebar">
+<div class="heading"><div class="eyebrow" id="number"></div><h1 id="title"></h1><div id="via" class="summary"></div></div>
+<div class="viewer"><a id="enter" class="photo" target="_blank" rel="noopener"><img id="pic"><span class="tour">从这里试走 ↗</span></a>
+<div class="caption"><b id="spot"></b><div class="row"><button id="back" aria-label="上一处地标">‹</button><small id="count"></small><button id="forward" aria-label="下一处地标">›</button></div></div></div>
+<div class="note"><h2>通关要做什么</h2><p id="todo"></p></div>
+<div class="note"><h2>认路与搜寻</h2><p id="explain"></p></div>
+<p id="tip"></p></aside></main>
+<div class="foot"><span>0.9.10　·　离线核对图。上北下南。近路按本版导航网格和任务点计算，实际用时取决于战况。勾选搜寻点可查看室内和车里的额外物资。围挡层只标出专门分流的路障。取景图来自网页预览，不能读取游戏中的实时位置。</span><a href="全校楼位核对.html" target="_blank" rel="noopener">查全校楼位 ↗</a><a id="refuge" href="安全屋巡览.html" target="_blank" rel="noopener">看安全屋 ↗</a><a href="校园建筑巡览.html" id="gallery" target="_blank" rel="noopener">打开建筑巡览 ↗</a></div>
+<script>
+const db=CAMPUS_JSON;
+const $=id=>document.getElementById(id),fmt=n=>String(n).padStart(2,'0'),map=$('plot'),ctx=map.getContext('2d'),atlas=new Image(),[west,south,east,north]=db.bounds;
+let s,view=0,mode='all',w=1,h=1,scale=1,fit=1,cx,cy,ready=false,pins=[],pressed=null,hot=null;
+for(const r of db.ch)$('sel').add(new Option(fmt(r.n)+'　'+r.name,r.n));
+const floors={1:{2:'二层',3:'三层'},2:{'-1':'地下设备层',2:'看台及二层',3:'三层'},3:{2:'二层弧廊'},6:{2:'剧场上层'},7:{2:'二层',3:'三层'},8:{'-1':'下沉广场',2:'二层',3:'三层'},9:{2:'二层'},10:{2:'二层',3:'三层'},12:{2:'二层'},13:{2:'二层'},14:{2:'餐厅二层',7:'宿舍七层'}};
+function floorOf(z=0){
+ if(z<-64)return -1;if(z<85)return 1;if(z>875)return 7;
+ if([2,3,6,9,12,13,14].includes(s.n))return z>307?3:2;
+ return Math.min(7,Math.round((z-4)/155)+1)
+}
+function floorName(z){let k=floorOf(z);return floors[s.n]?.[k]||({1:'地面层',2:'二层',3:'三层',4:'四层',5:'五层',6:'六层',7:'七层'})[k]||'室外'}
+function choose(id){
+ s=db.ch[((id-1)%15+15)%15];$('sel').value=s.n;$('title').textContent=s.name;$('number').textContent='第 '+fmt(s.n)+' 章　/　15';$('via').textContent=s.notes[0];
+ $('todo').textContent=s.notes[1];$('explain').textContent=s.notes[2];
+ $('tip').textContent='游戏中站稳，按住 Shift + R 约半秒。看折图顶端的地名和楼层，位置圈外的小点表示朝向。';
+ $('finds').disabled=!s.finds.length;$('finds').parentNode.style.opacity=s.finds.length?'1':'.46';
+ $('fences').disabled=!s.barriers.length;$('fences').parentNode.style.opacity=s.barriers.length?'1':'.46';
+ const picker=$('level');picker.replaceChildren(new Option('全部楼层','0'));const all=new Set([1,...s.sights.map(t=>floorOf(t.z)),...s.goals.map(t=>floorOf(t[2])),...s.finds.map(t=>floorOf(t[2])),...s.cans.map(t=>floorOf(t[2]))]);
+ for(const ps of [s.fast,s.draw])for(let i=1;i<ps.length;i++){
+  const k=floorOf(ps[i][2]);if(k===floorOf(ps[i-1][2]))all.add(k);
+ }
+ picker.hidden=all.size===1;
+ if(!picker.hidden)for(const k of Array.from(all).sort((a,b)=>a-b))picker.add(new Option(floors[s.n]?.[k]||(k===1?'地面层':k===-1?'地下一层':k+' 层'),k));
+ history.replaceState(null,'','#'+s.n);hot=null;picture(0,false);reset();
+}
+function picture(n,center=true){
+ view=(n+s.sights.length)%s.sights.length;
+ const a=s.sights[view];$('pic').src=a.uri;$('pic').alt=a.title;$('spot').textContent=a.title; $('spot').title=floorName(a.z);
+ $('enter').href='preview.html#'+s.n+'-view-'+a.id;$('gallery').href='校园建筑巡览.html#'+a.id;
+ $('refuge').href='安全屋巡览.html#'+(s.n===15?'14-2':s.n+'-0');
+ $('count').textContent=(view+1)+' / '+s.sights.length;
+ if(center){$('level').value=0;let [x,y]=pixel(a.pt);if(x<60||x>w-60||y<46||y>h-46){[cx,cy]=a.pt;}hot=null;paint()}
+}
+function dimensions(P){
+ const xx=P.map(p=>p[0]),yy=P.map(p=>p[1]);return [Math.min(...xx),Math.min(...yy),Math.max(...xx),Math.max(...yy)]
+}
+function reset(){
+ if(!s)return;
+ const pts=[...s.fast,...s.draw,...s.goals.map(q=>q[0]),...s.cans.map(q=>q[0]),...s.sights.map(q=>q.pt),...s.barriers.flatMap(q=>q.slice(0,2))];
+ if($('sheet').checked)pts.push(...s.frame);
+ let [l,b,r,t]=dimensions(pts);
+ cx=(l+r)/2;cy=(b+t)/2;
+ fit=scale=Math.min((w-(w<500?78:144))/(r-l+360),(h-110)/(t-b+300));hot=null;paint();
+}
+function resize(){const box=map.getBoundingClientRect(),dpi=Math.min(2,devicePixelRatio||1);w=box.width;h=box.height;map.width=w*dpi;map.height=h*dpi;ctx.setTransform(dpi,0,0,dpi,0,0);reset()}
+function pixel(p){return [(p[0]-cx)*scale+w/2,(cy-p[1])*scale+h/2]}
+function stroke(ps,col,thick,dash=[]){
+ ctx.beginPath();ps.forEach((p,i)=>{const [x,y]=pixel(p);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)});
+ ctx.setLineDash(dash);ctx.strokeStyle=col;ctx.lineWidth=thick;ctx.stroke();ctx.setLineDash([])
+}
+function tag(p,text,c,align){
+ const [x,y]=pixel(p);ctx.font='bold 12px "Microsoft YaHei",sans-serif';const ww=ctx.measureText(text).width+14;
+ const X=x+(align===1?9:-ww-9);ctx.fillStyle='#0d191cf2';ctx.fillRect(X,y-12,ww,24);ctx.fillStyle=c;ctx.textBaseline='middle';ctx.fillText(text,X+7,y+.5);
+ ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.strokeStyle='#0a1418';ctx.lineWidth=2;ctx.stroke();ctx.fill()
+}
+function routeLine(ps,under,color,weight,dash=[]){
+ const k=+$('level').value;
+ if(!k){stroke(ps,under,6);stroke(ps,color,weight,dash);return true}
+ ctx.globalAlpha=.19;stroke(ps,color,2,dash);ctx.globalAlpha=1;
+ let found=false,run=[];
+ function flush(){if(run.length>1){stroke(run,under,6);stroke(run,color,weight,dash);found=true}run=[]}
+ for(const p of ps){if(floorOf(p[2])==k)run.push(p);else flush()} flush();return found
+}
+function paint(){
+ if(!s||!ready)return;
+ const c=ctx,a=s.sights[view],b=$('fences').checked&&s.barriers.length,S=$('sheet').checked;
+ c.fillStyle='#101a22';c.fillRect(0,0,w,h);
+ let [x,y]=pixel([west,north]);c.drawImage(atlas,x,y,(east-west)*scale,(north-south)*scale);
+ c.fillStyle='#08131830';c.fillRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';
+ if(S){let [x1,y1]=pixel(s.frame[0]),[x2,y2]=pixel(s.frame[1]);c.beginPath();c.rect(0,0,w,h);c.rect(x1,y1,x2-x1,y2-y1);c.fillStyle='#091216ac';c.fill('evenodd');c.strokeStyle='#cfdbde';c.lineWidth=1.6;c.setLineDash([5,4]);c.strokeRect(x1,y1,x2-x1,y2-y1);c.setLineDash([])}
+ if(b)for(const v of s.barriers){let pair=v.slice(0,2);stroke(pair,'#301b19',6);stroke(pair,'#c87e6d',2.2);stroke(pair,'#f0a78a',6,[.2,6])}
+ const short=mode!='draw',long=mode!='fast';
+ $('quick').classList.toggle('off',!short);$('long').classList.toggle('off',!long);$('net').classList.toggle('off',!b);$('bound').classList.toggle('off',!S);$('key').classList.toggle('off',!s.goals.length);
+ const level=+$('level').value;
+ const showLong=long&&routeLine(s.draw,'#041619dc','#93cebf',3.3,[7,7]);
+ const showShort=short&&routeLine(s.fast,'#0a1015ea','#f0c487',3.2);
+ $('fuel').classList.toggle('off',!s.cans.length);$('key').classList.toggle('off',!s.goals.some(q=>!level||floorOf(q[2])===level));
+ pins=[];
+ for(const [p,title,z] of [...s.goals,...s.cans]){ if(level&&floorOf(z)!==level)continue;
+  let [xx,yy]=pixel(p);const can=s.cans.some(v=>v[0]==p);
+  pins.push({xx,yy,title});c.save();c.translate(xx,yy);if(!can)c.rotate(Math.PI/4);
+  c.fillStyle=can?'#8baab8':'#2d2920';c.strokeStyle=can?'#0e1b20':'#ffe0a8';c.lineWidth=2;c.fillRect(-5,-5,10,10);c.strokeRect(-5,-5,10,10);c.restore()
+ }
+ if($('finds').checked)for(const [p,title,z] of s.finds){
+  if(level&&floorOf(z)!==level)continue;
+  const [xx,yy]=pixel(p);pins.unshift({xx,yy,title:floorName(z)+' · '+title});
+  c.save();c.translate(xx,yy);c.fillStyle='#202b29';c.strokeStyle='#bddebf';c.lineWidth=2;
+  c.beginPath();c.arc(0,0,8,0,Math.PI*2);c.fill();c.stroke();
+  c.fillStyle='#d8e8cc';c.fillRect(-4,-1,8,2);c.fillRect(-1,-4,2,8);c.restore();
+ }
+ const start=s.fast[0],end=s.fast.at(-1);
+ if(level&&level!=1)c.globalAlpha=.38;tag(start,'起点','#abd8cc',pixel(start)[0]>w/2?-1:1);tag(end,s.n===15?'撤离':'安全屋','#fae2b9',pixel(end)[0]>w/2?-1:1);
+ c.globalAlpha=!level||floorOf(a.z)===level?1:.4;[x,y]=pixel(a.pt);c.beginPath();c.moveTo(x,y);let angle=-a.yaw*Math.PI/180;c.arc(x,y,34,angle-.55,angle+.55);c.closePath();c.fillStyle='#d9eaea4c';c.fill();
+ c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.fillStyle='#0c2429';c.fill();c.strokeStyle='#e8f1ee';c.lineWidth=2.5;c.stroke();c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fillStyle='#fff';c.fill();
+ c.globalAlpha=1;
+ $('marker').textContent=hot||(!showShort&&!showLong?'支线楼层 · '+$('level').selectedOptions[0].text+'　主路可略过':level?'高亮 · '+$('level').selectedOptions[0].text+'　'+(showLong&&!showShort&&short?'近路可略过':''):'取景 · '+a.title+' · '+floorName(a.z));
+ const v=$('overview'),o=v.getContext('2d');o.drawImage(atlas,0,0,v.width,v.height);o.fillStyle='#030e1660';o.fillRect(0,0,v.width,v.height);
+ const mx=v.width/(east-west),my=v.height/(north-south);
+ o.strokeStyle='#ffe2aa';o.lineWidth=3;o.strokeRect((cx-west-w/scale/2)*mx,(north-cy-h/scale/2)*my,w/scale*mx,h/scale*my)
+}
+function zoom(f,x=w/2,y=h/2){let old=scale;scale=Math.min(fit*9,Math.max(fit*.52,scale*f));cx+=(x-w/2)*(1/old-1/scale);cy-=(y-h/2)*(1/old-1/scale);paint()}
+$('prev').onclick=()=>choose(s.n-1);$('next').onclick=()=>choose(s.n+1);$('sel').onchange=e=>choose(+e.target.value);
+$('back').onclick=()=>picture(view-1);$('forward').onclick=()=>picture(view+1);$('level').onchange=()=>{hot=null;const k=+$('level').value;
+ if(k&&floorOf(s.sights[view].z)!==k){
+  const candidate=s.sights.findIndex(a=>floorOf(a.z)===k);
+  if(candidate>=0)picture(candidate,false)
+ }
+ paint()};$('sheet').onchange=reset;$('fences').onchange=paint;$('finds').onchange=()=>{hot=null;paint()};
+$('plus').onclick=()=>zoom(1.35);$('minus').onclick=()=>zoom(.74);$('home').onclick=reset;
+for(let t of document.querySelectorAll('[data-mode]'))t.onclick=()=>{mode=t.dataset.mode;for(let el of document.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',el===t);paint()};
+map.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?.81:1.23,e.offsetX,e.offsetY)};
+map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);pressed=[e.offsetX,e.offsetY,cx,cy]};
+map.onpointermove=e=>{if(pressed){cx=pressed[2]-(e.offsetX-pressed[0])/scale;cy=pressed[3]+(e.offsetY-pressed[1])/scale;paint();return}
+ let a=pins.find(t=>Math.hypot(t.xx-e.offsetX,t.yy-e.offsetY)<13);if((a?.title||null)!==hot){hot=a?.title||null;paint()}};
+map.onpointerup=e=>{if(pressed&&Math.hypot(e.offsetX-pressed[0],e.offsetY-pressed[1])<7){let a=pins.find(t=>Math.hypot(t.xx-e.offsetX,t.yy-e.offsetY)<14);hot=a?.title||null;paint()}pressed=null};
+map.onpointercancel=()=>pressed=null;
+const chapter=()=>{const n=Number(location.hash.slice(1));return Number.isInteger(n)&&n>=1&&n<=15?n:1};
+window.onhashchange=()=>choose(chapter());
+atlas.onload=()=>{ready=true;paint()};atlas.src=db.base;new ResizeObserver(resize).observe(map);resize();choose(chapter());
+</script></html>

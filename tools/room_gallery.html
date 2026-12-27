@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>安全屋巡览 · 西电失联</title>
+<style>
+:root{color-scheme:dark;--ink:#f0eddf;--quiet:#aeb9b4;--accent:#d7c592;--edge:#36413e;--bg:#101818;--tint:#202d2b}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 76% -40%,#263634,transparent 70%),var(--bg);font:15px/1.62 "Microsoft YaHei UI","PingFang SC",sans-serif}
+a{color:inherit;text-decoration:none}a:hover{color:var(--accent)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#wrap{width:min(1560px,95%);margin:auto;padding:20px 0 25px}
+header,.top,.navi,.line,.caption,.chips,.actions,.top a,footer{display:flex;align-items:center}
+header,.line,.caption,footer{justify-content:space-between;gap:16px}
+header{padding-bottom:17px;border-bottom:1px solid var(--edge)}
+.top{gap:14px}.top svg{width:38px;color:var(--accent)}
+.brand{letter-spacing:.13em;font-weight:600;font-size:17px}
+.small,.navi,footer{font-size:13px;color:var(--quiet)}
+.navi{gap:22px}.navi a{white-space:nowrap}
+[hidden]{display:none!important}
+#compare{color:var(--accent);display:inline-flex;align-items:center;gap:7px}
+#compare svg{width:16px;height:16px}
+#compare:hover{color:#fff0bd}
+#all{padding:27px 0}
+#all .summary{margin-bottom:21px;display:flex;align-items:baseline;flex-wrap:wrap;gap:7px 20px}
+#all .summary p{color:var(--quiet);font-size:14px}
+.strip{display:grid;grid-template-columns:minmax(180px,17.2%) repeat(3,minmax(0,1fr));align-items:center;gap:12px;border-top:1px solid var(--edge);padding:16px 0;scroll-margin-top:64px}
+.strip.legend{position:sticky;z-index:1;top:0;background:var(--bg);padding:12px 0;font-size:13px;color:var(--accent);letter-spacing:.08em}
+.strip .address{font-size:13px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;color:#aeb9b4;padding-right:10px}
+.strip .address b{color:var(--ink);font-weight:600;font-size:17px;line-height:1.4}
+.strip .address .no{color:var(--accent);margin-bottom:5px}
+.strip .address a{font-size:13px;color:#c4d4cf}
+.strip .address a:hover{text-decoration:underline}
+.strip .shot{display:block;position:relative;border:1px solid var(--edge);background:#070d0c}
+.strip .shot img{display:block;aspect-ratio:16/9;width:100%;object-fit:cover}
+.strip .shot:hover,.strip .shot:focus-visible{border-color:var(--accent)}
+.strip .shot:hover img{filter:brightness(1.12)}
+.strip .shot span{display:none}
+#backtop{display:block;margin:0 auto;padding:9px 20px;border:1px solid var(--edge);font-size:13px;color:var(--accent)}
+#backtop:hover{background:var(--tint)}
+main{display:grid;grid-template-columns:minmax(196px,17.2%) minmax(0,1fr);gap:clamp(22px,2.5vw,52px);padding:22px 0 26px}
+#rooms{display:flex;flex-direction:column;min-width:0;gap:4px;padding-top:4px}
+#rooms button{display:flex;align-items:center;gap:12px;text-align:left;white-space:nowrap;padding:8px 10px;border-left:2px solid transparent;color:#b7c1bc;font-size:14px;min-height:40px;line-height:1.35}
+#rooms button:is(:hover,:focus-visible){background:#20302d}
+#rooms .sel{color:var(--ink);background:var(--tint);border-color:var(--accent)}
+.no{font:14px/1.25 Consolas,monospace;letter-spacing:.05em;color:#83928d}
+.sel .no,.qty{color:var(--accent)}
+.kicker{display:flex;align-items:baseline;justify-content:space-between;font:13px/1.4 "Microsoft YaHei UI",sans-serif;letter-spacing:.12em;padding:9px 9px 15px;color:var(--quiet)}
+h1{margin:0;font-size:clamp(21px,2vw,31px);letter-spacing:.045em;line-height:1.36;font-weight:600}
+#view{min-width:0}
+.line{min-height:64px;margin:0 0 18px}
+#place{font-size:14px;color:var(--quiet);margin-top:4px}
+#tabs{display:flex;padding:3px;background:#0d1515;border:1px solid var(--edge);white-space:nowrap;border-radius:5px}
+#tabs button{padding:8px 16px;line-height:1.35;font-size:14px;border-radius:3px;color:#bac6c1}
+#tabs .sel{color:var(--ink);background:#354440}
+#tabs button:hover{color:#fff}
+figure{position:relative;margin:0;border:1px solid #424b44;background:#0a1010}
+#still{display:block;width:100%;aspect-ratio:16/9;max-height:66vh;object-fit:contain;background:#0b1111;cursor:zoom-in}
+figure:fullscreen{display:flex;align-items:center;border:none}
+figure:fullscreen #still{max-height:100vh;cursor:zoom-out}
+.caption{background:#141f1deb;position:absolute;bottom:0;left:0;padding:9px 17px;color:#e3e4d7;font-size:13px;gap:12px;letter-spacing:.03em}
+.actions{gap:8px}
+#walk,.actions button{display:inline-flex;align-items:center;justify-content:center;border-radius:3px;font-weight:500;font-size:14px;padding:10px 15px;min-height:42px}
+#walk{color:#18211d;background:#d2c292;gap:10px;white-space:nowrap}
+#walk:hover{background:#e6d7a5}
+.actions button{border:1px solid #4d5b55;width:39px;padding:0}
+.actions button:hover{background:var(--tint)}
+#zoom{position:absolute;bottom:12px;right:12px;display:grid;place-items:center;width:38px;height:38px;background:#11201fbb;border:1px solid #93a39870;border-radius:3px}
+#zoom svg{width:19px}
+.bio{margin:17px 0 11px;display:flex;align-items:flex-start;justify-content:space-between;gap:25px}
+p{margin:0}#desc{max-width:54em;color:#d8ddd3;line-height:1.8}
+#kit{font-size:13px;color:#b4bfb9;margin-top:7px;line-height:1.8}
+#kit b{font-weight:500;color:var(--accent);margin-right:12px}
+footer{padding:15px 0;border-top:1px solid var(--edge);align-items:baseline;flex-wrap:wrap;font-size:12px}
+#pos{font-family:Consolas,monospace;color:var(--accent);font-size:15px}
+@media(max-width:1080px){
+ #wrap{width:94%}
+ main{grid-template-columns:184px minmax(0,1fr);gap:22px}
+ #rooms button{font-size:13px;gap:9px;padding:7px;min-height:35px}
+ #tabs button{padding:8px 10px}
+ .actions{gap:5px}
+ .bio{flex-wrap:wrap;gap:17px}
+}
+@media(max-width:860px){
+ .strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 7px}
+ .strip.legend span:first-child{display:none}
+ .strip .address{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+ .strip .address b{font-size:15px}
+ .strip .address .no{margin:0;font-size:13px}
+ #wrap{padding:12px 0;width:min(94%,760px)}
+ main{display:flex;flex-direction:column;gap:14px;padding-top:15px}
+ #rooms{flex-direction:row;overflow-x:auto;scrollbar-color:#57645e transparent;scrollbar-width:thin;gap:5px;padding:3px 1px 9px}
+ #rooms button{padding:7px 10px;background:#16201f}
+ .kicker{display:none}
+ .navi{gap:15px}
+ .line{flex-wrap:wrap;gap:13px;margin-bottom:14px}
+ #tabs button{padding:9px 14px}
+ #still{max-height:none}
+ .caption{font-size:12px;padding:6px 10px}
+ #zoom{width:32px;height:32px;right:6px;bottom:6px}
+ #pos{font-size:13px}
+ header{padding-bottom:11px}
+ footer{gap:7px}
+}
+@media(max-width:550px){
+ .brand{font-size:14px}
+ .small{font-size:11px}
+ .navi{font-size:12px;gap:10px}
+ .top{gap:9px}.top svg{width:30px}
+ #tabs{width:100%}#tabs button{flex:1;font-size:13px;padding:9px 6px}
+ #place{font-size:13px}
+ #desc{font-size:14px}
+ #kit{font-size:12px}#kit b{margin-right:6px}
+ .bio{gap:10px}
+ .actions{width:100%;gap:7px}
+ #walk{flex:1}
+ .caption{gap:6px;font-size:11px}
+ .navi #building,.navi #route,#compare svg{display:none}
+ .navi #compare{padding:4px 0}
+ #all{padding:16px 0}
+ #all .summary{margin-bottom:14px;gap:4px}
+ #all .summary p{font-size:12px}
+ .strip{grid-template-columns:repeat(2,minmax(0,1fr));padding:13px 0;gap:8px 4px}
+ .strip.legend{display:none}
+ .strip .address{gap:4px 9px;padding:0}
+ .strip .address .wing{display:none}
+ .strip .address a,.strip .address b{font-size:13px}
+ .strip .shot span{display:block;color:#c3d1c8;padding:4px;text-align:center;font-size:12px}
+ .strip .shot:last-child{grid-column:1/-1;border:none;background:none}
+ .strip .shot:last-child img{display:none}
+ .strip .shot:last-child span{color:var(--accent);text-align:right;padding:0 3px}
+ .strip .shot:last-child span::after{content:"　↗"}
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header>
+ <div class="top">
+ <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="square"><path d="M4 23 23 6l20 15M10 20l-1 21 30-1 1-20M16 33l3-9m4 9 3-9m4 9 3-9"/></svg>
+ <div><div class="brand">西电 · 失联</div><div class="small">安全屋巡览　@@VERSION@@</div></div>
+ </div>
+ <nav class="navi"><a id="compare" href="#all"><svg viewBox="0 0 18 18" aria-hidden="true" stroke="currentColor" fill="none"><path d="M1 2h6v5H1zM11 2h6v5h-6zM1 11h6v5H1zM11 11h6v5h-6z"/></svg><span id="comparison">并排看</span></a><a id="site" href="全校楼位核对.html">所在楼栋</a><a id="building" href="校园建筑巡览.html">建筑巡览</a><a id="route" href="战役地图.html">战役路线</a></nav>
+</header>
+<section id="all" aria-label="全部换章位置" hidden>
+ <div class="summary"><h1>14 间安全屋</h1><p>每行是同一间屋，点画面查看细节或从该处起步。</p></div>
+ <div class="strip legend"><span>换章位置</span><span>沿路接近</span><span>进入屋内</span><span>换章后回望</span></div>
+ <div id="strips"></div>
+ <button id="backtop">回到顶部 ↑</button>
+</section>
+<main id="single">
+ <nav id="rooms" aria-label="换章位置"><div class="kicker"><span>换章位置</span><span class="qty">14</span></div></nav>
+ <section id="view">
+  <div class="line">
+   <div aria-live="polite"><h1 id="title"></h1><div id="place"></div></div>
+   <nav id="tabs" aria-label="查看角度"><button>沿路接近</button><button>进入屋内</button><button>换章后回望</button></nav>
+  </div>
+  <figure id="photo">
+   <img id="still" alt="">
+   <figcaption class="caption"><span id="pos"></span><span id="where"></span></figcaption>
+   <button id="zoom" title="全屏查看" aria-label="全屏查看"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8V2h6m6 0h6v6m0 6v6h-6m-6 0H2v-6"/></svg></button>
+  </figure>
+  <div class="bio">
+   <div><p id="desc"></p><div id="kit"><b>屋内武器</b><span id="arms"></span></div></div>
+   <div class="actions">
+    <button id="prev" title="上一间" aria-label="上一间">←</button>
+    <button id="next" title="下一间" aria-label="下一间">→</button>
+    <a href="preview.html" id="walk">从此处漫游 <span aria-hidden="true">↗</span></a>
+   </div>
+  </div>
+ </section>
+</main>
+<footer><p>画面来自本地三维预览。室内用途按战役设计，游戏内门扇、物件和光照以实机为准。</p><p id="keys">← → 切换房间　1 / 2 / 3 切换视角</p></footer>
+</div>
+<script>
+"use strict";
+const rooms=@@ROOMS@@;
+const el=k=>document.getElementById(k), pad=n=>String(n).padStart(2,"0");
+let n=1,t=0;
+const choices=rooms.map((r,i)=>{
+ const o=document.createElement("button"),v=document.createElement("span");
+ v.className="no";v.textContent=pad(i+1);
+ o.append(v,document.createTextNode(r.host));o.onclick=()=>show(i+1,t,true);
+ el("rooms").append(o);return o;
+});
+const angles=[...el("tabs").querySelectorAll("button")];
+angles.forEach((a,i)=>a.onclick=()=>show(n,i,true));
+function select(button,i,group){
+ button.classList.toggle("sel",group===i);
+ button.setAttribute("aria-pressed",String(group===i));
+}
+function rows(){
+ if(el("strips").childElementCount)return;
+ const add=(root,tag,cls,text="")=>{
+   const node=document.createElement(tag);
+   node.className=cls;node.textContent=text;root.append(node);return node;
+ };
+ rooms.forEach((r,i)=>{
+   const line=add(el("strips"),"article","strip"),head=add(line,"div","address");
+   add(head,"span","no",pad(i+1)+" → "+pad(i+2));
+   add(head,"b","",r.title);
+   const geo=add(head,"a","",r.host+" ↗");
+   geo.href="全校楼位核对.html#s"+r.site;
+   add(head,"span","wing",r.wing);
+   r.views.forEach((v,k)=>{
+     const a=add(line,"a","shot"),img=add(a,"img",""),label=angles[k].textContent;
+     a.href="#"+(i+1)+"-"+k;
+     img.alt=r.host+" · "+r.title+"，"+label;
+     img.loading="lazy";img.decoding="async";img.src=v.img;
+     add(a,"span","",label);
+   });
+ });
+}
+function displayAll(all){
+ el("single").hidden=el("site").hidden=el("keys").hidden=all;
+ el("all").hidden=!all;
+ el("comparison").textContent=all?"看单间":"并排看";
+ el("compare").href=all?"#"+n+"-"+t:"#all";
+ if(all){
+   rows();
+   document.title="14 间安全屋 · 西电失联";
+   el("route").href="战役地图.html";
+   if(n>1)el("strips").children[n-1].scrollIntoView({block:"center"});
+ }
+}
+el("backtop").onclick=()=>{window.scrollTo(0,0);el("compare").focus({preventScroll:true})};
+function show(id,m,remember){
+ n=(id-1+rooms.length)%rooms.length+1;t=m;
+ const r=rooms[n-1],v=r.views[t];
+ el("still").src=v.img;el("still").alt=r.host+" · "+r.title+"，"+angles[t].textContent;
+ el("title").textContent=r.title;el("place").textContent=r.host+"　/　"+r.wing;
+ el("desc").textContent=r.desc;el("arms").textContent=r.weapons.join("、");
+ el("walk").href=v.link;el("pos").textContent=pad(n)+" → "+pad(n+1);
+ el("site").href="全校楼位核对.html#s"+r.site;
+ el("route").href="战役地图.html#"+n;
+ el("where").textContent="下一章　"+r.next;
+ document.title=r.host+" · "+r.title+" | 西电失联";
+ choices.forEach((o,k)=>select(o,k,n-1));
+ angles.forEach((o,k)=>select(o,k,t));
+ if(matchMedia("(max-width:860px)").matches){
+   const nav=el("rooms"),b=choices[n-1];
+   nav.scrollLeft+=b.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-b.offsetWidth)/2;
+ }
+ if(remember)history.replaceState(null,"","#"+n+"-"+t);
+}
+function address(){
+ if(location.hash==="#all"){displayAll(true);return}
+ const fromAll=!el("all").hidden;
+ displayAll(false);
+ const p=location.hash.slice(1).split("-").map(Number);
+ show(p[0]>=1&&p[0]<=14&&Number.isInteger(p[0])?p[0]:1,[0,1,2].includes(p[1])?p[1]:0,false);
+ if(fromAll){window.scrollTo(0,0);angles[t].focus({preventScroll:true})}
+}
+function full(){
+ if(document.fullscreenElement)document.exitFullscreen();
+ else if(el("photo").requestFullscreen)el("photo").requestFullscreen();
+}
+el("prev").onclick=()=>show(n-1,t,true);
+el("next").onclick=()=>show(n+1,t,true);
+el("still").onclick=el("zoom").onclick=full;
+window.addEventListener("hashchange",address);
+window.addEventListener("keydown",e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(!el("all").hidden){if(e.key==="Escape")el("compare").click();return}
+ if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();show(n+(e.key==="ArrowRight"?1:-1),t,true)}
+ if(["1","2","3"].includes(e.key))show(n,+e.key-1,true);
+});
+address();
+</script>
+</body>
+</html>
