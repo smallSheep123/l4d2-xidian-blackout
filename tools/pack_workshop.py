@@ -30,7 +30,7 @@ from srctools.vpk import VPK  # noqa: E402
 
 TITLE = '西电失联'
 AUTHOR = 'Xidian 031'
-PART1_DESC = '15 章地图、导航、任务脚本与界面。需同时启用两个分包，请勿与整包或五包版混用。'
+PART1_DESC = '{count} 章地图、导航、任务脚本与界面。需同时启用两个分包，请勿与整包或五包版混用。'
 PART2_DESC = '校园模型与场景材质。需同时启用两个分包，请勿与整包或五包版混用。'
 
 ADDONINFO = (
@@ -60,8 +60,8 @@ def is_part1(name: str) -> bool:
     return False
 
 
-def addoninfo(part: int, version: str) -> bytes:
-    desc = PART1_DESC if part == 1 else PART2_DESC
+def addoninfo(part: int, version: str, map_count: int) -> bytes:
+    desc = PART1_DESC.format(count=map_count) if part == 1 else PART2_DESC
     return ADDONINFO.format(title=TITLE, part=part, version=version, author=AUTHOR, desc=desc).encode('utf8')
 
 
@@ -116,6 +116,8 @@ def main() -> None:
             continue  # rebuilt per part below
         data = entry.read()
         (part1 if is_part1(name) else part2)[name] = data
+    # Use the selected archive, including when --source names an older build.
+    map_count = sum(name.startswith('maps/') and name.endswith('.bsp') for name in part1)
     # addonimage.jpg belongs to both parts
     image = part1.get('addonimage.jpg')
     if image is None:
@@ -134,7 +136,7 @@ def main() -> None:
         (1, part1, 'xd_signal_part1.vpk'),
         (2, part2, 'xd_signal_part2.vpk'),
     ):
-        entries['addoninfo.txt'] = addoninfo(part, version)
+        entries['addoninfo.txt'] = addoninfo(part, version, map_count)
         path = opts.out / name
         write_vpk(path, entries)
         check = VPK(str(path))
