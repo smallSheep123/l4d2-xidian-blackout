@@ -1,39 +1,26 @@
 """Sites reached only on side visits, checked against each compiled cut.
 Coordinates are local feet positions, never player route requirements.
 """
+# All approach points are in side passages on open ground floors. Avoid
+# leaving an idle spawn behind a closed stair or on a removed chapter.
 SITES={
     1: (
-        ((233, -848, 154), 58, (136, -473, 154)),  # 行政楼2层东北办公室
-        ((-1230, -848, 466), 60, (-1278, -1314, 466)),  # 行政楼4层西南会议室
-    ),
-    5: (
-        ((5420, 1120, 310), 48, (5334, 1484, 310)),  # 丁香14号楼3层东北翼内侧
-        ((4728, 1120, 466), 48, (4684, 775, 466)),  # 丁香14号楼4层西南翼内侧
-    ),
-    7: (
-        ((5030, -23, 6), 42, (5590, -253, 6)),  # C楼1层东南室
-        ((287, -1055, 310), 52, (186, -1473, 310)),  # B楼3层阶梯教室
+        ((-1129, -904, 6), 38, (-1450, -1190, 6)),  # 行政楼西南办公室
     ),
     8: (
-        ((-1246, 2288, 466), 51, (-706, 2296, 466)),  # 图书馆4层东侧阅览隔间
-    ),
-    9: (
-        ((1790, 553, 310), 52, (1452, 553, 310)),  # F楼3层西侧研究间
-    ),
-    10: (
-        ((1222, -2944, 466), 60, (1588, -2944, 466)),  # G楼4层东侧机房隔间
+        ((-922, 6953, 6), 42, (-362, 6723, 6)),    # C楼东南室
     ),
     11: (
-        ((222, 5490, 154), 52, (511, 5832, 154)),  # 校医院2层东北单间
-    ),
-    12: (
-        ((1472, 4320, 310), 44, (1472, 3984, 310)),  # 竹园2号楼3层西南翼内侧
+        ((-469, 5448, 6), 36, (-720, 5738, 6)),   # 校医院北侧诊室
     ),
 }
 
 def install(s):
+    from .sector import site
     s.side_visits=[]
-    for i,(entrance,distance,place) in enumerate(SITES.get(s.chapter,())):
+    stops=[(site(s,n,*a),r,site(s,n,*b))
+           for n in s.ch.sectors for a,r,b in SITES.get(n,())]
+    for i,(entrance,distance,place) in enumerate(stops):
         tag=f'xd_room_guest_{i}'
         x,y,z=place
         # A dedicated, idle common. The server and Director still decide

@@ -1,4 +1,4 @@
-"""Assert both sides of all 14 level changes seal when their doors are shut.
+"""Assert both sides of every level change seal when their doors are shut.
 
 The NAV rectangles include the open doorway. Subtract the swept footprint
 of the closed checkpoint leaf plus a standing survivor radius, keeping any
@@ -20,7 +20,7 @@ from check_access import ground, closed_walk
 def verify(root):
     total = 0
     pairs = {}
-    for i in range(1, 16):
+    for i in chapters.IDS:
         pref = root / f'xd_signal{i}.bsp'
         s = pickle.loads(pref.with_suffix('.pkl').read_bytes())
         bsp = tc.BSP(pref)
@@ -34,7 +34,7 @@ def verify(root):
             assert center == tuple(round(v*48) for v in chapters.ROOMS[j][:2]), label
             assert pairs.setdefault(j, center) == center, label
             incoming = r['entering']
-            assert incoming == (i == j), label
+            assert incoming == (s.ch.outlet == j), label
             pt = r['ports'][int(not incoming)]
             name = 'checkpoint_entrance' if incoming else 'checkpoint_exit'
             door, = [v for v in bsp.entities['prop_door_rotating_checkpoint']
@@ -55,7 +55,7 @@ def verify(root):
             assert ground(nav,*approach,6), (label, 'no approach')
             assert (approach[0]+X, approach[1]+Y) == chapters.door(j,-1 if incoming else 1), label
             total += 1
-    assert total == 28 and len(pairs) == 14
+    assert set(pairs) == {ch.outlet for ch in chapters.CHAPTERS[:-1]} and total == 2*len(pairs)
     print(len(pairs), 'checkpoint pairs,', total, 'sealed sides and linked approaches')
 
 

@@ -146,13 +146,13 @@ footer{padding:15px 0;border-top:1px solid var(--edge);align-items:baseline;flex
  <nav class="navi"><a id="compare" href="#all"><svg viewBox="0 0 18 18" aria-hidden="true" stroke="currentColor" fill="none"><path d="M1 2h6v5H1zM11 2h6v5h-6zM1 11h6v5H1zM11 11h6v5h-6z"/></svg><span id="comparison">并排看</span></a><a id="site" href="全校楼位核对.html">所在楼栋</a><a id="building" href="校园建筑巡览.html">建筑巡览</a><a id="route" href="战役地图.html">战役路线</a></nav>
 </header>
 <section id="all" aria-label="全部换章位置" hidden>
- <div class="summary"><h1>14 间安全屋</h1><p>每行是同一间屋，点画面查看细节或从该处起步。</p></div>
+ <div class="summary"><h1>6 间安全屋</h1><p>每行是同一间屋，点画面查看细节或从该处起步。</p></div>
  <div class="strip legend"><span>换章位置</span><span>沿路接近</span><span>进入屋内</span><span>换章后回望</span></div>
  <div id="strips"></div>
  <button id="backtop">回到顶部 ↑</button>
 </section>
 <main id="single">
- <nav id="rooms" aria-label="换章位置"><div class="kicker"><span>换章位置</span><span class="qty">14</span></div></nav>
+ <nav id="rooms" aria-label="换章位置"><div class="kicker"><span>换章位置</span><span class="qty">6</span></div></nav>
  <section id="view">
   <div class="line">
    <div aria-live="polite"><h1 id="title"></h1><div id="place"></div></div>
@@ -221,7 +221,7 @@ function displayAll(all){
  el("compare").href=all?"#"+n+"-"+t:"#all";
  if(all){
    rows();
-   document.title="14 间安全屋 · 西电失联";
+   document.title="6 间安全屋 · 西电失联";
    el("route").href="战役地图.html";
    if(n>1)el("strips").children[n-1].scrollIntoView({block:"center"});
  }
@@ -235,7 +235,7 @@ function show(id,m,remember){
  el("desc").textContent=r.desc;el("arms").textContent=r.weapons.join("、");
  el("walk").href=v.link;el("pos").textContent=pad(n)+" → "+pad(n+1);
  el("site").href="全校楼位核对.html#s"+r.site;
- el("route").href="战役地图.html#"+n;
+ el("route").href="战役地图.html#"+r.map;
  el("where").textContent="下一章　"+r.next;
  document.title=r.host+" · "+r.title+" | 西电失联";
  choices.forEach((o,k)=>select(o,k,n-1));
@@ -251,7 +251,7 @@ function address(){
  const fromAll=!el("all").hidden;
  displayAll(false);
  const p=location.hash.slice(1).split("-").map(Number);
- show(p[0]>=1&&p[0]<=14&&Number.isInteger(p[0])?p[0]:1,[0,1,2].includes(p[1])?p[1]:0,false);
+ show(p[0]>=1&&p[0]<=rooms.length&&Number.isInteger(p[0])?p[0]:1,[0,1,2].includes(p[1])?p[1]:0,false);
  if(fromAll){window.scrollTo(0,0);angles[t].focus({preventScroll:true})}
 }
 function full(){

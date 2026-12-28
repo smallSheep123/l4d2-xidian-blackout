@@ -17,8 +17,9 @@ from shapely import LineString, MultiPoint, Point, Polygon, box, union_all
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
+from xdu import chapters
 from source import HIDE, collision_brush
-from xdu import door_seams, scenario
+from xdu import door_seams, scenario, stair_gates
 
 
 class Models:
@@ -313,6 +314,23 @@ def compiled_hinges(s,path,models):
             yield name,'compiled-blocked'
 
 
+def gated_upper(s,group,x,y,base):
+    # Public doors may be on the outside face of the 8 HU landing lip.
+    # Follow this exact wing down to the screened flight. Never infer a
+    # closure from the height alone (notably the 707 rooms and approaches).
+    floors=[f for f in s.upper if f['_group']==group and f['z']==base and
+            f['bounds'][0]-8<=x<=f['bounds'][2]+8 and f['bounds'][1]-8<=y<=f['bounds'][3]+8]
+    while len(floors)==1:
+        floor=floors[0]
+        if stair_gates.accessible(floor):return False
+        below=floor.get('from_z',0)
+        if not below:
+            return bool(floor['stairs']) and all(k in s.stair_gates for k in floor['stairs'])
+        floors=[f for f in s.upper if f['_group']==group and f['bounds']==floor['bounds']
+                and f['z']==below<floor['z']]
+    return False
+
+
 def campus_openings(s,nav):
     # Use true 32x72 player hulls and exported doorway positions. A clear
     # sweep alone doesn't tell us whether a wall at the far end blocks entry.
@@ -330,11 +348,16 @@ def campus_openings(s,nav):
     path=np.asarray(s.course)
     ticks=np.r_[0,np.cumsum(np.maximum(1,np.ceil(abs(np.diff(path,axis=0)).max(axis=1))).astype(int))]
     path=np.column_stack([np.interp(np.arange(ticks[-1]+1),ticks,v) for v in path.T])
-    for key,(_,x,y,base),role,kind,walk,vertical,cut in rows:
+    sealed=0
+    for key,(group,x,y,base),role,kind,walk,vertical,cut in rows:
         if kind=='shutter':
             if walk:issues.append((key,'closed-shutter-on-route'))
             continue
         a,b,m,z,h,l,r,H=cut
+        upstairs=abs(z-base)<=1 and gated_upper(s,group,x,y,base)
+        if upstairs:
+            sealed+=1
+            if walk:issues.append((key,'gated-on-route'))
         sub=[leaves[key+k] for k in ('a','b') if key+k in leaves]
         if kind=='swing':
             if not len(sub) or sum(q[6] for q in sub)!=r-l-6:issues.append((key,'hinge-spacing'))
@@ -359,6 +382,7 @@ def campus_openings(s,nav):
                     &(edges[:,1]<y+180)&(edges[:,4]>y-180)]
         if nav is not None:nearby=cells[(np.abs(cells[:,4]-z)<=18)&(cells[:,0]<x+180)&(cells[:,2]>x-180)
                                       &(cells[:,1]<y+180)&(cells[:,3]>y-180)]
+        if upstairs and nav is not None and len(nearby):issues.append((key,'nav-on-gated-floor'))
         # Find a complete crossing through the frame and clear of the parked
         # slabs. A patient may turn directly past a desk on the other side.
         clear=23 if sub else 17
@@ -381,7 +405,9 @@ def campus_openings(s,nav):
                 connected=True
                 break
         if not through:issues.append((key,'no-crossing'))
-        elif not connected:issues.append((key,'no-nav-crossing'))
+        elif not upstairs and not connected:issues.append((key,'no-nav-crossing'))
+    expected={1:4,5:5,9:12,11:9}
+    if sealed!=expected.get(s.chapter,0):issues.append(('campus','gated-opening-count'))
     return issues
 
 
@@ -426,7 +452,8 @@ def inspect(s,e,models,nav):
 def gate(s,e,nav,models):
     """Retract into the head rail, and under the ceiling on chapter five."""
     issues=[]
-    leaf=s.access['leaf']
+    access=s.first_gate if e['targetname']=='xd_first_gate' else s.access
+    leaf=access['leaf']
     l,b,z,r,t,h=leaf
     if not (e['movedir']=='-90 0 0' and float(e['lip'])==-4):issues.append('travel')
     footprint=box(l,b,r,t)
@@ -439,8 +466,8 @@ def gate(s,e,nav,models):
         if o.group=='scenario' and (K<=z+14 or Z>=h):continue
         if o.group=='streets' and K-z<=5:continue
         issues.append('shaft:'+o.group)
-    x,y,f=s.access['lane']
-    axis=s.access['axis']
+    x,y,f=access['lane']
+    axis=access['axis']
     centre=dict(origin=f'{x} {y} {f}',angles=f'0 {90*axis} 0')
     radius=((r-l) if axis else (t-b))/2
     opening=box(-10,-radius,10,radius)
@@ -448,8 +475,8 @@ def gate(s,e,nav,models):
         if name[0] not in ('model','facet') or Z>h-z or H<=7:continue
         if opening.intersects(p):issues.append('grille-projection:'+str(name))
     for u in range(-72,73,4):
-        a=x+u*(s.access['axis']==0)
-        b=y+u*(s.access['axis']==1)
+        a=x+u*(access['axis']==0)
+        b=y+u*(access['axis']==1)
         body=box(a-15.99,b-15.99,a+15.99,b+15.99)
         if nav is not None and not on_nav(nav,a,b,f):
             issues.append('gate-nav')
@@ -472,7 +499,7 @@ def main():
     ap.add_argument('--game-root',type=Path,help='Read mounted studio hull dimensions instead of rounded project metadata.')
     ap.add_argument('--repair',action='store_true',help='Apply xdu.door_seams.install in memory if absent.')
     ap.add_argument('--nav',action='store_true',help='Recalculate ground navigation on each test scene.')
-    ap.add_argument('--chapters',type=int,nargs='+',default=list(range(1,16)))
+    ap.add_argument('--chapters',type=int,nargs='+',default=list(chapters.IDS))
     args=ap.parse_args()
     models=Models(args.game_root,args.models)
     totals=Counter()
@@ -504,7 +531,7 @@ def main():
                 issues=campus_leaf(s,e,models,rows)
             elif kind.startswith('prop_door_rotating'):
                 issues=inspect(s,e,models,nav)
-            elif kind=='func_door' and e['targetname']=='xd_lane_gate':
+            elif kind=='func_door' and e['targetname'] in ('xd_lane_gate','xd_first_gate'):
                 issues=gate(s,e,nav,models)
             else:issues=['unknown-door-kind']
             if issues:

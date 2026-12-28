@@ -13,9 +13,9 @@ _REF = {2:(41776,16368), 3:(37712,14192), 6:(7936,26288),
 
 
 class _Cut:
-    def __init__(self, s):
+    def __init__(self, s, sector):
         self.s = s
-        self.x, self.y = (v-w for v,w in zip(_REF[s.chapter],s.campus_origin))
+        self.x, self.y = (v-w for v,w in zip(_REF[sector],s.campus_origin))
         self.delta = (self.x,self.y,0)*2
         self.parts = {}
         for o in s.boxes:
@@ -250,13 +250,14 @@ def _canopy_lamps(c):
 
 
 def install(s):
-    repair={2:_arena,3:_conference,6:_theatre,8:_library,15:_stadium}.get(s.chapter)
-    if repair is None:return
+    repairs={2:_arena,3:_conference,6:_theatre,8:_library,15:_stadium}
     old=s.group,s.tier
     try:
         s.tier=0
-        c=_Cut(s)
-        repair(c)
-        if s.chapter in (6,15):_canopy_lamps(c)
+        for sector in s.ch.sectors:
+            if sector not in repairs:continue
+            c=_Cut(s,sector)
+            repairs[sector](c)
+            if sector in (6,15):_canopy_lamps(c)
     finally:
         s.group,s.tier=old

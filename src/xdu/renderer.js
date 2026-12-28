@@ -4,6 +4,13 @@ const v3=(x,y,z)=>[x,y,z], minus=(a,b)=>a.map((v,i)=>v-b[i]), len=v=>Math.hypot(
 const plus=(a,b)=>a.map((v,i)=>v+b[i]), scaled=(v,n)=>v.map(x=>x*n);
 const unit=v=>scaled(v,1/Math.max(.0001,len(v))), clamp=(v,l,r)=>Math.max(l,Math.min(r,v));
 const rad=Math.PI/180;
+// Menus display consecutive numbers. Scene files and bookmarks keep their
+// authored IDs, including a redirect for each former chapter now joined.
+const routeByIndex=new Map(db.route.flatMap(ch=>ch.sectors.map(id=>[id,ch])));
+// The receiver is 72 HU east of the delivery trigger. Use the same point
+// for the route book, the interactive map and the WebGL highlight.
+const outlineKey=t=>t?.act==="switch"&&t.pos[2]<0?"pump":t?.act;
+const receiptSlot=plus(routeByIndex.get(9).tasks.find(t=>t.act==="escape").pos,[72,0,57]);
 function basis(yaw,pitch){
   const c=Math.cos(yaw),s=Math.sin(yaw),t=Math.cos(pitch),v=Math.sin(pitch);
   return [[c*t,s*t,v],[s,-c,0],[-c*v,-s*v,t]];
@@ -329,9 +336,6 @@ async function art(gl,update){
   gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_WRAP_R,gl.CLAMP_TO_EDGE);
   return {atlases:out,volume};
 }
-// courier.station mounts the receipt slot east of the automatic delivery
-// trigger. Keep the marker on the box itself at every map zoom.
-const receiptSlot=plus(db.route[8].tasks.find(t=>t.act==="escape").pos,[72,0,57]);
 class Section {
   static async from(n,gl,base=null){
     const blob=await unzip("scene"+n);
@@ -341,17 +345,18 @@ class Section {
       const alarmSlots=new Set(db.route.flatMap(c=>c.alarms.map(([x,y])=>x+","+y)));
       for(const obj of info.props)if(obj[0]==="car"&&alarmSlots.has(obj[1]+","+obj[2]))obj[0]="alarmcar";
     }
-    const homes=n===15?db.route[14].fuel.homes:[];
+    const ch=routeByIndex.get(n),homes=ch?.fuel?.homes??[];
     homes.forEach((p,j)=>info.props.push(["fuelCan",p[0],p[1],p[2]-5,j*147,1]));
     const vertices=new Float32Array(blob,12,nv),indices=new Uint32Array(blob,12+nv*4,ni);
     const section=new Section(gl,info,base,vertices,indices);
-    if(n)section.bindObjectives(db.route[n-1],vertices,indices);
+    if(ch)section.bindObjectives(ch,vertices,indices);
     if(homes.length){
       // Only the instances just appended for this round, in mission order.
       // Props on shelves or in other chapters must never become objectives.
       const group=section.garden.groups.get("fuelCan.0");
       section.cans=group.rows.slice(-homes.length);
       section.canMesh=group.models[0];
+      section.port=ch.fuel.port;
     }
     return section;
   }
@@ -420,7 +425,7 @@ class Section {
       }else if(t.panel){
         // switchgear.mount uses the front USE point 8 HU off the plate.
         const [x,y,z]=t.panel,[nx,ny]=unit([t.pos[0]-x,t.pos[1]-y]);
-        bind(t.act,[x-6*nx,y-6*ny,z],26,"",j=>{
+        bind(outlineKey(t),[x-6*nx,y-6*ny,z],26,"",j=>{
           const dx=v[j]-x,dy=v[j+1]-y,d=dx*nx+dy*ny;
           return d>=-12.01&&d<=.01&&Math.abs(dy*nx-dx*ny)<=18.01&&Math.abs(v[j+2]-z)<=16.01;
         });
@@ -572,7 +577,7 @@ class ScavengeOutline {
     }
     // Mesh.fit scales the close-view lip centre to (5.05,-57.76,55.21)
     // relative to the trailer. Keep the original USE point unchanged.
-    if(!item&&round.held!==null)project(plus(db.route[14].fuel.port,[1.05,2.24,.21]),[1,0],1);
+    if(!item&&round.held!==null)project(plus(section.port,[1.05,2.24,.21]),[1,0],1);
     if(!visible.length)return;
     gl.bindFramebuffer(gl.FRAMEBUFFER,this.target);
     if(this.w!==w||this.h!==h){
@@ -688,10 +693,10 @@ class View {
     const scene=n?await Section.from(n,this.gl,this.campus):null;
     if(this.ticket!==tick){scene?.dispose();return false;}
     this.extra?.dispose();this.extra=scene;
-    if(n!==15&&this.outline){this.outline.dispose();this.outline=null;}
+    if(!scene?.canMesh&&this.outline){this.outline.dispose();this.outline=null;}
     this.layers=scene?[scene]:[this.campus];
     this.shadowDirty=true;
-    this.lamps=n?db.route[n-1].lights:[];
+    this.lamps=routeByIndex.get(n)?.lights??[];
     return true;
   }
   frame(eye,yaw,pitch,flash=0,siren=ZERO,round=null,cut=null,objective=null){

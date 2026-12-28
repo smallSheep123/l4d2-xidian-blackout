@@ -3,7 +3,7 @@
 Each sample travels a short distance along the exposed normal, stopping at
 the first *drawn* axial face, independent of the collision hull. A guard
 also checks its material and depth. Geometry behind the surface does not
-count. A model, moving door or transparent overlay isn't evaluated here.
+count. Includes opaque trim in the BSP-local static model pack.
 """
 import argparse
 import struct
@@ -12,6 +12,9 @@ import sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'src'))
+from compiled_props import trim
+from xdu.sector import site
+from shapely import Polygon, intersects_xy
 
 
 class Patches:
@@ -42,6 +45,16 @@ class Patches:
         names = bytes(lump(43))
         self.mat = np.array([names[o:names.index(b'\0', o)].decode().removeprefix('xdu/')
                              for o in array(44, '<i4')], dtype=object)[texdata]
+        self.polys = [vertices[i:i+num] for i,num in zip(a,n)]
+        patches = []
+        for _, name, xyz, normals, first, _ in trim(raw):
+            patches.append((np.minimum.reduceat(xyz, first, axis=0),
+                            np.maximum.reduceat(xyz, first, axis=0), normals[first],
+                            np.full(len(first), name, dtype=object)))
+            self.polys.extend(np.split(xyz, first[1:]))
+        if patches:
+            self.lo, self.hi, self.n, self.mat = map(np.concatenate, zip(
+                (self.lo, self.hi, self.n, self.mat), *patches))
         self.patches = self.points = 0
         self.path = path
 
@@ -54,11 +67,14 @@ class Patches:
         ids = np.where((self.n[:,k]*side>.9999) & (abs(self.lo[:,k]-coord)<3.2)
                        & (self.hi[:,u]>l) & (self.lo[:,u]<r)
                        & (self.hi[:,v]>b) & (self.lo[:,v]<t))[0]
+        # Slanted kerbs and triangular paving can share a bounding box
+        # with a deck without covering it. Test the actual face footprint.
+        projected = {i:Polygon(self.polys[i][:,[u,v]]) for i in ids}
         for f in (.091,.202,.367,.531,.671,.814,.954):
             for g in (.143,.309,.487,.725,.893):
                 x,y = l+f*(r-l), b+g*(t-b)
                 seen = [(side*float(self.lo[i,k]), self.mat[i], int(i)) for i in ids
-                        if self.lo[i,u]<x<self.hi[i,u] and self.lo[i,v]<y<self.hi[i,v]]
+                        if intersects_xy(projected[i],x,y)]
                 seen.sort(reverse=True)
                 if (not seen or abs(seen[0][0]-side*coord)>tolerance
                         or seen[0][1]!=material
@@ -76,6 +92,7 @@ FLOORS = {
     3: [(-5137,9062,5,'so_pier'),(-3632,6366,5,'so_pier'),(-5488,5194,0,'grass')],
     8: [(550,2374,5,'tile')],
     9: [(-1043,-1816,6,'tile'),(-1030,-1922,4,'deck'),(-5583,279,206,'carpet')],
+    11: [(-5024,-2278,6,'carpet')],
     12:[(-5040,-41,6,'lv_terrazzo')],
     13:[(3024,3895,6,'lv_terrazzo'),(2176,4839,6,'lv_terrazzo')]
 }
@@ -83,47 +100,46 @@ FLOORS = {
 
 def run(maps):
     patches = total = 0
-    for n in [*FLOORS,14]:
+    for n,expected in {1:3,4:4,5:3,9:5,11:4,14:4}.items():
         f = Patches(maps/f'xd_signal{n}.bsp')
         check = f.plane
-        for a,b,z,t in FLOORS.get(n,()):
-            check(3,z,(a+3,b+2,a+46,b+44),t)
-        expected={3:4,8:1,9:4,12:2,13:1}
-        if n in expected:
-            # Check every station that moved with the playable path, including
-            # both axes of service counters and both finished paving heights.
-            scene = pickle.loads((maps/f'xd_signal{n}.pkl').read_bytes())
-            bases = [o.b for o in scene.boxes
-                     if o.group=='resupply' and o.mats[5]=='xdu/deck'
-                     and o.b[5] in (4,5)]
-            if n==13:
-                # The compulsory parcel detour now passes an indoor find and
-                # one packing bench. Check both rather than counting two pads.
-                trail=[(e['kind'],e['pos']) for e in scene.stores]
-                assert ('interior',(2153,2846,251)) in trail and ('packing',(1062,4229,5)) in trail,trail
-                assert any('frying_pan' in e['items'] and e['kind']=='interior' for e in scene.stores)
-            if len(bases)!=expected[n]:
-                raise ValueError(n,'Expected outdoor stations',expected[n],bases)
-            for x,y,_,X,Y,h in bases:
-                a,b = (x+X)//2-24,(y+Y)//2-23
-                check(3,h,(a+3,b+2,a+46,b+44),'deck')
-        if n==2:
+        scene = pickle.loads((maps/f'xd_signal{n}.pkl').read_bytes())
+        for k in scene.ch.sectors:
+            for x,y,z,t in FLOORS.get(k,()):
+                a,b = site(scene,k,x,y)
+                check(3,z,(a+3,b+2,a+46,b+44),t)
+        # Exercise every outdoor supply station, including both axes of
+        # service counters and both finished paving heights.
+        bases = [o.b for o in scene.boxes
+                 if o.group=='resupply' and o.mats[5]=='xdu/deck' and 4<=o.b[5]<=9]
+        if n==14:
+            assert any(t['pos']==site(scene,13,2153,2846,251) and 'frying_pan' in t['items']
+                       and t['kind']=='interior' for t in scene.stores)
+            assert any(t['kind']=='packing' for t in scene.stores)
+        if len(bases)!=expected:
+            raise ValueError(n,'Expected outdoor stations',expected,bases)
+        for x,y,_,X,Y,h in bases:
+            a,b = (x+X)//2-24,(y+Y)//2-23
+            check(3,h,(a+3,b+2,a+46,b+44),'deck')
+        if n==1:
+            dx,dy=site(scene,2)
             for y,left,right in [(-4586,2957,3197),(-2695,2582,2798)]:
-                check(1,left+1,(y-3,-166,y+9,-59),'iron')
-                check(-1,right-1,(y-3,-166,y+9,-59),'iron')
-        if n==8:
+                check(1,dx+left+1,(dy+y-3,-166,dy+y+9,-59),'iron')
+                check(-1,dx+right-1,(dy+y-3,-166,dy+y+9,-59),'iron')
+        if n==9:
             # The route now crosses the old barricade site. Verify that
             # neither face of the removed sheet is still being rendered.
-            sheet=(f.mat=='cp_sheet') & np.all(f.hi>(3128,-1272,20),axis=1) & np.all(f.lo<(3153,-1256,121),axis=1)
+            sheet=(f.mat=='cp_sheet') & np.all(f.hi>site(scene,8,3128,-1272,20),axis=1) & np.all(f.lo<site(scene,8,3153,-1256,121),axis=1)
             if sheet.any():raise ValueError('Ghost barricade by the new opening')
         if n==14:
             for z in (154,310,466,622,778,934):
                 for x,y in [(2730,-2001),(2730,-690),(4834,-935),(4882,-1522)]:
+                    x,y=site(scene,14,x,y)
                     check(3,z,(x+1,y-41,x+27,y+41),'lift_sill')
             # South-facing 707, at the intersection of the two bedroom
             # axes and the shared passage. A half-turn reverses both X
             # and Y normals but leaves the sill and lintel normals intact.
-            cx,cy=3926,-2051
+            cx,cy=site(scene,14,3926,-2051)
             check(-1,cx+60,(cy+141,940,cy+153,1044),'silver')
             check(1,cx-61,(cy+141,940,cy+153,1044),'silver')
             for y in (cy-68,cy-132):

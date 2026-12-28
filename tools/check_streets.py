@@ -9,6 +9,7 @@ import shapely as geo
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
+from xdu import chapters
 from xdu import sideyards, transition_check as tc, micro
 
 
@@ -81,27 +82,37 @@ def tower(s,bsp):
 
 
 def check(maps):
-    restored=set()
-    for k in range(1,16):
+    # The road beside the former Xinyuan safe room is outside every
+    # playable cut. Check the lamp on the new link to the clinic instead.
+    former=(35199,37954)
+    link=(42191,39829)
+    expected=(micro.RESTORED_LAMPS-{former})|{link}
+    checked=set()
+    for k in chapters.IDS:
         p=maps/f'xd_signal{k}.bsp'
         s=pickle.loads(p.with_suffix('.pkl').read_bytes())
         if k in (3,4):yards(s,tc.BSP(p))
         if k in (5,6):tower(s,tc.BSP(p))
+        ox,oy=s.campus_origin
+        assert not s.bands[1].covers(geo.Point(former[0]-ox,former[1]-oy)),(k,former)
         for o in s.props:
             if 'lamppost03a_' not in o['model']:continue
             x,y,z=o['origin']
             pin=(x+s.campus_origin[0],y+s.campus_origin[1])
             # This base and its high lamp both move off the kerb in chapter 4.
             if k==4 and pin==(29521,1257):pin=(29471,1266)
-            if pin not in micro.RESTORED_LAMPS:continue
+            if pin not in expected:continue
             assert o['model'].endswith('_on.mdl')
             if not s.bands[1].contains(geo.Point(x,y)):continue
             a=radians(o['yaw'])
+            if pin==link:
+                path=geo.LineString([q[:2] for q in s.course])
+                assert k==11 and path.distance(geo.Point(x-99*sin(a),y+99*cos(a)))<180,pin
             assert any(hypot(x-99*sin(a)-u,y+99*cos(a)-v)<2 and z0<143 and r>500
                        for u,v,z0,c,r in s.pools),pin
-            restored.add(pin)
-    assert restored==micro.RESTORED_LAMPS,micro.RESTORED_LAMPS-restored
-    print('Working roadside lamps',len(restored))
+            checked.add(pin)
+    assert checked==expected,expected-checked
+    print('Working roadside lamps',len(checked))
 
 
 if __name__=='__main__':

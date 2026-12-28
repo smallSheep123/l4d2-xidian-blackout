@@ -14,6 +14,13 @@ def install(s):
     split=[]
     for o in s.boxes:
         if o.group!='ht' or o.owner or o.b[2]!=0 or o.b[5]<124:
+            # The visible north-east window returns predate this street
+            # opening. Take the sill and mullions out with the glass.
+            if (o.group=='ht' and not o.owner and o.b[2]>=42 and o.b[5]<=144
+                    and o.b[0]<4330+dx and o.b[3]>4230+dx
+                    and o.b[4]==-1022+dy and o.mats[0] in
+                    ('xdu/wc_sill','xdu/wc_return','xdu/wc_metal')):
+                continue
             split.append(o)
             continue
         for p,q,axis,width,depth in PORTALS:

@@ -4,8 +4,8 @@ import json
 import nearby
 from .chapters import CHAPTERS
 
-VERSION='0.9.15'
-CODE='104'
+VERSION='0.11.0'
+CODE='106'
 ADDONINFO=f'''"AddonInfo"
 {{
     "addonSteamAppID"        "550"
@@ -14,7 +14,7 @@ ADDONINFO=f'''"AddonInfo"
     "addonauthor"            "Xidian 031"
     "addonContent_Campaign"  "1"
     "addonContent_Map"       "1"
-    "addonDescription"       "十五章合作战役。从东门入校，听见钟声就往南跑。穿过海棠七楼，赶到北操场。"
+    "addonDescription"       "七章合作战役。从东门入校，听见钟声就往南跑。穿过海棠七楼，赶到北操场。"
 }}
 '''
 
@@ -25,7 +25,8 @@ def mission():
     "Version"       "'''+CODE+'''"
     "Author"        "Xidian 031"
     "DisplayTitle"  "西电 · 失联"
-    "Description"   "东门还亮着灯。沿路穿过尸群，在钟声停下前撤离。十五章合作战役。"
+    "Description"   "东门还亮着灯。沿路穿过尸群，在钟声停下前撤离。七章合作战役。"
+    "OuttroImage"   "vgui/xd_signal_outro"
     "survivor_set"  "2"
     "meleeweapons"  "fireaxe;crowbar;katana;tonfa;baseball_bat;cricket_bat;knife;frying_pan;machete;golfclub;pitchfork;shovel"
     "poster"
@@ -38,7 +39,7 @@ def mission():
     {
         "coop"
         {
-'''+''.join(f'''            "{ch.index}"
+'''+''.join(f'''            "{ch.number}"
             {{
                 "Map"         "{ch.name}"
                 "DisplayName" "{ch.title}"
@@ -53,8 +54,11 @@ def textfile(path,value):
     path.parent.mkdir(exist_ok=True,parents=True)
     path.write_text(value,encoding='utf8',newline='\r\n')
 
+DIRECTOR_SCRIPTS=('xd_signal15_approach.nut','xd_signal15_finale.nut','xd_signal15_field.nut',
+                  'xd_signal9_escape.nut','xd_signal4_alarm.nut')
+
 def install(addon):
-    for file in ('xd_signal15_finale.nut','xd_signal15_field.nut','xd_signal9_escape.nut','xd_signal4_alarm.nut'):
+    for file in DIRECTOR_SCRIPTS:
         textfile(addon/'scripts'/'vscripts'/file,Path(__file__).with_name(file).read_text('utf8'))
     textfile(addon/'addoninfo.txt',ADDONINFO)
     textfile(addon/'missions'/'xd_signal.txt',mission())
@@ -68,7 +72,14 @@ def script(s):
     from .scenario import world, REQUIRED
     from . import watch, clock_cut, mission_focus, lane_gate
     q=lambda a:json.dumps(a,ensure_ascii=False,separators=(',',':'))
-    lines=['chapter <- '+str(s.chapter),'departure <- '+v((*s.start,6)),
+    room=next((t['pos'] for t in s.tasks if t['act']=='room'),None)
+    from .sector import site
+    patrol=next((n for n in s.ch.sectors if n in (1,3,6,8,11)),0)
+    lines=['chapter <- '+str(s.chapter),'patrolSector <- '+str(patrol),
+          'patrolOffset <- '+v((*site(s,patrol),0) if patrol else (0,0,0)),
+          'siteOffset <- '+v((*getattr(s,'site_offset',(0,0)),0)),
+          'roomPoint <- '+(v(room) if room else 'null'),
+          'departure <- '+v((*s.start,6)),
           'exitPoint <- '+v((*s.target,6)),'platform <- '+v((*s.end,6)),
           'gateCentre <- '+(v(s.access['lane']) if hasattr(s,'access') else 'null'),
           'gateInto <- '+(v(tuple(-s.access['side'] if i==s.access['axis'] else 0 for i in range(3))) if hasattr(s,'access') else 'null'),
@@ -111,12 +122,16 @@ def script(s):
     for key in ('cooperate','road_packs','mementos','focus','pocket','side_visits','crossfire','transit','rescue'):
         if key=='rescue':
             if s.chapter!=15:break
+            from . import last_bus
+            lines.append('busCut <- '+str(last_bus.SHOTS[1][0]))
+            lines.append('busStats <- '+str(last_bus.STATS))
+            lines.append('busFade <- '+str(last_bus.RELEASE-1.3))
             f=s.scavenge
             lines.extend(['radioAt <- '+v(f['radio']),'fuelPort <- '+v(f['nozzle']),
                 'boardingZones <- '+q(f['boarding']),'rallyAt <- '+v(f['rally']),
                 'fuelHomes <- '+vs(f['cans']),'fuelDelay <- '+str(f['respawn']),
                 'fuelLimits <- '+q(f['limits']),'fuelLabels <- '+q([label.replace(' · ','') for label in f['labels']]),
-                'tankPlaces <- '+vs(f['tanks']),'tankMarks <- '+q(f['rush']),'fuelNeed <- '+str(f['need'])])
+                'tankPlaces <- '+vs(f['tanks']),'fuelNeed <- '+str(f['need'])])
         lines.append(Path(__file__).with_name(key+'.nut').read_text('utf8'))
     return '\n'.join(lines).replace('@@PAPER_TIME@@',watch.DURATION_TEXT)+'\n'
 

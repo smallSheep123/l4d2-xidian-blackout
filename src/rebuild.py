@@ -23,7 +23,7 @@ from srctools.vpk import VPK
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / 'build'
-OUT = WORK / 'release100'
+OUT = WORK / 'release110'
 CARDS = ROOT / 'src' / 'xdu' / 'cards'
 
 
@@ -51,8 +51,15 @@ def verify(target):
     vpk = VPK(str(path))
     files = {f.filename for f in vpk}
     ensure(len(files) == d['entries'] and vpk.verify_all(), 'VPK directory or CRC')
-    ensure(len(d['maps']) == len(chapters.CHAPTERS) == d['stages'] == 15, 'chapter count')
+    ensure(len(d['maps']) == len(chapters.CHAPTERS) == d['stages'] == 7, 'chapter count')
+    cuts = chapters.CHAPTERS
+    ensure([k for ch in cuts for k in ch.sectors] == [s.index for s in chapters.SECTORS],
+           'missing, reordered or repeated campus section')
+    ensure(all(len(ch.sectors) >= 2 and ch.index in ch.sectors for ch in cuts[:-1])
+           and tuple(cuts[-1].sectors) == (15,), 'short chapter or merged finale')
     ensure(d['gas_cans'] == 13 and not d['required_kills'], 'campaign contract')
+    ensure(all('materials/vgui/xd_signal_outro.'+ext in files for ext in ('vmt','vtf')), 'missing credits title')
+    ensure(b'vgui/xd_signal_outro' in vpk['missions/xd_signal.txt'].read(), 'missing credits reference')
     # The two animated water materials sample the geometry below the
     # surface and independent indoor probes. Check the packed files, too.
     from io import BytesIO
@@ -81,9 +88,9 @@ def verify(target):
         scripts.add('scripts/vscripts/relay_' + name + '.nut')
         bsp = vpk['maps/' + name + '.bsp'].read()
         nav = vpk['maps/' + name + '.nav'].read()
-        if ch.index==2:
+        if 2 in ch.sectors:
             for suffix in (b'',b'_train'):
-                ensure(b'xdu/nt_ripple'+suffix+bytes(1) in bsp, 'pool surface in chapter 2')
+                ensure(b'xdu/nt_ripple'+suffix+bytes(1) in bsp, 'pool surface in opening chapter')
         ensure(bsp[:4] == b'VBSP' and len(bsp) == row['bsp'], name + ' BSP')
         # The L4D2 v21 directory stores version, offset, length, fourCC.
         # Use a conservative project budget measured against our native builds.
@@ -96,16 +103,13 @@ def verify(target):
         for ext, data in [('bsp', bsp), ('nav', nav)]:
             ensure(hashlib.sha256(data).hexdigest() == row['sha256'][ext], name + ' ' + ext)
         ensure('materials/vgui/maps/xd_select%d.vtf' % ch.index in files, 'missing menu image')
-    scripts.add('scripts/vscripts/xd_signal9_escape.nut')
-    scripts.add('scripts/vscripts/xd_signal4_alarm.nut')
-    scripts.update('scripts/vscripts/xd_signal15_' + s + '.nut' for s in ('field', 'finale'))
+    scripts.update('scripts/vscripts/'+name for name in missions.DIRECTOR_SCRIPTS)
     ensure({f for f in files if f.endswith('.nut')} == scripts, 'script set')
-    ensure(sum(f.endswith('.bsp') for f in files) == sum(f.endswith('.nav') for f in files) == 15, 'loose map')
+    ensure(sum(f.endswith('.bsp') for f in files) == sum(f.endswith('.nav') for f in files) == len(chapters.CHAPTERS), 'loose map')
     ensure(not any(f.endswith(('.cfg', '.exe', '.dll', '.bat', '.py', '.pkl')) for f in files), 'unexpected file')
     for key in sorted(scripts):
         code = vpk[key].read().decode('utf8')
-        for term in ('SendToConsole', 'RUN93', 'QA94', 'qaElapsed', 'RunLiveTick', 'SetHealth('):
-            ensure(term not in code, key + ' contains ' + term)
+        release.check_script(key, code)
         squirrel.compile(code)
     mission = vpk['missions/xd_signal.txt'].read().decode('utf8').replace('\r\n', '\n')
     ensure(mission == missions.mission().replace('\r\n', '\n'), 'mission text')
@@ -214,10 +218,10 @@ def main():
         return
     ensure(__debug__, 'Assertions must be enabled')
     ensure((WORK / 'engine-names.zip').is_file(), 'Missing the name-only string table')
-    ensure(all((CARDS / f'{i:02}.jpg').is_file() for i in range(1, 16)), 'Missing chapter cards')
     start = time.monotonic()
     import reflections
     from xdu import release, chapters, visit
+    ensure(all((CARDS / f'{i:02}.jpg').is_file() for i in chapters.IDS), 'Missing chapter cards')
     target.mkdir(exist_ok=True, parents=True)
     world, plans = campus()
     names, images = stages(world, plans)

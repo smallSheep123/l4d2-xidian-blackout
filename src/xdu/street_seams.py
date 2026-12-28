@@ -48,7 +48,7 @@ def _original(s):
     for a,b,k in s.cordon:
         if dist(a,b)>=220:rng.randrange(7)
         fences.append((a,b,k,rng.randrange(40000),None))
-    div=[(a,b,closures.DIVERT[s.chapter][i][0],i*991+s.chapter,i)
+    div=[(a,b,s.diversions[i][0],i*991+s.chapter,i)
          for a,b,i in s.shuts]
     return fences,div
 

@@ -100,7 +100,7 @@ dialog img{width:100%;max-width:1720px;max-height:calc(100dvh - 115px);object-fi
 <nav class="links" aria-label="打开离线预览"><a href="战役地图.html" target="xduRoute"><svg><use href="#book"/></svg>校区地图</a><a class="game" href="preview.html#1" target="xduPreview">从东门出发<svg><use href="#arrow"/></svg></a></nav>
 </div></header>
 <div class="layout">
-<aside><h2 class="heading">战役章节<b>01 — 15</b></h2><nav id="chapters" aria-label="章节选择"></nav>
+<aside><h2 class="heading">战役章节<b id="range"></b></h2><nav id="chapters" aria-label="章节选择"></nav>
 <p class="foot">长安校区　 ·　合作战役 <span id="ver"></span><br>图片取自网页三维预览。游戏内的道具、灯光和战斗以实机为准。部分室内为推测布局。</p>
 <p class="foot"><a class="refuges" href="安全屋巡览.html">安全屋巡览 ↗</a>　<a target="_blank" rel="noopener" href="https://gis.xidian.edu.cn/#/home?campus=21047">校方智慧地图 ↗</a></p></aside>
 <main><div class="top"><div id="section"></div><select id="select" aria-label="选择战役章节"></select>
@@ -121,6 +121,7 @@ const $=id=>document.getElementById(id), rows=data.views, pad=n=>String(n).padSt
 const first=n=>rows.find(r=>r.ch===n);
 let current=0,active=-1;
 $("total").textContent=pad(rows.length);$("ver").textContent=data.version;
+$("range").textContent="01 — "+pad(data.chapters.length);
 const nav=data.chapters.map((name,i)=>{
   const n=i+1,b=document.createElement("button"),tag=document.createElement("b"),span=document.createElement("span");
   tag.textContent=pad(n);span.textContent=name;b.append(tag,span);
@@ -140,10 +141,10 @@ function choose(id){
   $("story").textContent=target.blurb;
   $("kind").textContent="长安校区　 /　"+target.tag;
   $("count").textContent=pad(current+1);
-  $("enter").href="preview.html#"+target.ch+"-view-"+target.id;
+  $("enter").href="preview.html#"+target.map+"-view-"+target.id;
   $("enter").title="在网页预览中走进"+target.title;
-  $("route").href="战役地图.html#"+target.ch;
-  document.querySelectorAll(".refuges").forEach(e=>e.href="安全屋巡览.html#"+(target.ch===15?"14-2":target.ch+"-0"));
+  $("route").href="战役地图.html#"+target.map;
+  document.querySelectorAll(".refuges").forEach(e=>e.href="安全屋巡览.html#"+(target.map===15?"14-2":target.map+"-0"));
   $("bigPhoto").src=target.img;$("bigPhoto").alt=target.title;
   $("fullName").textContent=pad(current+1)+"　"+target.title+"　·　网页模型预览";
   if(target.ch!==active){

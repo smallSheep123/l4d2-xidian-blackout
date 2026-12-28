@@ -13,8 +13,10 @@ from PIL import Image
 from shapely import STRtree, Polygon, box, intersects_xy
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
+from xdu import chapters
 from xdu.action_check import lump
-from xdu.trail import JUNCTIONS, paint_all, path_samples
+from compiled_props import trim
+from xdu.trail import junctions, paint_all, path_samples
 
 
 @lru_cache(maxsize=96)
@@ -36,7 +38,7 @@ def mask(name, artwork):
 
 
 class World:
-    """Read only the compiled world model. Inline models use local coordinates."""
+    """World geometry plus opaque trim from its embedded static props."""
     def __init__(self, blob, artwork):
         self.artwork = artwork
         names = lump(blob, 43)
@@ -65,9 +67,31 @@ class World:
             if name.startswith('xdu/scare_trail_'):
                 u, v = axes[:3].T
                 self.labels.append((name.split('trail_', 1)[1], polygon.mean(0), unit(u), unit(v), i))
+        self.world_count = count
+        self.trim_normals = []
+        self.trim_uv = []
+        for _, name, xyz, normals, first, _, uv in trim(blob, with_uv=True):
+            # A model stores UV at each vertex. Retain the actual mapping for
+            # door hardware and other tests of a specific opaque panel.
+            self.trim_uv.extend(np.split(uv, first[1:]))
+            info = len(self.tex)
+            self.tex.append(('xdu/'+name, None))
+            self.trim_normals.extend(normals[first])
+            self.faces.extend((p, info) for p in np.split(xyz, first[1:]))
         self.low = np.array([p.min(0) for p, _ in self.faces])
         self.high = np.array([p.max(0) for p, _ in self.faces])
         self.tree = STRtree(box(self.low[:, 0], self.low[:, 1], self.high[:, 0], self.high[:, 1]))
+
+    def axes(self, index):
+        p, info = self.faces[index]
+        if index < self.world_count:
+            return self.tex[info][1]
+        # Solve on the two in-plane axes about a local origin. This avoids
+        # precision loss near Source's map limit, especially on narrow jambs.
+        uv = self.trim_uv[index-self.world_count].astype(float)
+        axes, _, rank, _ = np.linalg.lstsq(p-p[0], uv-uv[0], rcond=None)
+        assert rank >= 2 and np.allclose((p-p[0])@axes, uv-uv[0], atol=.0001)
+        return np.vstack([axes, uv[0]-p[0]@axes])
 
     def nearby(self, lower, upper):
         ids = self.tree.query(box(*lower[:2], *upper[:2]))
@@ -235,9 +259,10 @@ def density(s, at, counts):
     n = s.chapter
     ground = sum(m['face'] == 5 for m in s.trail)
     wall = len(s.trail) - ground
-    assert 0 < ground <= GROUND_CAP[n-1] and wall <= WALL_CAP.get(n, 0), (
+    sectors = chapters.chapter(n).sectors
+    assert 0 < ground <= sum(GROUND_CAP[k-1] for k in sectors) and wall <= sum(WALL_CAP.get(k, 0) for k in sectors), (
         'Route mark budget', n, ground, wall)
-    assert Counter(m['site'] for m in s.trail) == Counter(JUNCTIONS[n]), (
+    assert Counter(m['site'] for m in s.trail) == Counter(junctions(s)), (
         'Missing or duplicate junction', n)
     previous = -1e9
     for i, mark in enumerate(s.trail):
@@ -361,6 +386,8 @@ def check(s, blob, counts, artwork=ROOT/'build/artwork'):
             target = np.array(r['exit'])
             if paint in ('left', 'right'):
                 assert (v[:2] @ target) * (1 if paint == 'right' else -1) > .61, what
+            elif paint == 'road':
+                assert u[:2] @ target > .98, what
             elif paint.startswith('wall'):
                 assert u[:2] @ target > .5, what
             elif paint == 'hook':
@@ -417,13 +444,13 @@ def main():
     if not artwork.exists():
         artwork = ROOT/'build/artwork'
     counts = Counter()
-    for k in range(1, 16):
+    for k in chapters.IDS:
         f = base / f'xd_signal{k}'
         with f.with_suffix('.pkl').open('rb') as src:
             s = pickle.load(src)
         check(s, f.with_suffix('.bsp').read_bytes(), counts, artwork)
         walk_marks(s,f.with_suffix('.bsp'),counts)
-    print('Checked physical marks on 15 maps', dict(counts))
+    print('Checked physical marks on',len(chapters.IDS),'maps',dict(counts))
 
 
 if __name__ == '__main__':

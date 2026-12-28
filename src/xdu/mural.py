@@ -443,7 +443,7 @@ def story(s):
     from scipy.spatial import cKDTree
     groups=GROUPS[s.chapter].split()
     site={2:2,5:1,7:1,9:0,11:1,12:1,13:1}.get(s.chapter,0)
-    target=s.tasks[site]['pos']
+    target=[t for t in s.tasks if t['sector']==s.chapter][site]['pos']
     if s.chapter==8:
         # The library's reading-room walls are not generic plaster. Use
         # the north side of the actual ground-floor stair enclosure.

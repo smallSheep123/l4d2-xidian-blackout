@@ -23,7 +23,19 @@ function ScheduleObjective(key){
         return
     }
 }
-function ObjectiveTick(now){
+function ObjectiveTick(now,humans){
+    // This hint is shared by the team. Clear it over a solo reader's
+    // chart, or when all current players have opened their maps.
+    local allReading=humans.len()>0 && paperSlots.len()>0
+    if(allReading)foreach(h in humans){
+        local reading=false
+        foreach(reader in paperSlots)if(reader==h){reading=true;break}
+        if(!reading){allReading=false;break}
+    }
+    if(allReading){
+        if(objectiveLive!="")HideObjective()
+        return
+    }
     if(introAt<0.0 || now<introAt || focusNow=="")return
     introAt=-1.0
     if(focusNow in objectiveShown)return
@@ -45,9 +57,11 @@ function FocusTask(){
         if(jobs[index].act=="timer")return "paper"
         if(jobs[index].act=="escape")return "case"
     }
+    if(jobs[index].act=="parcel")return "parcel"
+    if(chapter==1 && progress>0)return "pump"
     if(chapter==14)return keptToy || !cabinFloorCue?"":"toy"
     if(chapter==11 && aidLost!=null)return "aid"
-    if(chapter==5 || chapter==11 || chapter==13)return jobs[index].act
+    if(chapter==5 || chapter==11)return jobs[index].act
     return "switch"
 }
 function LightTarget(key,on){

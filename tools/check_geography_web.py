@@ -15,13 +15,17 @@ def check(folder):
         page.goto((folder/'全校楼位核对.html').as_uri(),timeout=30000)
         page.wait_for_function("back.naturalWidth&&frame===0")
         assert page.locator('.entry').count()==156
-        assert page.evaluate("S.gis_names===131&&S.labelled_places===129&&S.compiled===156&&S.order_pairs>=302")
-        assert page.evaluate("!north&&db.roads.length===547&&db.roads.length===S.roads&&db.chapters.length===15")
+        assert page.evaluate("S.gis_names===131&&S.labelled_places===129&&S.compiled===places.filter(r=>r.cuts.length).length&&S.compiled>=132&&S.order_pairs>=302")
+        assert page.evaluate("!north&&db.roads.length===547&&db.roads.length===S.roads&&db.chapters.length===7")
         assert page.evaluate("""()=>{
             const links=db.roads.filter(r=>r.name==='C区24号楼入户道');
             return links.length===1&&links[0].kind==='path'&&links[0].points.length===3&&links[0].width===3.2;
         }""")
         points=page.evaluate("places.map(r=>[r.id,r.name,r.xy,r.cam])")
+        page.locator('#q').fill('B区13号楼')
+        page.locator('#q').press('Enter')
+        assert page.evaluate("selected.id===74 && !selected.cuts.length")
+        assert '仅全校漫游' in page.locator('#back').locator('..').locator('..').inner_text()
         for q,ident in [('707',15),('肥嘟嘟',15),('海棠5',4),('5号续建楼',30),('老综',25),('快递站',25),
                         ('西门游泳池',51),('终南游泳馆',131),('远望谷',129),('校医院',26),
                         ('钟楼',55),('E 楼首层穿厅',154),('E 楼东穿堂',155),('网安大楼',133)]:
@@ -40,13 +44,13 @@ def check(folder):
         }""")
         page.locator('#gis').click()
         assert page.evaluate("!north&&proj(0,1)[0]>0&&proj(0,1)[1]<0&&proj(1,0)[1]>0")
-        for n in range(1,16):
+        for n in range(1,8):
             page.locator('#ch').select_option(str(n))
             assert page.evaluate("n=>active.n===n&&matches.length>0&&matches.every(r=>r.cuts.includes(n))",n)
         page.locator('#reset').click()
         page.locator('#q').fill('安全屋')
-        assert page.locator('.entry').count()==14
-        for n,site in enumerate((129,131,85,64,10,18,32,35,37,42,0,40,17,30),1):
+        assert page.locator('.entry').count()==6
+        for n,site in enumerate((131,64,18,37,40,30),1):
             page.locator('.entry[data-site="'+str(site)+'"]').click()
             assert page.locator('#room').get_attribute('href')=='安全屋巡览.html#'+str(n)+'-0'
             page.locator('#doors').click()
@@ -57,7 +61,7 @@ def check(folder):
                 chapters[n].start===selected.id && p.every(([x,y])=>x>0&&x<W&&y>0&&y<H&&pick(x,y)===selected);
             }""",n),n
         page.locator('#reset').click()
-        page.locator('#ch').select_option('9')
+        page.locator('#ch').select_option('4')
         page.locator('.entry[data-site="154"]').click()
         assert page.locator('#info a').nth(1).get_attribute('href')=='preview.html#p53'
         page.wait_for_function("frame===0")
@@ -106,9 +110,9 @@ def check(folder):
         page.wait_for_function("mode===1&&!busy&&!player.fly")
         assert not errors,errors
         browser.close()
-    print('OK',len(points),'sites, 15 chapters, 14 checkpoint links, 28 door positions, 5 viewport widths, 11 aerial views, 2 passages, chapter 1')
+    print('OK',len(points),'sites, 7 chapters, 6 checkpoint links, 12 door positions, 5 viewport widths, 11 aerial views, 2 passages, chapter 1')
 
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('dir',nargs='?',type=Path,default=ROOT/'build/release100')
+    cli.add_argument('dir',nargs='?',type=Path,default=ROOT/'build/release110')
     check(cli.parse_args().dir.resolve())

@@ -18,7 +18,7 @@ CHECK=r"""async()=>{
  const check=(act,point,level="")=>{
    const m=mapObjective(chapter);
    assert(m?.live&&m.act===act&&m.pos===point&&(!level||m.floor===level),"wrong objective",m);
-   const pass=["change","exfil"].includes(act)?null:["pour","pick"].includes(act)?"fuel":act;
+   const pass=["change","exfil"].includes(act)?null:["pour","pick"].includes(act)?"fuel":act==="switch"&&level==="B1"?"pump":act;
    expectPass(pass);
    mini();openMap();expectPass(null);
    const marks=$("legend").querySelectorAll(".liveGoal");
@@ -28,7 +28,7 @@ CHECK=r"""async()=>{
    marks[0].click();
    assert(mapState.x===point[0]&&mapState.y===point[1]&&mapState.pins.at(-1).title===marks[0].textContent&&step===saved,"focus",m);
    if(pass&&pass!=="fuel")
-     assert(view.extra.objectives[act]?.count>0,"missing contour",act);
+     assert(view.extra.objectives[pass]?.count>0,"missing contour",act);
    closeMap();expectPass(pass);
  };
  const use=()=>{logic(0);assert(interact?.key==="E","no use",player.at,interact?.label);interact.act();};
@@ -53,6 +53,16 @@ CHECK=r"""async()=>{
    cannotExit();
  };
  const key=code=>window.dispatchEvent(new KeyboardEvent("keydown",{code}));
+ const groundViews=(...pins)=>{
+   for(const pin of pins){
+     const at=player.at;
+     visitPin(pin);
+     const q=ground(...player.at);
+     assert(at!==player.at&&q.clear&&q.floor===player.at[2]&&Math.abs(q.floor)<40,
+       "closed floor or invalid bookmark",pin,player.at,q);
+   }
+ };
+ assert(db.route.length===7&&db.route.every((ch,i)=>ch.number===i+1),"chapter order");
  for(const ch of db.route){
     const m=mapObjective(ch);
     if(!ch.required.length&&!ch.fuel)assert(m.pos===ch.end,"landmark mistaken for goal",ch.number);
@@ -60,7 +70,7 @@ CHECK=r"""async()=>{
     assert(!/应急开闸|应急按钮|二选一|冲过街角|呼叫值班室/.test(chapterGuide(ch)),"stale text",ch.number);
  }
  cannotExit();
- visitPin("site",2);
+ visitPin("site",chapter.required[1]);
  assert(phase()?.act==="timer"&&seconds===-1,"paper bypass");
  check("timer",phase().panel);
  visitPin("timeout");expectPass(null);restart();expectPass("timer");
@@ -71,11 +81,14 @@ CHECK=r"""async()=>{
  check("escape",receiptSlot);
  player.at=phase().pos.slice();logic(0);
  check("change",chapter.end);
- for(const n of [1,2]){
-   await enter(n);check("switch",phase().panel,n===2?"B1":"");
-   blocked();jumpTo();use();assert(accessOpen,"panel did not release");
-   check("change",chapter.end);
- }
+ await enter(1);check("switch",phase().panel);
+ groundViews("alumni","meet","lounge");
+ blocked();jumpTo();use();
+ assert(!accessOpen&&view.movers.xd_first_gate[2]<-30000,"first switch opened the exit");
+ check("switch",phase().panel,"B1");
+ groundViews("view-stands");
+ blocked();jumpTo();use();assert(accessOpen,"pump did not release");
+ check("change",chapter.end);
  await enter(4);check("alarm",chapter.street.pos);blocked();
  const centre=r=>[(r[0]+r[2])/2,(r[1]+r[3])/2,0];
  for(const r of [chapter.street.entry,chapter.street.bend,chapter.street.out].filter(Boolean)){
@@ -101,7 +114,9 @@ CHECK=r"""async()=>{
  assert(accessOpen&&view.movers.xd_lock[2]<-30000,"left click did not destroy lock");
  check("change",chapter.end);
  restart();assert(!accessOpen&&!view.movers.xd_lock,"lock restart");
- await enter(11);const aid=chapter.aidbox;
+ await enter(10);assert(mode===11&&chapter.number===5,"old chapter 10 link");
+ groundViews("room","rig","desk","ward","kit");
+ const aid=chapter.aidbox;
  check("aid",aid.home);blocked();
  visitPin("triage");assert(phase()?.act==="aid"&&!accessOpen,"unladen delivery");
  for(const offset of [[0,-65,0],[0,0,35],[0,32,0]]){
@@ -121,12 +136,20 @@ CHECK=r"""async()=>{
  player.at=plus(phase().pos,[0,0,-200]);logic(0);
  assert(!interact?.label.includes("包裹"),"pickup through ceiling");
  jumpTo();logic(0);assert(!accessOpen&&!collected.mail,"auto pickup");
- use();assert(accessOpen&&collected.mail&&view.movers.xd_express[2]<-30000,"mail missing");
- check("change",chapter.end);
- restart();assert(!accessOpen&&!collected.mail&&!view.movers.xd_express,"mail restart");
- await enter(8);check("change",chapter.end);visitPin("stacks");expectPass(null);
- visitPin("optics");use();assert(bonusUsed.has("optics"),"laser");check("change",chapter.end);
- await enter(14);check("room",chapter.roo,"7F");cannotExit();
+ use();assert(!accessOpen&&collected.mail&&view.movers.xd_express[2]<-30000&&view.movers.xd_first_gate[2]<-30000,"mail missing");
+ check("room",chapter.roo,"7F");cannotExit();
+ groundViews("meal");
+ const settle=(l,dest)=>{
+   assert(l.to===dest,"wrong elevator destination",l.id,l.to);
+   for(let i=0;i<600;i++)l.tick(.02);
+   assert(l.level===dest&&l.gap===1,"lift did not open",l.id);
+ };
+ visitPin("lift");
+ const se=lifts.find(l=>l.id==="ht18_se_"),sw=lifts.find(l=>l.id==="ht18_sw_");
+ assert(se.here()&&se.level===0,"southeast boarding",player.at);
+ key("Digit7");settle(se,6);
+ assert(se.here()&&Math.abs(player.at[2]-942)<.1,"southeast exit",player.at);
+ visitPin("room");assert(player.at[2]===934,"707 threshold",player.at);
  // Looking through the east bedroom wall from the foyer must give a
  // silhouette, not a painted slab. Tab disables the entire extra pass.
  teleport(plus(chapter.roo,[-342,142,-31]),2.75-Math.PI,-.045);
@@ -140,10 +163,32 @@ CHECK=r"""async()=>{
  for(let i=0;i<a.length;i+=4)if(a[i]-b[i]>12)changed++;
  assert(changed>24&&changed<4000,"through-wall outline pixels",changed);
  visitPin("toy");use();check("change",chapter.end);
- restart();expectPass("room");
+ teleport([sw.x+sw.side*152,sw.y,934],0);
+ assert(sw.landing()===6,"southwest landing",player.at);
+ use();settle(sw,6);
+ teleport([sw.x,sw.y,942],0);
+ assert(sw.here(),"southwest boarding",player.at);
+ key("Digit1");settle(sw,0);
+ assert(sw.here()&&Math.abs(player.at[2]-14)<.1,"southwest exit",player.at);
+ restart();expectPass("parcel");
+ assert(!accessOpen&&!collected.mail&&!view.movers.xd_express&&!view.movers.xd_first_gate,"mail restart");
+ await enter(7);assert(mode===9&&chapter.number===4,"old chapter 7 link");
+ groundViews("bclass","room","books","gallery");
+ check("timer",phase().panel);visitPin("stacks");expectPass("timer");
+ visitPin("optics");use();assert(bonusUsed.has("optics"),"laser");check("timer",phase().panel);
  await enter(15);check("call",chapter.fuel.receiver);
- visitPin("radio");use();
  const q=chapter.fuel;
+ const call=()=>{
+   const rows=view.extra.cans;
+   assert(!gas.live&&!gas.complete&&gas.held===null&&!gas.dropped.size&&gas.left.size===13,"stale fuel state");
+   assert(rows.length===13&&rows.every(r=>r[3]===0),"fuel visible before call");
+   visitPin("radio");use();
+   assert(gas.live&&rows.every(r=>r[3]===1)&&gas.spots.every((p,i)=>p===q.homes[i]),"fresh fuel set");
+ };
+ call();
+ player.at=gas.spots[4].slice();use();visitPin("pour");player.yaw=Math.PI;dropCan();
+ assert(gas.dropped.has(4),"drop before restart");
+ restart();call();
  for(const id of [...gas.left].reverse()){
    player.at=gas.spots[id].slice();logic(0);
    assert(goal.id===id&&mapObjective(chapter).pos===gas.spots[id],"suggested can",id);
@@ -158,21 +203,24 @@ CHECK=r"""async()=>{
    assert(!gas.left.has(id),"pour",id,player.at);
  }
  check("exfil",q.exit);
- player.at=q.exit.slice();use();assert(!mapObjective(chapter)&&!$("chart").dataset.objective,"stale exit");
+ player.at=q.exit.slice();logic(0);
+ assert(gas.finished&&!mapObjective(chapter)&&!$("chart").dataset.objective,"stale exit");
  closeMap();await enter(0);expectPass(null);
  mini();openMap();assert(!$("mini").dataset.objective&&!$("chart").dataset.objective,"survey leak");
  ScavengeOutline.prototype.draw=original;
- return "15 routes, 8 gated chapters, no passive releases, lock aim, hospital transfer, parcel, timeout, 13 fuel deliveries, exit, free survey; through-wall pixels "+changed;
+ return "7 routes, 6 gated chapters, no passive releases, lock aim, hospital transfer, parcel, timeout, fuel reset and 13 deliveries, exit, free survey; through-wall pixels "+changed;
 }"""
 
 
 BOOK_CHECK=r"""()=>{
- const expected={1:["switch"],2:["switch"],4:["alarm"],5:["lock"],
-   9:["timer","confirm","escape"],11:["aid","triage"],13:["parcel"],14:["room"]};
+ const expected={1:["switch","switch"],4:["alarm"],5:["lock"],
+   9:["timer","confirm","escape"],11:["aid","triage"],14:["parcel","room"]};
  const assert=(test,...details)=>{if(!test)throw Error(JSON.stringify(details));};
- for(const ch of db.route){
-   const n=ch.number;
+ assert(db.route.length===7,"route count");
+ for(const [i,ch] of db.route.entries()){
+   const n=ch.index;
    selectSite(n);
+   assert(ch.number===i+1&&mapState.select===n&&$("mapName").textContent.includes(fmt(i+1)),"chapter selection",n);
    const acts=ch.required.map(i=>ch.tasks[i].act);
    assert(JSON.stringify(acts)===JSON.stringify(expected[n]||[]),"wrong mandatory tasks",n,acts);
    const guide=$("mapDesc").textContent;
@@ -185,7 +233,18 @@ BOOK_CHECK=r"""()=>{
      if(n===11)assert($("mapDesc").textContent.includes("自动"),"aid directions");
    }
  }
- return "15 route sheets and all mandatory pins";
+ selectSite(6);
+ for(const next of [9,11,14]){
+   window.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight"}));
+   assert(mapState.select===next,"chapter navigation",next);
+ }
+ selectSite(15);
+ const fuel=routeByIndex.get(15).fuel;
+ for(const [i,p] of fuel.homes.entries()){
+   fuelFocus(routeByIndex.get(15),"can"+(i+1));
+   assert(mapState.focusFuel===p,"wrong fuel pin",i+1);
+ }
+ return "7 route sheets, all mandatory pins and 13 fuel locations";
 }"""
 
 

@@ -11,13 +11,9 @@ from .shelter import MELEE, REST
 # (building, X offset, Y offset, top, half-width, half-depth, item, yaw).
 # Tool yaw is handled by the same table-aligned helper as the outdoor kits.
 _DESKS = {
-    # Exhibition reception and the second-floor office with file boxes.
-    1: (('history', 9, -16, 38, 7, 6, 'pain_pills', 55),
-        ('admin', -852, -250, 186, 11, 10, 'pistol', 180)),
-    # The optional south stand by the water cooler, then the dry end of
-    # the pool's west office counter. Neither is in the central aisle.
-    2: (('sport', -105, -672, 160, 17, 9, 'tonfa', 270),
-        ('swim', -1365, 364, 46, 10, 10, 'adrenaline', 137)),
+    # Ground-level receptions, clear of the closed stair runs.
+    1: (('history', 9, -16, 38, 7, 6, 'pain_pills', 55),),
+    2: (('swim', -1365, 364, 46, 10, 10, 'adrenaline', 137),),
     # South lounge, at the unoccupied end of the long meeting table.
     3: (('hall', 799, -467, 34, 19, 6, 'crowbar', None),),
     # The corner of the visitors' table nearest the door, clear of the phone.
@@ -25,25 +21,20 @@ _DESKS = {
     # Theatre control desk between the first two terminals.
     6: (('act', 729, 536, 44, 14, 10, 'vomitjar', 92),),
     # A's northwest lectern and C's printer bench, both off the cross halls.
-    7: (('a', -268, 429, 55, 7, 7, 'pain_pills', 188),
+    8: (('a', -268, 429, 55, 7, 7, 'pain_pills', 188),
         ('c', -269, 427, 43, 15, 11, 'pipe_bomb', 278)),
-    # D's second-floor side table, accessible before the timed run.
-    9: (('d', -92, -381, 237, 13, 10, 'pain_pills', 308),),
     # Xinyuan 111, north end of the lectern away from the microphone.
-    10: (('xy1', -201, -443, 58, 12, 10, 'vomitjar', 93),),
-    # Zhuyuan's ground-floor common room, the upstairs deli in the old
-    # complex, and the south pair of folding tables in Haitang's gallery.
+    11: (('xy1', -201, -443, 58, 12, 10, 'vomitjar', 93),),
+    # Zhuyuan ground-floor common room and the deli by the parcel desk.
     12: (('zy', -493, 323, 34, 13, 10, 'adrenaline', 44),),
     13: (('dc', -487, 678, 251, 11, 8, 'frying_pan', None),),
-    14: (('hc', 8, 30, 236, 8, 12, 'molotov', 182),),
 }
 
-# For these two stations the BSP collision alone is invisible. Anchor to
+# For this station the BSP collision alone is invisible. Anchor to
 # the specific static prop as well, so a missing model or a mirrored room
 # won't leave a floating pickup. The surveyed coordinates are world HU.
 _TABLES = {
     'history': ('models/props_office/desk_01.mdl', 40765, 29504, 6),
-    'hc': ('models/props_interiors/table_folding.mdl', 14021, 45452, 206),
 }
 
 
@@ -98,7 +89,7 @@ def _place(f, item, angle):
 
 def install(s):
     """Call after doors and furnishings. No scripted reward or extra markers."""
-    if s.chapter not in _DESKS or not hasattr(s, 'stores') or hasattr(s, 'room_finds'):
+    if not hasattr(s, 'stores') or hasattr(s, 'room_finds'):
         return
     old = s.group, s.tier
     try:
@@ -107,7 +98,8 @@ def install(s):
         along = [0]
         for a, b in zip(s.course, s.course[1:]):
             along.append(along[-1] + dist(a, b))
-        for key, dx, dy, z, w, d, item, angle in _DESKS[s.chapter]:
+        desks = (desk for n in s.ch.sectors for desk in _DESKS.get(n, ()))
+        for key, dx, dy, z, w, d, item, angle in desks:
             anchor = _anchor(s, key)
             if anchor is None:
                 continue

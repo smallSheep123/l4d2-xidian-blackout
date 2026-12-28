@@ -173,6 +173,9 @@ def install(s,free=False):
         if j in taken:continue
         if len(props)>=cap:break
         _,oi,i,spec,origin,limit=rows[rid]
+        # In the joined sectors keep the facade texture where the original
+        # model kit has no matching reveal. Do not stretch a different mesh.
+        if not free and frames.key(spec) not in frames.available():continue
         props.append(dict(kind='fascia',frame=spec,model=frames.DIR+frames.key(spec)+'.mdl',
                           origin=origin,yaw=ANGLE[i],wall=oi,side=i))
     s.bay_report=dict(considered=len(rows),clear=len(ids)-len(taken),built=len(props),
@@ -224,6 +227,12 @@ def trim_to_rendered(s,panels,cuts):
                 continue
             _,w,h,pos[1-d],pos[2]=max(candidates)
             shape=(k,w,h,deep,int(open_ and w>=64 and h>=68),dress if w>=68 and h>=72 else 0)
+            # A pilaster can trim the last panel to a size not included
+            # in the model kit. Leave the original glazed pane visible
+            # instead of adding a missing-model reference to the BSP.
+            if frames.key(shape) not in frames.available():
+                lost+=1
+                continue
             p=dict(p,origin=tuple(pos),frame=shape,model=frames.DIR+frames.key(shape)+'.mdl')
             fixed+=1
         result.append(p)

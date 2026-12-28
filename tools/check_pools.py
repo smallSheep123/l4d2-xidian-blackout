@@ -7,6 +7,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
+from xdu import chapters
 from xdu import action_check as ac,transition_check as tc
 
 
@@ -16,7 +17,7 @@ def check_shell(c,rect):
     deck=[v for v in c.world if v[5]==floor and v[0]<=x<=v[3] and v[1]<=y<=v[4]]
     assert any(v[0]<=l and v[1]<=b and v[3]>=r and v[4]>=t for v in deck),(rect,deck)
     # Sample the solid returns half a unit behind each visible tile face.
-    top=-18 if c.n==2 and floor==-40 else 0
+    top=-18 if c.n==1 and floor==-40 else 0
     for along in (0,1):
         for edge in (rect[along],rect[along+2]):
             side=-1 if edge==rect[along] else 1
@@ -52,10 +53,14 @@ def check_walk(c,folder):
     """Check the BSP standing hull AND connected NAV at the actual approaches."""
     path=folder/f'xd_signal{c.n}.bsp'
     nav=tc.navigation(path.with_suffix('.nav'),path.stat().st_size)
-    if c.n==2:
+    if c.n==1:
         points=[(1038,-2924,5),(1088,-3590,-63),(2912,-3648,-40),(2912,-3030,5)]
         points.extend((x+d,y,5) for x,y in [(584,-4546),(1520,-4546),(560,-2702),(1496,-2702)]
                       for d in (-50,0,50))
+        from xdu.sector import SITE_ORIGINS,FRAMES
+        ox,oy=SITE_ORIGINS[2]
+        x0,y0,*_=FRAMES[1]
+        points=[(x+ox-x0,y+oy-y0,z) for x,y,z in points]
     else:
         dx,dy=(0,0) if c.n==6 else (4688,-14672)
         points=[(x+dx,y+dy,z) for x,y,z in (
@@ -107,7 +112,7 @@ def check_finishes(folder):
     except ImportError:
         from tools.check_signs import World
     sums=Counter()
-    for n in (2,15):
+    for n in (1,15):
         world=World((folder/f'xd_signal{n}.bsp').read_bytes(),folder.parent/'artwork')
         count=Counter()
         levels={'xdu/nt_matchwall':-18,'xdu/nt_classwall':-9,'xdu/nt_oldwall':23}
@@ -128,12 +133,12 @@ def check_finishes(folder):
                 assert abs(width-10)<.1 and xyz[2]<.05 and abs(v-1)<.003,(n,key,xyz,u,v)
                 assert abs(u-round(u))<.005 and 35<=length/u<=60,(n,'gutter stretched',u,length)
                 assert abs(axes[int(np.argmax(xyz)),1])<1e-6,(n,'gutter sideways')
-                if n==2 and abs(pts[:,2].mean()-6)<.1 and abs(length-192)<.1:
+                if n==1 and abs(pts[:,2].mean()-6)<.1 and abs(length-192)<.1:
                     count['shower_channels']+=1
                 count['grates']+=1
                 count['channel_HU']+=round(length)
             elif key=='xdu/nt_rain':
-                assert n==2 and len(pts)==12 and abs(pts[:,2].mean()-98)<.1
+                assert n==1 and len(pts)==12 and abs(pts[:,2].mean()-98)<.1
                 assert abs(u-1)+abs(v-1)<.01 and abs(width-10)+abs(length-10)<.1
                 assert np.cross(pts[2]-pts[0],pts[1]-pts[0])[2]<0,(n,'head facing upward')
                 p=pts.mean(0)
@@ -145,7 +150,7 @@ def check_finishes(folder):
                 assert abs(length-16)<.01 and abs(u-1)+abs(v-1)<.01,(n,'socket strip',xyz,u,v)
                 count['socket strips']+=1
             elif key=='xdu/nt_float':
-                centre=pts.mean(0)-[2912,-3071,58]
+                centre=pts.mean(0)-[3120,-8031,58]
                 outward=centre-centre*[1,0,1]*14/np.linalg.norm(centre[[0,2]])
                 normal=np.cross(pts[2]-pts[0],pts[1]-pts[0])
                 assert normal@outward>0,(n,'inverted lifesaver',pts)
@@ -153,7 +158,7 @@ def check_finishes(folder):
             elif key in ('xdu/nt_raft0','xdu/nt_raft1','xdu/scare_nt_runner'):
                 runner=key=='xdu/scare_nt_runner'
                 height=6 if runner else 476
-                assert n==2 and abs(u-1)+abs(v-1)<.01 and np.max(np.abs(pts[:,2]-height))<.01
+                assert n==1 and abs(u-1)+abs(v-1)<.01 and np.max(np.abs(pts[:,2]-height))<.01
                 assert np.cross(pts[2]-pts[0],pts[1]-pts[0])[2]*(1 if runner else -1)>0,(n,key,pts)
                 count['slotted mats' if runner else 'ceiling panels']+=1
             elif key in ('xdu/nt_returns','xdu/nt_loanbook'):
@@ -175,9 +180,9 @@ def check_finishes(folder):
             elif length>300:
                 assert np.max(np.abs(np.sort(xyz[:2])-np.sort([u,v])*256))<.05,(n,'stripe',xyz,u,v)
                 count['lanes']+=1
-        assert (count['lanes'],count['strainers'],count['inserts'])==((18,8,20) if n==2 else (16,8,29)),(n,count)
-        assert count['showers']==(12 if n==2 else 0),(n,count)
-        if n==2:
+        assert (count['lanes'],count['strainers'],count['inserts'])==((18,8,20) if n==1 else (16,8,29)),(n,count)
+        assert count['showers']==(12 if n==1 else 0),(n,count)
+        if n==1:
             assert count['ceiling panels']==19 and count['slotted mats']==2,(n,count)
             assert count['shower_channels']==4 and count['socket strips']==28,(n,count)
             assert count['orange ring faces']==96,(n,count)
@@ -187,7 +192,7 @@ def check_finishes(folder):
         # Adjacent runs now share vertices. Check physical coverage after
         # merging, including showers. The solid screens over the south
         # trench of the competition pool cover two 168 HU sections.
-        coverage = 2*(1850+925) + 4*912 + 4*192 - 2*168 if n==2 else 4652
+        coverage = 2*(1850+925) + 4*912 + 4*192 - 2*168 if n==1 else 4652
         assert count['channel_HU']==coverage,(n,count,coverage)
         sums.update(count)
     print('Pool projections',dict(sums))
@@ -195,9 +200,9 @@ def check_finishes(folder):
 
 def verify(folder,scripts,*,others=True):
     ac.MAPS=folder;ac.SCRIPTS=scripts
-    c=ac.Cut(2)
+    c=ac.Cut(1)
     check_walk(c,folder)
-    blob=(folder/'xd_signal2.bsp').read_bytes()
+    blob=(folder/'xd_signal1.bsp').read_bytes()
     count=check_ladders(c)
     rope=facets=stairs=0
     for tag,width,span,n,depth,delta in (('main',1850,925,10,45,36),('practice',912,912,8,31,24)):
@@ -230,7 +235,7 @@ def verify(folder,scripts,*,others=True):
                     stair(c,(u-10*d,mid,z),0,d,196)
                     stairs+=1
     assert (count,stairs,rope)==(12,14,16)
-    for k in (set(range(1,16))-{2,15} if others else ()):
+    for k in (set(chapters.IDS)-{1,15} if others else ()):
         # Guards against distant sectors inheriting floor drains and
         # unsupported ladders without the corresponding excavated pool.
         data=(folder/f'xd_signal{k}.bsp').read_bytes().lower()

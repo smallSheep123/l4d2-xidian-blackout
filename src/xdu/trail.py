@@ -118,19 +118,19 @@ JUNCTIONS={
         (1979, 2456, 8, 'turn'),  # 主馆转向副馆
     ),
     3: (
-        (-237, -3150, 5, 'turn'),  # 泳馆外北折往会议中心
-        (-2442, 6112, 1, 'turn'),  # 东侧入网安大楼
-        (-5625, 6350, 6, 'turn'),  # 从东侧后门进103报告厅
-        (-8015, 4511, 0, 'turn'),  # 从报告厅后侧转向南廊
+        (-309, -3017, 5, 'turn'),  # 泳馆外北折往会议中心
+        (-2528, 6349, 5, 'turn'),  # 东侧入网安大楼
+        (-5354, 6571, 6, 'turn'),  # 从东侧后门进103报告厅
+        (-8277, 2196, 5, 'turn'),  # 从报告厅后侧转向南廊
     ),
     4: (
-        (3614, 5030, 5, 'turn'),  # C 区西端出门沿弯路往西
+        (3247, 5192, 4, 'turn'),  # C 区西端出门沿弯路往西
         # The open line along the school frontage no longer needs a turn.
-        (-9103, 4813, 0, 'turn'),  # 北巷拐向宿舍
+        (-8777, 5158, 0, 'turn'),  # 北巷拐向宿舍
     ),
     5: (
         (5023, -1053, 5, 'turn'),  # 向北进丁香
-        (5094, 3361, 6, 'turn'),  # 出北门往餐厅
+        (5050, 3158, 6, 'turn'),  # 出北门往餐厅
         (2206, 5298, 6, 'turn'),  # 打饭厅一层
     ),
     6: (
@@ -143,7 +143,9 @@ JUNCTIONS={
         (1530, -1546, 0, 'turn'),  # B楼出门转南
     ),
     8: (
-        (1044, 2574, 5, 'turn'),  # 圆厅东边转往 E 楼西端
+        (-11004, 6942, 6, 'turn'),  # A 楼折向东廊
+        (-5833, 5504, 6, 'turn'),  # B 楼南下去图书馆
+        (-3746, 2631, 0, 'turn'),  # 图书馆西侧进一层
     ),
     9: (
         (-5733, 5929, 0, 'turn'),  # 礼仪广场西侧进展台
@@ -154,6 +156,8 @@ JUNCTIONS={
         (-1541, 1792, 3, 'turn'),  # 信远一区穿堂
     ),
     11: (
+        (-7083, -4490, 6, 'turn'),  # 信远南厅转向内院
+        (-4754, -2258, 6, 'turn'),  # 二区东侧转向竹园
         (-2162, 830, 1, 'turn'),  # 从信远东侧往北，在竹园西南口右转
         (462, 7500, 0, 'turn'),  # 出医院后往西
         # The exit is already in view. Turning at the verge instead of
@@ -178,6 +182,18 @@ JUNCTIONS={
 }
 
 
+def junctions(s):
+    from .sector import delta
+    # Move the original street decisions into the set piece's frame.
+    # Bypass the library's old west approach and the Zhuyuan entry that
+    # faced the removed checkpoint. Neither turn lies on the new walk.
+    for k in s.ch.sectors:
+        if k in (7,10):continue
+        dx,dy=delta(s,k)
+        for i,(x,y,z,kind) in enumerate(JUNCTIONS[k]):
+            if (k,i) not in ((8,2),(12,0)):
+                yield x+dx,y+dy,z,kind
+
 def choices(s,pt,stop):
     # Smooth only for measuring curvature. Nothing here changes the
     # stitched route or the direction of travel at a physical threshold.
@@ -189,7 +205,7 @@ def choices(s,pt,stop):
         return any(abs(ticks[a]-ticks[idx])>575 and abs(xyz[a,2]-xyz[idx,2])<65
                    for a in tree.query_ball_point(xyz[idx],206))
     out=[]
-    sites=JUNCTIONS[s.chapter]
+    sites=list(junctions(s))
     allowed=set()
     for x,y,z,_ in sites:
         allowed.update(tree.query_ball_point((x,y,z),155))
@@ -324,7 +340,7 @@ def horizontal(s,g,pt,tree,ticks,d,target,kind,approach=None):
             if any(g.snap(q)[1]>6.4 for q in pts):continue
             Z=ground_projection(s,[(X,Y,z),*pts])
             if Z is None or abs(Z-z)>8:continue
-            if Z<-12 and s.chapter==2 and Z>-95:continue
+            if Z<-12 and 2 in s.ch.sectors and Z>-95:continue
             if not ray(s,pt(t-185),(X,Y,Z+2)):continue
             if kind=='step':key=flight_glyph(pt,d,np.array([a,b]),np.array([X,Y]))
             poly=[(float(U),float(V),Z+.56) for U,V,H in pts]
@@ -412,7 +428,7 @@ def install(s,g):
     if s.chapter==1:
         # Project onto the outgoing segment. An absolute distance would
         # put this junction in the middle of the newly opened gallery.
-        steps=np.arange(arc[s.anchors[-2]],arc[-1],2)
+        steps=np.arange(arc[s.anchors[2]],arc[s.anchors[3]],2)
         station_end=steps[np.argmin(np.linalg.norm(pt(steps).T-(2900,-1989,5),axis=1))]
         for station,dx,dy,angle,key in ((arc[s.anchors[1]],-645,3510,180,'left'),
                                       (station_end,2900,-1989,0,'right')):
@@ -432,6 +448,10 @@ def install(s,g):
         # Past F's gate the walk bears northeast, then east. A right-angle
         # left here follows the hydrant row into the garden fence instead.
         9:(4050,1360,5,36,'road',(cos(pi/5),sin(pi/5))),
+        # Inside Xinyuan II only 54 HU remain between the jambs. The
+        # back and tip of an elbow cannot both lead a 32 HU hull through.
+        # Aim a straight stroke at the middle of this northbound opening.
+        11:(-4729,-2256,6,88.3,'road',(0,1)),
     }
     authored=[special[s.chapter]] if s.chapter in special else []
     for dx,dy,z,angle,key,exit_direction in authored:
@@ -440,6 +460,10 @@ def install(s,g):
             raise ValueError(('Landing revised',s.chapter,s.course[near]))
         ca,sa=cos(angle*pi/180),sin(angle*pi/180)
         w,h=(55,22) if key=='road' else (50,32)
+        if s.chapter==11:
+            # The opposing 48 HU leaves swing into this 206 HU corridor.
+            # Center the chalk between them with a clear margin at both ends.
+            w,h=45,18
         poly=[(dx+u*ca-v*sa,dy+u*sa+v*ca,z) for u,v in ((-w,h),(w,h),(w,-h),(-w,-h))]
         top=ground_projection(s,[(dx,dy,z),*poly])
         if top is None or abs(top-z)>3:raise ValueError(('Landing moved',s.chapter,dx,dy,z,top))
@@ -454,7 +478,7 @@ def install(s,g):
     # One decision per site. Never backfill a missing bend with an arrival,
     # a reassuring straight or the opposite leg of a stair. A changed route
     # needs a human review of that junction. No light is emitted by chalk.
-    for site in JUNCTIONS[s.chapter]:
+    for site in junctions(s):
         x,y,z,use=site
         def gap(p):return hypot(p[0]-x,p[1]-y)
         existing=[v for v in s.trail if dist(pt(v['distance']),site[:3])<155]
@@ -477,7 +501,7 @@ def install(s,g):
             break
         else:
             raise ValueError(('Route no longer matches the signed junction',s.chapter,site))
-    if len(s.trail)!=len(JUNCTIONS[s.chapter]):
+    if len(s.trail)!=len(list(junctions(s))):
         raise ValueError(('Unassigned route mark',s.chapter,s.trail))
     s.trail.sort(key=lambda v:v['distance'])
     from . import turns

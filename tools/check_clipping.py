@@ -13,7 +13,8 @@ from shapely import Polygon,Point
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
-from xdu import transition_check as tc
+from xdu import chapters, transition_check as tc
+from xdu.sector import SITE_ORIGINS
 import check_signs
 
 
@@ -77,20 +78,29 @@ def verify(folder):
     data=json.loads(Path(__file__).with_name('wall_paths.json').read_text('utf8'))
     assert len(data)==177
     counts=Counter()
-    for n in sorted(set(r[0] for r in data)|{1,8,10,14}):
+    # Retain every original survey ray. A merged cut translates both
+    # endpoints by the same vector, without changing the expected clearance.
+    def local(sector,point):
+        dx,dy=(v-u for v,u in zip(SITE_ORIGINS[sector],s.campus_origin))
+        return (point[0]+dx,point[1]+dy,*point[2:])
+    sectors={r[0] for r in data}|{1,8,10,14}
+    for ch in chapters.CHAPTERS:
+        if sectors.isdisjoint(ch.sectors):continue
+        n=ch.index
         p=folder/'trial94'/f'xd_signal{n}.bsp'
         s=pickle.loads(p.with_suffix('.pkl').read_bytes())
         w=tc._Walking(s,tc.BSP(p),[])
         art=folder/'artwork'
         visual=check_signs.World(p.read_bytes(),art if art.exists() else ROOT/'build/artwork')
         for i,key,mat,a,b in data:
-            if i!=n:continue
-            eyes,hit=walk(w,a,b)
+            if i not in ch.sectors:continue
+            eyes,hit=walk(w,local(i,a),local(i,b))
             assert hit is None,(i,key,a,b,hit)
             assert not crossing(visual,np.asarray(eyes),mat),(i,key,mat,a,b)
             counts['clear']+=1
             counts['eyes']+=len(eyes)
-        for name,a,b,target in guards(n):
+        for i,name,a,b,target in ((i,*row) for i in ch.sectors for row in guards(i)):
+            a,b=local(i,a),local(i,b)
             eyes,hit=walk(w,a,b)
             good=len(eyes)>1 and hit and hit[3] is not None
             if good and target is not None:good=abs(dist(a[:2],hit[:2])-target)<3

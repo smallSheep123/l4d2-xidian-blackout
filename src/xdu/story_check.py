@@ -8,6 +8,9 @@ from pathlib import Path
 import sys
 import squirrel
 
+if not __package__:sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from xdu import chapters
+
 SCENE=r'''
 class Vector {
     x=0.;y=0.;z=0.
@@ -20,6 +23,7 @@ class Vector {
     function Dot(b){return x*b.x+y*b.y+z*b.z}
     function _tostring(){return x+","+y+","+z}
 }
+function QAngle(pitch,yaw,roll){return Vector(pitch,yaw,roll)}
 class Human {
     id=0;at=null;down=false;dead=false;bot=false;key=0;eyeHeight=64
     constructor(n,p){id=n;at=p}
@@ -42,7 +46,9 @@ class Human {
     function EyePosition(){return at+Vector(0,0,eyeHeight)}
     function EyeAngles(){
         local look=aim==null?Vector(1.,0.,0.):aim
-        return {Forward=function(){return look}}
+        return {x=atan2(-look.z,look.Length2D())*57.2957795,
+                y=atan2(look.y,look.x)*57.2957795,
+                Forward=function(){return look}}
     }
     speed=0.0
     function GetVelocity(){return Vector(speed,0,0)}
@@ -172,8 +178,7 @@ if(chapter==1){
     a.health=100;b.health=100;b.buffer=0
     assessAt=0.;knownSurvivors=0;breather=0.
 }
-if(chapter==13)mem={parcel=true,toy=true}
-if(chapter==14)mem={parcel=(scenario!="nodelivery")}
+if(chapter==14)mem={parcel=(scenario!="nodelivery"),toy=true}
 if(chapter==15)mem={parcel=true,toy=true}
 if(chapter==1 && scenario=="before")Press(1)
 tick()
@@ -198,7 +203,7 @@ check(Fired("xd_spot0.Enable")==1 && !paperMapBroken,"position map")
 a.key=0;b.key=0
 tick()
 check(Fired("xd_board0.Disable")==1 && Fired("xd_board1.Disable")==1,"map release")
-if(chapter==1 || chapter==2){
+if(chapter==1){
     local quiet=false
     // A busy team must still be able to open the gate immediately.
     if(scenario=="pinnedGate"){b.held=true;quiet=true}
@@ -218,26 +223,32 @@ if(chapter==1 || chapter==2){
     }
     // Nobody ever visited the other landmarks.
     if(scenario!="before"){
-        check(jobs[first].act=="switch" && required.len()==1,"switch first")
+        check(jobs[first].act=="switch" && required.len()==2,"switch first")
+        Press(required[1])
+        check(!progress && !exitState,"cannot drain before power")
         a.at=jobs[first].at
         tick()
         check(progress==0,"walking alone opened access")
         Press(first)
     }
-    Press(first)
-    check(exitState==1 && progress==1 && Fired("xd_gates_open.Trigger")==1,"switch bypass / duplicate")
+    Press(required[0])
+    check(progress==1 && index==required[1] && !exitState && Fired("xd_first_open.Trigger")==1 &&
+          !Fired("xd_gates_open.Trigger") && FocusTask()=="pump","power should only unlock gym")
     check(Fired("director.ForcePanicEvent")== (quiet?0:1),"overlapping or missing event")
     if(quiet){
         check(reserve==0 && breather>=Time()+29.0,"pause supplemental spawns")
         b.held=false;b.down=false;Director.pending=0;crowd.clear()
         a.health=100;b.health=100
         tick(48.0)
-        Press(first)
+        Press(required[0])
         check(Fired("director.ForcePanicEvent")==0,"skipped event must not queue")
     }
+    a.at=jobs[required[1]].at
+    Press(required[1]);Press(required[1])
+    check(exitState==1 && progress==2 && Fired("xd_gates_open.Trigger")==1,"drain bypass / duplicate")
 }else if(chapter==4){
     check(!exitState && required.len()==1 && jobs[first].act=="alarm","no street lock")
-    a.at=Vector(-742,4930,0);tick();tick(61)
+    a.at=siteOffset+Vector(-742,4930,0);tick();tick(61)
     check(streetOn && !streetSpent && !exitState,"street timed bypass")
     QuietStreet();QuietStreet()
     check(progress==1 && exitState==1 && Fired("xd_gates_open.Trigger")==1,"alarm reset")
@@ -256,50 +267,50 @@ if(chapter==1 || chapter==2){
     a.at=b.at;tick();tick()
     check(aidDone && progress==2 && exitState==1 && Fired("xd_gates_open.Trigger")==1,"delivery")
 }else if(chapter==9){
-    check(index==1 && required.len()==3,"paper first")
-    a.at=jobs[1].at
+    check(index==required[0] && required.len()==3,"paper first")
+    a.at=jobs[required[0]].at
     activator <- a
     b.at=departure+Vector(0,0,4050)
-    Press(2)
+    Press(required[1])
     local heard=chats.len()
-    Press(1)
+    Press(required[0])
     if(scenario=="queue"){
         check(chats.len()==heard+1,"waiting notice suppressed by early gate")
-        for(local k=0;k<12;k++){tick(0.9);Press(1)}
+        for(local k=0;k<12;k++){tick(0.9);Press(required[0])}
         check(chats.len()==heard+3,"waiting notice repeated or cooldown starved")
     }
-    check(clockEnd<0 && index==1,"armed out of order or separated")
+    check(clockEnd<0 && index==required[0],"armed out of order or separated")
     b.at=a.at+Vector(171,0,0)
     if(scenario=="counter"){
         // With everyone in range an AI, a blocked line of sight, a
         // distant operator or an un-actionable player cannot claim it.
-        activator=bot;Press(1)
-        activator=b;Press(1)
+        activator=bot;Press(required[0])
+        activator=b;Press(required[0])
         activator=a
-        wall=true;Press(1);wall=false
-        a.held=true;Press(1);a.held=false
-        a.key=131072+32;Press(1)
-        a.key=32;Press(1)
+        wall=true;Press(required[0]);wall=false
+        a.held=true;Press(required[0]);a.held=false
+        a.key=131072+32;Press(required[0])
+        a.key=32;Press(required[0])
         check(!manuscriptHolder && clockEnd<0,"invalid desk activator")
         a.key=0;tick()
-        b.at=jobs[1].at+Vector(0,-11,0)
+        b.at=jobs[required[0]].at+Vector(0,-11,0)
     }
     if(scenario=="reach"){
         activator=null
-        b.at=jobs[1].at+Vector(0,-8,0)
-        Press(1)
-        a.key=32;Press(1)
+        b.at=jobs[required[0]].at+Vector(0,-8,0)
+        Press(required[0])
+        a.key=32;Press(required[0])
         check(!manuscriptHolder && clockEnd<0,"nameless relay without aimed use")
         a.aim=Vector(0,-0.94,-0.342)
     }
     if(scenario=="downed"){
         b.down=true
-        Press(1)
-        check(clockEnd<0 && index==1,"a downed player must be rescued before pickup")
+        Press(required[0])
+        check(clockEnd<0 && index==required[0],"a downed player must be rescued before pickup")
         b.down=false
     }
-    Press(1)
-    check(manuscriptHolder==a && index==2 && clockEnd==Time()+150,"receipt")
+    Press(required[0])
+    check(manuscriptHolder==a && index==required[1] && clockEnd==Time()+150,"receipt")
     check(paperRun && Fired("director.BeginScript")==1 && !Fired("director.ForcePanicEvent"),"one live chase on pickup")
     check(clockPanel==0 && Fired("xd_seconds_0.StartOverlays")==1,"timer starts on pickup")
     check(Fired("xd_folio_straps.Enable")==1,"folio webbing follows the carrier")
@@ -384,21 +395,21 @@ if(chapter==1 || chapter==2){
     b.key=0
     a.bot=false;a.down=false;a.dead=false
     roster=[a,b,bot]
-    b.at=jobs[2].at
+    b.at=jobs[required[1]].at
     activator=b
     if(scenario=="counter"){
-        b.key=131072+32;Press(2)
-        check(index==2,"chart bypassed power switch")
+        b.key=131072+32;Press(required[1])
+        check(index==required[1],"chart bypassed power switch")
         b.key=0;tick()
     }
-    Press(2)
-    check(index==3,"confirm")
+    Press(required[1])
+    check(index==required[2],"confirm")
     if(scenario=="sheets"){
         b.key=131072+8192;tick();tick(0.6)
         check(cargoInk[0]==3,"carrier heading to depot")
         b.key=0;tick()
     }
-    local dest=jobs[3].at
+    local dest=jobs[required[2]].at
     a.at=dest
     b.at=dest+Vector(1024,0,0)
     tick()
@@ -415,7 +426,7 @@ if(chapter==1 || chapter==2){
     check(Fired("xd_folio_straps.Disable")>0,"no shoulder webbing at handover")
     check((Item("xd_packet").GetOrigin()-receiptAt).Length()<0.1,"visible delivery")
     if(scenario=="deposit"){
-        b.at=jobs[2].at;b.down=true
+        b.at=jobs[required[1]].at;b.down=true
         tick()
         check(manuscriptSafe && manuscriptDrop==null && !exitState,"rescue after delivery")
         b.down=false;b.at=dest+Vector(-390,0,0)
@@ -440,15 +451,21 @@ if(chapter==1 || chapter==2){
     check(paperRun,"a pinned survivor needs help")
     a.held=false;tick();tick();StartPaperRun()
     check(!paperRun && Fired("director.EndScript")==1 && Fired("director.BeginScript")==1,"squad home ends the chase once")
-}else if(chapter==13){
-    check(exitState==0 && !keptParcel && required.len()==1,"stale parcel on restart")
+}else if(chapter==14){
+    check(exitState==0 && !keptParcel && !keptToy && required.len()==2 && FocusTask()=="parcel","stale parcel on restart")
+    a.at=toyAt+Vector(-76,0,-31);activator <- a
+    RescueToy()
+    check(!keptToy && !progress && !exitState,"cannot skip the parcel")
     a.at=jobs[index].at;activator <- a
     TakeParcel();TakeParcel();tick()
     check(parcelHolder==a && Fired("xd_carried_mail.Enable")==1,"visible parcel")
     a.down=true;tick()
     check(parcelHolder==b && (Item("xd_carried_mail").GetOrigin()-b.at).Length()<66,"courier change")
-    check(keptParcel && mem.parcel && Fired("xd_express.Kill")==1 && progress==1 && exitState==1 && Fired("xd_gates_open.Trigger")==1,"mail")
-}else if(chapter==14){
+    check(keptParcel && mem.parcel && Fired("xd_express.Kill")==1 && progress==1 && exitState==0 && Fired("xd_first_open.Trigger")==1 &&
+          !Fired("xd_gates_open.Trigger") && jobs[index].act=="room","mail")
+    a.down=false;activator=null
+    // The initial rescue cooldown expires on the way from the parcel counter.
+    tick(96.0)
     if(scenario=="lift" || scenario=="separate" || scenario=="fight" || scenario=="seat" ||
        scenario=="upstairs" || scenario=="landing" || scenario=="distant" || scenario=="special"){
         local pos=Vector(1300,0,10)
@@ -525,22 +542,22 @@ if(chapter==1 || chapter==2){
         }
         return 1
     }
-    check(exitState==0 && required.len()==1,"707 gate")
-    a.at=jobs[0].at+Vector(0,0,-156)
+    check(exitState==0 && progress==1 && required.len()==2,"707 gate")
+    a.at=roomPoint+Vector(0,0,-156)
     tick()
     check(exitState==0,"wrong floor")
     foreach(off in [Vector(-248,-17,0),Vector(0,108,0),Vector(-544,0,0),
                     Vector(0,-194,0),Vector(0,-91,156)]){
-        a.at=jobs[0].at+off
+        a.at=roomPoint+off
         tick()
         check(exitState==0,"hall, balcony or other bedroom")
     }
-    a.at=jobs[0].at+Vector(-12,63,0)
+    a.at=roomPoint+Vector(-12,63,0)
     tick()
     check(exitState==0 && !keptToy && !Fired("xd_gates_open.Trigger"),"entry alone cannot release the gate")
-    a.at=jobs[0].at
+    a.at=roomPoint
     tick()
-    check(!keptToy && progress==0,"cannot unlock by crossing room centre")
+    check(!keptToy && progress==1,"cannot unlock by crossing room centre")
     a.key=32+131072
     RescueToy()
     check(!keptToy && !exitState,"reading map is not use")
@@ -570,13 +587,12 @@ if(chapter==1 || chapter==2){
     }
     RescueToy();RescueToy()
     tick()
-    check(keptToy && mem.toy && exitState==1 && progress==1,"mandatory mascot")
+    check(keptToy && mem.toy && exitState==1 && progress==2,"mandatory mascot")
     check(Fired("xd_mascot_straps.Enable")==1,"carry sling fastened")
     check(Fired("xd_gates_open.Trigger")==1 && Fired("xd_rescue_roo.Kill")==1,"only one unlock")
     check(!Fired("director.ForcePanicEvent"),"no uncontrolled panic")
     if(scenario=="low" || scenario=="busy" || scenario=="incap")check(pursueUntil==0.0 && reserve==0,"no added pressure")
-    if(scenario=="nodelivery")check(!Fired("xd_courier_gift.ForceSpawn"),"mail not needed")
-    else check(Fired("xd_courier_gift.ForceSpawn")==1,"one parcel reward")
+    check(Fired("xd_courier_gift.ForceSpawn")==1,"one parcel reward")
     if(scenario=="direct"){
         check(reserve==4 && pursueUntil>Time(),"one bounded pursuit for three")
         a.down=true
@@ -676,7 +692,7 @@ if(chapter==1 || chapter==2){
         FuelDone()
         check(fuelShort==firstMissing,"unrelated pour reset refill timer")
     }
-    check(exitState==2 && tankRequest==2,"premature rescue")
+    check(exitState==2 && fieldRound==0 && fieldWave==0,"pours triggered rescue or a Tank")
     FuelDone();FuelDone();Finish()
     tick(2.0);Finish()
     check(exitState==3 && fuelCount==13 && Fired("xd_rescue.Enable")==1,"no remote escape")
@@ -705,13 +721,13 @@ TraceLine=function(t){
     t.fraction<-t.hit?0.4:1.0
 }
 function locked(){
-    check(!keptToy && exitState==0 && progress==0 && !Fired("xd_gates_open.Trigger"),
+    check(!keptToy && exitState==0 && progress==1 && !Fired("xd_gates_open.Trigger"),
           "invalid toy pickup")
 }
 function acquired(){
-    check(keptToy && mem.toy && exitState==1 && progress==1,"valid pickup failed")
+    check(keptToy && mem.toy && exitState==1 && progress==2,"valid pickup failed")
     check(Fired("xd_gates_open.Trigger")==1 && Fired("xd_rescue_roo.Kill")==1 &&
-          Fired("xd_knock.PlaySound")==3 && !Fired("director.ForcePanicEvent"),
+          Fired("xd_knock.PlaySound")==5 && !Fired("director.ForcePanicEvent"),
           "duplicate pickup or unrestricted panic")
 }
 if(scenario=="pair707" || scenario=="weakteam707")roster=[a,b]
@@ -728,6 +744,9 @@ if(scenario=="near707" || scenario=="crowded707"){
         crowd.append(Human(100+i,toyAt+Vector(45*i,near?920:3300,0)))
 }
 tick()
+local at=a.at
+a.at=jobs[index].at;activator <- a;TakeParcel()
+a.at=at;activator=null
 locked()
 if(scenario=="read707"){
     activator <- a
@@ -770,7 +789,7 @@ if(scenario=="read707"){
     a.at=toyAt+Vector(-106,0,-31)
     RescueToy();tick()
     locked()
-    a.at=jobs[0].at+Vector(103,toyAt.y-jobs[0].at.y,0)
+    a.at=roomPoint+Vector(103,toyAt.y-roomPoint.y,0)
     a.aim=Vector(-0.86,0.,-0.51)
     RescueToy();tick()
     locked()
@@ -952,10 +971,11 @@ local foreign=null
 if(scenario=="ink_guard"){
     foreign=TestCan(fuelHomes[1],1,967)
     unlit(foreign)
+    foreign.held=roster[0]
     stock.append(foreign)
 }
 Called();Depart();Depart()
-if(foreign!=null)stock.remove(0)
+if(foreign!=null){stock.remove(0);foreign.held=null}
 materialize()
 scan(4.)
 check(stock.len()==13 && fuelLive==13,"initial stock")
@@ -1032,7 +1052,7 @@ if(scenario=="fold_stable"){
     scan(clock+1.)
     check(exitState==3 && Fired("xd_rescue.Enable")==1 && fuelCount==13,"escape failed")
     check(!extra.lost && extra.props["m_Glow.m_iGlowType"]==0,"late extra still lit")
-    foreach(v in guards)check(!v.lost && v.props["m_Glow.m_iGlowType"]==3,"foreign, native or held glow changed")
+    foreach(v in guards)check(!v.lost && v.props["m_Glow.m_iGlowType"]==(v==foreign?0:3),"foreign, native or held glow changed")
     for(local slot=0;slot<4;slot++)marks(slot,0)
     check(!fuelInk.len(),"unretired fuel bookkeeping")
 }else if(scenario=="glow_walk"){
@@ -1293,7 +1313,7 @@ def test(folder):
         from pressure_cases import cases as pressure_cases
         from lift_cases import cases as lift_cases
     count=0
-    for i in range(1,16):
+    for i in chapters.IDS:
         src=(Path(folder)/f'relay_xd_signal{i}.nut').read_text('utf8')
         cases=['direct']
         if i==1:cases.extend(['before','pinnedGate','downGate','weakGate','bufferGate','pendingGate','tankGate','nearGate','fullGate','lightGate'])
@@ -1358,6 +1378,19 @@ return (resets==1 && opt.ProhibitBosses && opt.MobMinSize=={lo} &&
         opt.MobMaxPending<=opt.CommonLimit) ? 1 : 0
 """)
         assert ok==1,('street director',diff)
+        count+=1
+    for stage,extra in (
+        ('approach','true'),
+        ('field','resets==1 && opt.MobMinSize==0 && opt.MobMaxSize==0 && opt.MegaMobSize==0'),
+        ('finale','!opt.EscapeSpawnTanks && opt.A_CustomFinale_StageCount==1 && '
+                  'opt.A_CustomFinale1==3 && opt.A_CustomFinaleValue1=="xd_signal15_field"'),
+    ):
+        code=(Path(folder)/f'xd_signal15_{stage}.nut').read_text('utf8')
+        harness='resets <- 0\nDirector <- { ResetMobTimer = function(){ ::resets++ } }\nfunction printl(t){}\n'
+        if stage!='approach':
+            extra+=' && opt.MaxSpecials==0 && opt.TankLimit==1 && opt.MobSpawnSize==0 && opt.MobMaxPending==0'
+        ok=squirrel.SQVM().execute(harness+code+'\nlocal opt=DirectorOptions\nreturn (opt.ProhibitBosses && '+extra+') ? 1 : 0')
+        assert ok==1,('finale director',stage)
         count+=1
     print('Passed',count,'co-op script scenarios in a stand-in Squirrel VM')
     return count

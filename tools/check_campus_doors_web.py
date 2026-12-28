@@ -69,7 +69,7 @@ def run(path):
         page.goto(path.resolve().as_uri()+'#1',timeout=85000)
         page.wait_for_function("typeof ready!=='undefined'&&ready&&mode===1",timeout=85000)
         rows=[]
-        for n in range(1,16):
+        for n in page.evaluate("db.route.map(ch=>ch.index)"):
             row=page.evaluate(CHECK,n)
             rows.append(row)
             print(json.dumps(row),flush=True)

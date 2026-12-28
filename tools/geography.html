@@ -250,7 +250,7 @@ function details(){
    const list=matches.filter(r=>r.near.includes(n));
    const join=[['起点',active.start],['安全屋',active.finish]].filter(([_,i])=>i!==undefined)
      .map(([label,i])=>chip(places[i],label+' · '+places[i].label)).join('');
-   box.innerHTML='<h2>'+pad(n)+'　'+active.title+'</h2><p>浅橙线是参考走法。点楼名可查看换章位置。</p><div class="chips">'+join+'</div><div class="chips">'+list.filter(r=>r.id!==active.start&&r.id!==active.finish).map(r=>chip(r)).join('')+'</div><div class="links"><a href="preview.html#'+n+'">预览本章 ↗</a><a href="战役地图.html#'+n+'">查看任务顺序 ↗</a></div>';
+   box.innerHTML='<h2>'+pad(n)+'　'+active.title+'</h2><p>浅橙线是参考走法。点楼名可查看换章位置。</p><div class="chips">'+join+'</div><div class="chips">'+list.filter(r=>r.id!==active.start&&r.id!==active.finish).map(r=>chip(r)).join('')+'</div><div class="links"><a href="preview.html#'+active.map+'">预览本章 ↗</a><a href="战役地图.html#'+active.map+'">查看任务顺序 ↗</a></div>';
   }else{
    box.innerHTML='<div class="metric"><div><b>'+S.sites+'</b><span>核对地点</span></div><div><b>'+S.gis_names+'</b><span>校图名称</span></div><div><b>'+S.order_pairs+'</b><span>方位对照</span></div></div><p>选择一栋楼，核对它和邻楼的方位。切换章节后可以看到这段路经过哪里。</p><div class="chips">'+[47,15,55,26,129,35,133,25].map(i=>chip(places[i])).join('')+'</div><small>点击地名定位，滚轮缩放，拖动查看周边</small>';
   }
@@ -258,13 +258,13 @@ function details(){
   const r=selected,neighbors=nearTo(r);
   const where=n?[n]:r.cuts,chap=where.map(i=>'<button data-ch="'+i+'">'+pad(i)+' · '+(r.near.includes(i)?'主线附近':r.range.includes(i)?'周边':'雾外')+'</button>').join('');
   const note=r.gis.length?'校图用名　'+r.gis.join('、'):'按建筑轮廓、校内资料或实景补充的地点';
-  box.innerHTML='<div class="name"><h2>'+r.name+'</h2><button id="back" class="clear">返回</button></div><small>'+note+'</small><p>'+r.note+'</p><div class="chips">'+neighbors.map(p=>chip(p,bearing(r,p)+' · '+p.label)).join('')+'</div><div class="chips">'+chap+'</div><small>附近和远景只表示距离，楼体入图不等于可以进入。</small><div class="links"><a id="bird" href="preview.html#geo'+r.id+'">三维俯瞰 ↗</a>'+(r.cam?'<a title="'+r.cam[1]+'" href="preview.html#'+r.cam[0]+'">附近人视角 ↗</a>':'')+(n?'<a href="战役地图.html#'+n+'">本章任务 ↗</a>':'')+'</div>';
+  box.innerHTML='<div class="name"><h2>'+r.name+'</h2><button id="back" class="clear">返回</button></div><small>'+note+'</small><p>'+r.note+'</p><div class="chips">'+neighbors.map(p=>chip(p,bearing(r,p)+' · '+p.label)).join('')+'</div><div class="chips">'+(chap||'仅全校漫游 · 位于战役地图边界外')+'</div><small>附近和远景只表示距离，楼体入图不等于可以进入。</small><div class="links"><a id="bird" href="preview.html#geo'+r.id+'">三维俯瞰 ↗</a>'+(r.cam?'<a title="'+r.cam[1]+'" href="preview.html#'+r.cam[0]+'">附近人视角 ↗</a>':'')+(n?'<a href="战役地图.html#'+active.map+'">本章任务 ↗</a>':'')+'</div>';
   if(r.bay){
    const a=r.bay;
    const head=document.createElement('div');
    head.className='links';
    head.style.margin='7px 0';
-   head.innerHTML='<button id="doors">放大进出门</button><a id="room" href="安全屋巡览.html#'+a.n+'-0">看安全屋 ↗</a><a href="preview.html#'+a.n+'-porch">到门外 ↗</a>';
+   head.innerHTML='<button id="doors">放大进出门</button><a id="room" href="安全屋巡览.html#'+a.n+'-0">看安全屋 ↗</a><a href="preview.html#'+chapters[a.n-1].map+'-porch">到门外 ↗</a>';
    box.querySelector('.name').after(head);
    head.insertAdjacentHTML('beforebegin','<small style="color:var(--gold)">战役安全屋　'+pad(a.n)+' → '+pad(a.n+1)+'　'+a.title+'</small>');
    $('doors').onclick=()=>aim(a.xy,24);
@@ -289,7 +289,7 @@ function catalog(){
  $('listhead').textContent=matches.length+' 处地点';
  const el=$('catalog');
  el.innerHTML=matches.map(r=>{
-   const sub=chapter()?(r.near.includes(chapter())?'主线附近':r.range.includes(chapter())?'周边':'雾外'):r.near.length?'CH '+r.near.map(pad).join(' · '):r.range.length?'周边':'雾外';
+   const sub=chapter()?(r.near.includes(chapter())?'主线附近':r.range.includes(chapter())?'周边':'雾外'):r.near.length?'CH '+r.near.map(pad).join(' · '):r.range.length?'周边':r.cuts.length?'雾外':'仅全校漫游';
    return '<button class="entry '+quality(r)+(r===selected?' on':'')+'" data-site="'+r.id+'">'+r.name+'<span>'+sub+'</span></button>'
  }).join('')||'<div class="empty">这里没有匹配地点<br>试试其他楼名，或清除筛选</div>';
  const on=el.querySelector('.on');if(on)el.scrollTop=on.offsetTop-el.offsetTop;else el.scrollTop=0
@@ -371,8 +371,8 @@ $('road').onclick=setRoads;$('labels').onclick=()=>{withLabels=!withLabels;$('la
 $('up').onclick=()=>orient(true);$('gis').onclick=()=>orient(false);
 $('method').innerHTML='<p>依据<a href="'+db.source+'" target="_blank" rel="noopener">西电长安校区立体地图 ↗</a>的 '+S.gis_names+' 个公开名称，去掉同址别称后对应 '+S.labelled_places+' 处。另列钟楼、穿厅和校门等 '+(S.sites-S.labelled_places)+' 处校内地点。部分附房的名字按位置描述。</p>'+
 '<p>选取 '+S.controls+' 处控制点匹配校图视角，从相邻标注中挑出方向明确的 '+S.order_pairs+' 组，分别检查地点和建筑轮廓中心的东西、南北顺序。校图同向模式只转换地面投影，保留本项目绘制的底图。楼层、内部陈设和道路宽度包含游戏化处理。</p>'+
-'<p>从发布包的 15 张地图读取坐标，逐一比对楼体、场地和导航文件。'+S.near+' 处距参考路线不超过 360 HU。周边指在可玩区的雾距以内，雾外远景用于补齐远处街区。雾距按平面估算，沿途还会有树、围墙和建筑遮挡。</p>'+
-'<p>搜索“安全屋”可以筛出 14 栋换章建筑。点“放大进出门”看这一章的入口和下一章的出口。位置与用途按游戏设计。</p><p>浅橙线只在选择章节后出现。地图把楼上楼下投影到同一平面，线条经过楼顶时可打开战役路线查看正确楼层。道路分级显示的是校园路网，战役中的围挡和剧情闸门以游戏内为准。</p><small>版本 '+S.version+'　/　VPK　'+S.sha256.slice(0,16)+'</small>';
+'<p>全校漫游保留 '+S.sites+' 处地点，发布包的 '+S.routes+' 张战役地图覆盖其中 '+S.compiled+' 处。其余 '+(S.sites-S.compiled)+' 处位于地图边界外。'+S.near+' 处距参考路线不超过 360 HU。周边指在可玩区的雾距以内，雾外远景用于补齐远处街区。雾距按平面估算，沿途还会有树、围墙和建筑遮挡。</p>'+
+'<p>搜索“安全屋”可以筛出 6 栋换章建筑。点“放大进出门”看这一章的入口和下一章的出口。位置与用途按游戏设计。</p><p>浅橙线只在选择章节后出现。地图把楼上楼下投影到同一平面，线条经过楼顶时可打开战役路线查看正确楼层。道路分级显示的是校园路网，战役中的围挡和剧情闸门以游戏内为准。</p><small>版本 '+S.version+'　/　VPK　'+S.sha256.slice(0,16)+'</small>';
 $('about').onclick=()=>$('why').showModal();$('close').onclick=()=>$('why').close();
 back.onload=draw;back.src='data:image/webp;base64,'+db.base;delete db.base;
 north=true;resize();orient(false);restore();

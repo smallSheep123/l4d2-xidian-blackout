@@ -2,7 +2,7 @@
 
 All positions are local to the compiled cuts. The road heads west from the
 wooded fork and turns north into the block. The reward in the library sits behind
-the eastern screen wall in the third-floor room, away from the stair loop.
+the eastern stacks, south of the first-floor through corridor.
 """
 from source import HIDE,output
 from . import switchgear
@@ -18,8 +18,8 @@ BEND=(-10880,2050,-6738,6000)
 OUT=(-12280,4280,-6970,8700)
 RESET=(-6448,3142,54)
 SWITCH='xd_street_reset'
-READER=(-1160,2288,315)
-CACHE=(-804,2288,355)
+READER=(-1160,1834,11)
+CACHE=(-785,1834,51)
 
 
 def paints():
@@ -106,7 +106,10 @@ def _street(s):
     _station(s,*RESET[:2],True)
     # A dedicated native population node, used only while the alarm rings.
     # Ambient spawners retain their normal behaviour in all chapters.
-    s.ent('info_zombie_spawn',*RESET,targetname='xd_street_chaser',
+    # Validate its initial hull on the playable approach. RESET is inside
+    # the switch body. The alarm moves this node to a hidden lane at use.
+    x,y,z=s.street_alarm['stand']
+    s.ent('info_zombie_spawn',x,y,z+8,targetname='xd_street_chaser',
           population='default',angles='0 0 0',AttackOnSpawn=1)
     s.ent('logic_timer',*RESET,targetname='xd_street_clock',StartDisabled=1,
           RefireTime=.86,UseRandomTime=0,out=[
@@ -117,39 +120,41 @@ def _street(s):
 
 
 def _stacks(s):
-    # Two approaches around the screen. No progression item on this desk.
-    # Use the same native pickup for each survivor, not a one-shot reward.
-    x,y,z=CACHE
+    # The east shelf ends at X=-821. Mount the pickup on its narrow
+    # outer end, leaving both approaches down the aisle clear.
+    from .sector import site
+    x,y,z=site(s,8,*CACHE)
+    dx,dy=site(s,8)
     def a(l,b,h,r,t,H,m,face=None,solid=False):
-        piece(s,(l,b,h,r,t,H),m,face,1,solid)
-    a(-840,2231,310,-834,2345,351,'wc_metal',solid=True)
-    for b in (2231,2339):
-        a(-834,b,310,-781,b+6,350,'wood',solid=True)
-        a(-834,b,310,-780,b+6,314,'iron')
-    a(-840,2228,348,-780,2348,351,'iron',solid=True)
-    a(-840,2227,351,-779,2349,353,'in_laminate',solid=True)
-    a(-840,2234,353,-836,2342,357,'wc_sill')
-    a(-837,2240,328,-830,2336,341,'wr_zinc')
-    for k in (2245,2321):a(-828,k,343,-783,k+10,347,'wc_smoke')
-    a(-841,2250,391,-839,2326,415,'iron','enc_hush')
-    a(-840,2244,426,-820,2332,430,'wr_zinc')
-    a(-833,2247,423,-821,2329,426,'tube')
-    s.pools.append((-795,2291,403,(113,121,105),182))
+        piece(s,(x+l,y+b,6+h,x+r,y+t,6+H),m,face,1,solid)
+    a(-36,-57,0,-30,57,41,'wc_metal',solid=True)
+    for b in (-57,51):
+        a(-30,b,0,23,b+6,40,'wood',solid=True)
+        a(-30,b,0,24,b+6,4,'iron')
+    a(-36,-60,38,24,60,41,'iron',solid=True)
+    a(-36,-61,41,25,61,43,'in_laminate',solid=True)
+    a(-36,-54,43,-32,54,47,'wc_sill')
+    a(-33,-48,18,-26,48,31,'wr_zinc')
+    for k in (-43,33):a(-24,k,33,21,k+10,37,'wc_smoke')
+    a(-36,-44,47,-32,44,98,'wc_metal')
+    a(-32,-38,72,-30,38,96,'iron','enc_hush')
+    a(-36,-44,98,-16,44,102,'wr_zinc')
+    a(-29,-41,95,-17,41,98,'tube')
+    s.pools.append((x+9,y+3,99,(113,121,105),182))
     s.ent('upgrade_laser_sight',x,y,z,targetname='xd_reading_optics',
           angles='0 0 0',spawnflags=2)
-    s.ent('info_zombie_spawn',*READER,targetname='xd_reading_guest',
+    s.ent('info_zombie_spawn',*site(s,8,*READER),targetname='xd_reading_guest',
           population='witch',angles='0 185 0')
-    # One note on the stair enclosure, below the regular floor sign.
-    # The loan slip and return-machine interaction on the west remain free.
-    piece(s,(-1614,2864,352,-1516,2866,384),'paper','enc_quiet',2)
-    for a0,h in ((-1611,382),(-1532,381)):
-        piece(s,(a0,2863,h,a0+13,2864,h+5),'wc_sill')
-    s.pools.append((-1552,2825,378,(78,83,74),106))
-    s.reading_risk=dict(guest=READER,cache=CACHE,note=(-1565,2864,368))
+    # A handwritten tip on the west wall of the same reading room.
+    piece(s,(dx-1454,dy+1772,48,dx-1452,dy+1870,80),'paper','enc_quiet',1)
+    for a0,h in ((1775,78),(1854,77)):
+        piece(s,(dx-1452,dy+a0,h,dx-1451,dy+a0+13,h+5),'wc_sill')
+    s.pools.append((dx-1415,dy+1821,74,(78,83,74),106))
+    s.reading_risk=dict(guest=site(s,8,*READER),cache=(x,y,z),note=(dx-1452,dy+1821,64))
 
 
 def install(s):
-    if s.chapter not in (4,8):return
+    if s.chapter!=4 and 8 not in s.ch.sectors:return
     old=s.group,s.tier
     s.group,s.tier='scenario',0
     try:
@@ -166,7 +171,7 @@ def lines(s,q,v):
                 'streetDuration <- '+str(LIMIT)+'.0',
                 'streetBend <- '+q(BEND),'streetOut <- '+q(OUT),
                 Path(__file__).with_name('street.nut').read_text('utf8')]
-    if s.chapter==8:
+    if hasattr(s,'reading_risk'):
         return ['readingGuest <- '+v(s.reading_risk['guest']),
                 Path(__file__).with_name('stacks.nut').read_text('utf8')]
     return []

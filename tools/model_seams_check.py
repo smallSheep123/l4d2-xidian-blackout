@@ -20,6 +20,7 @@ from srctools.vpk import VPK
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'src'))
+from xdu import chapters
 from source import HIDE, SKY, collision_brush
 from xdu import model_seams
 from xdu.transition_check import check_course
@@ -227,7 +228,7 @@ def main():
     args = parser.parse_args()
     read = reader(args.game)
     before, after, counts = Counter(), Counter(), Counter()
-    for j in range(1, 16):
+    for j in chapters.IDS:
         s = pickle.loads((args.cache/f'xd_signal{j}.pkl').read_bytes())
         a = scan(s, read)
         before.update(a)

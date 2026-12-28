@@ -293,7 +293,7 @@ def install(s):
         k=round(q[0][0]+ox),round(q[0][1]+oy)
         if k in RUNS:lookup[i]=k
     ids=sorted(RUNS[k][0]for k in lookup.values())
-    assert ids=={2:[0],3:[0,1,2],4:[2,6]}[s.chapter],ids
+    assert ids=={2:[0],3:[0,1,2],4:[0,1,2]}[s.chapter],ids
     s.estate_runs=ids
     before=s.surfaces
     s.surfaces=[row for idx,row in enumerate(before) if idx not in lookup]

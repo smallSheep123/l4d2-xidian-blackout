@@ -5,7 +5,7 @@ from math import dist,hypot
 from random import Random
 from pathlib import Path
 from .world import xy
-from . import sector,cordon,closures,finale
+from . import sector,cordon,closures,finale,stair_gates
 from .planning import Graph
 from source import output,HIDE,vec,collision_brush,quad_slices
 
@@ -18,11 +18,11 @@ REQUIRED=frozenset(('switch','timer','confirm','escape','room','alarm','lock','a
 STORY={
  1:[((852.46,628.63,6),'校史馆前厅',214,'从东门北侧柱廊穿过前厅，往校友之家走'),
     (13,'行政楼南厅',0,'穿过校友之家，沿一楼走到南厅，按 E 送电开闸','switch',1)],
- 2:[(6,'远望谷主馆上看台',278,'一层往南通副馆，上看台可搜物资'),
+ 2:[((911,392,6),'远望谷主馆一层',278,'从场地往南穿过主馆，去副馆'),
     ((900.917,308.708,6),'远望谷副馆内的博物馆',264,'从北侧更衣区进馆，沿训练池北岸去检修梯'),
     (15,'泳馆地下设备层',0,'按 E 排水，从设备层南口上楼','switch',1),
-    ((892.312,254.833,414),'终南游泳馆三层',266,'可从东梯上三层看台，赶路沿池边去南门')],
- 3:[((700,456,192),'网安大楼会议中心弧廊',388,'二楼弧廊能俯瞰内庭，报告厅在一层'),
+    ((919.79,249.96,5),'终南游泳馆池畔',266,'沿池边去南门')],
+ 3:[((708.8,433.6,5),'网安大楼会议中心',388,'沿内庭往西，报告厅在一层'),
     ((658.479,436.5,6),'会议中心 103 报告厅',232,'从东侧后门进，经过讲台，从南厅出楼')],
  4:[(4,'家属区北段',356,'过幼儿园后沿街向西，联防警报器在街角'),
     ('alarm','家属区联防警报',70,'冲到街角，按 E 关闭联防警报，打开小区出口','alarm'),
@@ -32,22 +32,22 @@ STORY={
     ('lock','丁香14号楼北门',90,'瞄准北门左侧的黄铜挂锁，开枪或用近战武器打断它','lock',1),
     (18,'丁香餐厅一层',278,'经过连续的打饭窗口，从北侧出餐厅')],
  6:[(3,'南操场东直道',396,'沿东侧跑道往北，从北门出场去大活'),
-    (11,'大活小剧场二层',240,'楼座在二层，沿一层穿过剧场去东桥')],
+    ((85,583,6),'大活小剧场',240,'沿一层穿过剧场去东桥')],
  7:[((198,647,6),'A楼一层门厅',235,'从北门进，沿一楼东廊去B楼'),
-    ((305.938,621.146,310),'B楼三层',244,'一楼能穿过B楼，三楼阶梯教室可另行探索'),
+    ((306,618,6),'B楼一层',244,'从一楼穿过B楼，往南走'),
     ((405,649,6),'C楼打印区',248,'打印台旁有投掷物，赶路可从B楼直接往南走')],
- 8:[('lib3F','图书馆三层',263,'三楼可还书，东窗隔墙后有瞄具，一层长廊直通圆厅'),
+ 8:[((394,551,6),'图书馆一层',263,'从 A 楼一层向东穿过 B 楼，南下进图书馆，穿过圆厅'),
     ((530.542,518.042,-120),'下沉广场',417,'沿圆厅东侧往北，进 E 楼西端的安全屋')],
- 9:[(5,'D楼二层广播站',230,'广播站在二楼，沿一楼向北去礼仪广场取稿'),
+ 9:[((499,660,5),'D楼一层',230,'沿一楼向北去礼仪广场取稿'),
     (10,'礼仪广场展台取稿',0,'等队友靠近后按 E 取稿，警报响起后限时护送持稿人撤离','timer',1),
     (12,'E 楼一层西穿堂',0,'向钟楼方向突围，到 E 楼西穿堂按 E 接通回路','confirm'),
     (14,'南侧林道交稿',204,'持稿人靠近路边收件箱交稿，队友一起撤到林道','escape'),
     (16,'东穿堂',324,'向北穿过 E 楼东穿堂，右转进 F 楼西门'),
     ((665,652,6),'F 楼一层',281,'从 F 楼一层穿过，沿北侧道路进安全屋')],
- 10:[(4,'G楼三层',268,'G楼七层有应急柜，赶路从路口往北进信远一区'),
+ 10:[((776.44,735.25,6),'信远楼南路口',268,'从路口往北进信远一区'),
     ((800.5,775,3),'信远一区内院',248,'从南门进，经过 111 教室外的走廊，穿内院去二区'),
     ((830.229,799.958,6),'信远二区一层',257,'从西门进，沿一层穿过二区去安全屋')],
- 11:[(12,'竹园23号楼',516,'出北门穿过停车带，进校医院门诊大厅'),
+ 11:[((916,872,5),'竹园23号楼',516,'穿过信远内院，往竹园 23 号楼走，过停车带进校医院'),
      ('aid','校医院一楼西药房',78,'进南门右转，到西药房配药台带上救援药箱','aid'),
      ('triage','门诊楼外接应点',84,'从两张桌子间穿过侧门，经北门交到雨棚下的推床上','triage')],
  12:[((772.5,958,6),'竹园2号楼一层',260,'穿过一层，从西门出来沿竹园 2、3 号楼之间的路往南走'),
@@ -56,7 +56,7 @@ STORY={
      (8,'老综北二楼快递站',165,'到老综北二楼取回寄给 707 的包裹，再去新综','parcel'),
      (15,'新综穿堂',276,'从老综往西，沿一楼穿过新综去南口')],
  14:[('ht707','海棠18号楼 707 左室',78,'进 707 左室带上肥嘟嘟','room'),
-     ((294.94,957.5,206),'海棠餐厅二层',238,'乘西南角电梯下楼，出楼后可往北去海棠餐厅'),
+     ((339.417,847.646,6),'海棠18号楼西南电梯厅',238,'乘西南角电梯下楼，出西门往海棠餐厅走'),
      (16,'海棠餐厅就餐区',228,'餐厅在路北，赶路沿海棠7号楼和10号楼之间的路往西走')],
  15:[(6,'球场东侧',482,'穿过铁网开口，直接去西看台下的电台')]
 }
@@ -71,8 +71,8 @@ PANELS={(1,13):(423,45,1,2),(2,15):(82,-98,3,3),
  (9,10):(0,-46,3,0),
  (9,12):(-284,-48,1,1)}
 def panel(s,task,n):
-    k=s.chapter
-    i=task['i']
+    k=task['sector']
+    i=task['control']
     x,y,z=map(round,task['pos'])
     u,v,f,kind=PANELS[k,i]
     x+=u;y+=v
@@ -101,7 +101,7 @@ def panel(s,task,n):
     s.boxes[-1].mats[f]='xdu/cp_panel'+str(kind)
     pos=x+9*a,y+9*b,z+50
     # The eastern face of the E-building pier has a projecting base.
-    reach=56 if (k,i)==(9,12) else 48
+    reach=56 if kind==1 else 48
     stand=(x+reach*a,y+reach*b,z)
     task.update(pos=stand,panel=pos,button=name)
     s.pools.append((x+36*a,y+36*b,z+84,(93,86,52),165))
@@ -112,8 +112,14 @@ def panel(s,task,n):
           health=8,radius=685,spawnflags=48)
 
 def set_tasks(s):
+    from .chapters import CONNECTORS
     s.tasks=[]
-    for n,(i,label,radius,hint,*extra) in enumerate(STORY[s.chapter]):
+    # Controls in STORY include the original incoming door. Only the two
+    # outer doors survive. The controls between them are ordinary walkways.
+    items=((key,start,row) for key,start in s.ch.segments()
+           if key not in CONNECTORS for row in STORY[key])
+    for n,(key,start,(i,label,radius,hint,*extra)) in enumerate(items):
+        control=i
         act=extra[0] if extra else 'pass'
         if act in ('aid','triage'):
             from . import pharmacy
@@ -125,7 +131,8 @@ def set_tasks(s):
             from .encounters import RESET
             pos=(RESET[0],RESET[1]+54,0)
         else:
-            if isinstance(i,str):i=s.ch.route.index(i)+int(s.chapter>1)
+            if isinstance(i,str):i=s.ch.route.index(i)+int(bool(s.ch.inlet))
+            elif type(i)==int:i+=start-int(key!=1)
             pos=s.controls[i] if type(i)==int else world(s,*i)
         if act=='timer':
             from . import ceremony
@@ -136,7 +143,8 @@ def set_tasks(s):
             u,v=s.cores['ht'][:2]
             pos=u+dorm_photo.CENTRES[0],v+dorm_photo.DOOR,dorm_photo.FLOOR
             s.controls[i]=pos
-        row=dict(i=i,label=label,radius=radius,hint=hint,act=act,pos=pos,panel=None,wave=len(extra)>1)
+        row=dict(i=i,sector=key,control=control,label=label,radius=radius,hint=hint,
+                 act=act,pos=pos,panel=None,wave=len(extra)>1)
         if not radius:panel(s,row,n)
         s.tasks.append(row)
     s.waypoints.extend((q['label'],*q['pos']) for q in s.tasks)
@@ -146,7 +154,9 @@ def sky(s):
     k=s.chapter
     if k<=3:name,rgb,d='c4m4_hdr','24 37 46',4390
     elif k<=12:name,rgb,d='night02_hdr','21 32 40',(3550 if k in (4,5,8,11) else 3920)
-    else:name,rgb,d='predawn02_hdr','24 38 47',4540
+    # The seventh-floor balcony has its own long fog volume. On the
+    # street, keep the adjoining residential blocks behind the mist.
+    else:name,rgb,d='predawn02_hdr','24 38 47',3450 if k==14 else 4540
     return 'sky_l4d_'+name,rgb,d
 
 def residents(s):
@@ -192,7 +202,7 @@ def residents(s):
         e('ambient_generic',x,y,z+80,message='ambient/ambience/crucial_'+loop+'_loop.wav',
            health=4,radius=768,spawnflags=0,targetname='xd_local'+str(j))
     if k in (13,14):
-        t=s.tasks[1 if k==13 else 0]
+        t=next(t for t in s.tasks if t['act']==('parcel' if k==13 else 'room'))
         x,y,z=t['pos']
         e('ambient_generic',x-108,y+69,z+64,message='physics/metal/metal_box_impact_hard1.wav',
           health=7,radius=920,spawnflags=48,targetname='xd_knock')
@@ -286,7 +296,8 @@ def nav(s,path=None,size=0,more=()):
     def inspect(d):
         return {k:d[k] for k in 'rects elevations retained_ground links root grid costs ids floors all_links ends ground grade joints targets flow flags'.split() if k in d}
     goals=[q['pos'] for q in s.tasks]+list(more)
-    return navmesh.generate(path,size,s.bounds,blocks,s.start,goals,upper=s.upper,
+    return navmesh.generate(path,size,s.bounds,blocks,s.start,goals,
+        upper=[f for f in s.upper if stair_gates.accessible(f)],
         campaign=game_config(s),terrain=s,inspect=inspect)
 
 def plan_course(s,q=None):
@@ -442,6 +453,7 @@ def assemble(index,r,stores=True,marks=True):
     ht_passage.install(s)
     from . import south707
     south707.install(s)
+    stair_gates.install(s)
     if stores:
         plan_course(s)
         from . import resupply
@@ -511,5 +523,8 @@ def assemble(index,r,stores=True,marks=True):
         floor_dining.install(s)
         from . import tower_view
         tower_view.install(s)
+        stair_gates.install(s)
+    from .reframe import centre
+    centre(s)
     return s
 

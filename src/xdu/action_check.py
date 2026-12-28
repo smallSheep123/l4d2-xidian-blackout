@@ -13,6 +13,9 @@ import sys
 import time
 from pathlib import Path
 
+if not __package__:sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from xdu import chapters
+
 ROOT = Path(__file__).resolve().parents[2] / 'build'
 MAPS = ROOT / 'trial94'
 SCRIPTS = ROOT / 'addon' / 'scripts' / 'vscripts'
@@ -117,13 +120,13 @@ class Cut:
                     ladders.remove(bid)
                     assert ent.get('team')=='0'
                     axis=tuple(abs(float(ent['normal.'+a])) for a in 'xyz')
-                    assert axis==((0.,1.,0.) if n==2 else (1.,0.,0.)),(n,axis)
+                    assert axis==((0.,1.,0.) if n==1 else (1.,0.,0.)),(n,axis)
                 else:assert bid not in ladders
                 ent['bb']=offset(brushes[bid],*ent['p'])
             self.ents.append(ent)
             self.names.setdefault(name,[]).append(ent)
         assert not fluids and not ladders
-        assert sum(e['classname']=='func_simpleladder' for e in self.ents)=={2:4,15:8}.get(n,0)
+        assert sum(e['classname']=='func_simpleladder' for e in self.ents)=={1:4,15:8}.get(n,0)
         assert self.one('xd_story')['vscripts']==f'relay_xd_signal{n}.nut'
         assert has(self.one('xd_clock'),'OnTimer','xd_story','RunScriptCode','Step()')
         self.nav((MAPS/f'xd_signal{n}.nav').read_bytes(),len(blob))
@@ -247,15 +250,17 @@ def test_ambient(c):
         box=c.one('xd_reading_optics')
         assert box['classname']=='upgrade_laser_sight'
         aim=box['p']
-        approach=(-1380,2820,310)
-        exit=(-1280,1780,310)
-        # Both ends of the screen wall are open. Reach the reward from
-        # one stair and leave by the other, without walking through a desk.
-        spots=[(aim[0]+a,aim[1]+b,310) for a in (50,64) for b in (-12,0,12)]
+        approach=(-971,2288,6)
+        exit=(-1372,1612,6)
+        # Both ends of the ground-floor stacks stay open. Walk in from
+        # the gallery and out through the service aisle against the windows.
+        spots=[(aim[0]+a,aim[1]+b,6) for a in (50,64) for b in (-12,0,12)]
         assert math.dist(origin,aim)>300
     for p in spots:
         assert c.visible(p,aim),(c.n,p,aim,c.snap(p),c.blocked(p))
         assert math.dist((p[0],p[1],p[2]+64),aim)<78
+    offset=c.xyz("siteOffset" if c.n==4 else "patrolOffset")
+    approach,exit=[tuple(a+b for a,b in zip(p,offset)) for p in (approach,exit)]
     first,second=c.length(approach,spots[1]),c.length(spots[1],exit)
     assert first<2100 and second<2100,(c.n,first,second)
     print('optional',c.n,'use points',len(spots),'approach/exit HU',first,second)
@@ -420,9 +425,10 @@ def _suite_lane(c,left,right,span,limit):
 
 
 def test_lifts(c):
-    room=c.jobs[0][1]
+    room_job=next(t for t in c.jobs if t[2]=="room")
+    room=room_job[1]
     a,b,z=room
-    assert c.jobs[0][2:4]==('room',78) and (a,b,z)==(4198,-2051,934)
+    assert room_job[3]==78 and (a,b,z)==tuple(v+t for v,t in zip((4198,-2051,934),c.xyz("siteOffset")))
     count=0
     # Walk the transverse doors, not just the longitudinal bedroom lanes.
     # At the centre of the suite (-272), looking either way crosses one
@@ -487,7 +493,7 @@ def test_lifts(c):
     assert math.dist((a+8,b,z+64),target)<88
     assert c.visible((a+8,b+21,z),c.one('xd_courier_dose')['p'])
     print('  707 positions',count,'stairs in/out',c.length(c.xyz('departure'),room),
-          c.length(room,c.jobs[1][1]))
+          c.length(room,c.jobs[c.jobs.index(room_job)+1][1]))
     for k in ('nw','sw','ne','se'):
         f='ht18_'+k+'_'
         sign=1 if k.endswith('w') else -1
@@ -643,12 +649,13 @@ def test_camera(c):
 
 def test_timer(c):
     test_camera(c)
-    arm,confirm,escape=(job[1] for job in c.jobs[1:4])
-    assert [job[2] for job in c.jobs[1:4]]==['timer','confirm','escape']
+    sequence=[job for job in c.jobs if job[2]!="pass"]
+    arm,confirm,escape=(job[1] for job in sequence)
+    assert [job[2] for job in sequence]==['timer','confirm','escape']
     south=float(re.search(r'^south <- ([-\d]+)',c.script,re.M)[1])
     limit=float(re.search(r'^timerLength <- ([\d.]+)',c.script,re.M)[1])
     assert limit==150.0,('paper deadline',limit)
-    radius=c.jobs[3][3]
+    radius=sequence[2][3]
     assert escape[1]+radius<south and -32<=escape[2]<=92
     first=c.length(arm,confirm)
     second=c.length(confirm,escape)
@@ -673,11 +680,56 @@ def test_timer(c):
         assert token in c.script,token
 
 
+def test_shuttle(c):
+    # Read the compiled I/O timeline. A later cut must not leave a previous
+    # player's view controller enabled, even if the helicopter model fails.
+    relay=c.one('xd_last_bus')
+    assert relay['classname']=='logic_relay'
+    def time_of(name,verb):
+        times=[float(a[3]) for event,a in relay['io'] if event=='OnTrigger'
+               and a[:2]==('xd_'+name,verb) and a[4]=='1']
+        assert len(times)==1,(name,verb,times)
+        return times[0]
+    assert c.script.count('EntFire("xd_last_bus","Trigger")')==1
+    end=0
+    for i in range(4):
+        tag='aircam'+str(i)
+        cam=c.one('xd_'+tag)
+        dest=c.one(cam['target_entity'])
+        assert cam['classname']==dest['classname']=='point_viewcontrol_multiplayer'
+        assert math.dist(cam['p'],dest['p'])>20
+        start=time_of(tag,'Enable')
+        assert end<=start<end+.04 and start<time_of(tag,'StartMovement')<start+.1
+        end=time_of(tag,'Disable')
+        landed=start+float(cam['interp_time'])
+        if i<3:assert abs(landed-end)<.05
+    fade=float(re.search(r'^busFade <- ([\d.]+)',c.script,re.M)[1])
+    stats=float(re.search(r'^busStats <- ([\d.]+)',c.script,re.M)[1])
+    cut=float(re.search(r'^busCut <- ([\d.]+)',c.script,re.M)[1])
+    assert abs(cut-time_of('aircam1','Enable'))<.04 and cut<time_of('winch','Open')
+    assert fade<stats<landed<end and end-stats>=4
+    assert abs(landed-fade-float(c.one('xd_black')['duration']))<.05
+    assert time_of('winch','Open')<time_of('flight','Open')<fade
+    assert c.one('xd_winch')['parentname']=='xd_flight'
+    for part in ('pilot','shuttle_supplyhumvee','shuttle_glass'):
+        ent=c.one('xd_'+part)
+        assert ent['parentname']=='xd_winch' and ent['solid']=='0'
+    assert time_of('rotor','PlaySound')<time_of('rotor','StopSound')<=end
+
+
 def test_finale(c):
+    test_shuttle(c)
     radio=c.one('xd_radio')
     port=c.one('xd_fuel_port')
     assert radio['type']=='4' and 'A_CustomFinaleValue1 = "xd_signal15_field"' in (SCRIPTS/'xd_signal15_finale.nut').read_text('utf8')
-    assert (SCRIPTS/'xd_signal15_field.nut').is_file()
+    for stage in ('approach','field'):
+        assert (SCRIPTS/f'xd_signal15_{stage}.nut').is_file()
+    for population in ('male_clown','charger'):
+        spawn=c.one('xd_field_'+population)
+        assert spawn['classname']=='info_zombie_spawn' and spawn['population']==population
+        assert spawn['AttackOnSpawn']=='1'
+    for i in range(4):
+        assert c.one(f'xd_fuel_tank{i}')['population']=='river_docks_trap'
     assert has(radio,'UseStart','xd_story','RunScriptCode','Called()')
     assert has(radio,'FinaleStart','xd_story','RunScriptCode','Depart()')
     assert has(port,'OnUseFinished','xd_story','RunScriptCode','FuelDone()')
@@ -692,7 +744,7 @@ def test_finale(c):
         r'^fuelHomes <- (.+)',c.script,re.M)[1])]
     limits=vec(re.search(r'fuelLimits <- \[([^\]]+)\]',c.script)[1])
     assert len(homes)==13 and 'fuelNeed <- 13' in c.script
-    for token in ('radio.SetOrigin(radioAt)','EntFire("xd_refill"+i,"ForceSpawn")','EntFire("xd_can_*","SpawnItem"','EntFire("xd_can_*","TurnGlowsOn"',
+    for token in ('radio.SetOrigin(radioAt)','SpawnEntityFromTable("weapon_scavenge_item_spawn"', 'EntFire("xd_refill"+i,"ForceSpawn")','EntFire("xd_can_*","SpawnItem"','EntFire("xd_can_*","TurnGlowsOn"',
                   'fuelCount++','EntFire("xd_rescue","Enable"',
                   'EntFire("xd_radio","FinaleEscapeVehicleReadyForSurvivors"',
                   'EntFire("xd_radio","FinaleEscapeFinished"'):
@@ -803,12 +855,12 @@ def main():
         preview_lift_source()
         return
     total=panels=0
-    for n in range(1,16):
+    for n in chapters.IDS:
         c=Cut(n)
         print('map',n,'jobs',len(c.jobs))
         total+=len(c.jobs)
         panels+=verify_jobs(c)
-        if n in (4,8):test_ambient(c)
+        if n in (4,9):test_ambient(c)
         if n==9:test_timer(c)
         if n==14:test_lifts(c)
         if n==15:test_finale(c)

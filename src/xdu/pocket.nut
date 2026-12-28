@@ -1,9 +1,11 @@
-// Per-player USABLE, non-solid map sheets. Nothing is drawn unless a human
-// stands still and holds WALK + USE (or RELOAD, safe while carrying). Never change an input or player view.
+// Non-solid sheets follow WALK + USE (or RELOAD, safe while carrying).
+// Leave movement and camera control with the player.
 // Placement uses normal depth testing and is cancelled by nearby walls.
 paperSlots <- []
 paperSince <- {}
 paperMapBroken <- false
+paperNext <- -1.0
+paperTick <- -1.0
 // Bit i belongs to this viewer's individual fold pin i, even with gaps.
 pinsOn <- [0,0,0,0]
 function HideFuelPins(slot,keep=0){
@@ -70,13 +72,16 @@ function CargoMap(h,slot,center,forward,right,up){
         ink=toyHolder==h?1:2
         if(toyHolder!=h)tracked=toyHolder.GetOrigin()
     }
-    if((chapter==1 || chapter==2 || chapter==5 || chapter==11 || chapter==13) && exitState==1)ink=1
+    if(chapter==14 && keptParcel && !keptToy)ink=3
+    if(chapter==1)ink=progress
+    if((chapter==5 || chapter==11) && exitState==1)ink=1
     if(chapter==11 && aidHolder!=null && aidHolder.IsValid() && !aidDone){
         ink=aidHolder==h?2:3
         if(aidHolder!=h)tracked=aidHolder.GetOrigin()
     }
     if(chapter==4)ink=streetSpent?2:(streetOn?1:0)
-    if(chapter==10 && (crossPhase==1 || crossPhase==2))ink=1
+    // A teammate may already be at the hospital when the courtyard fires.
+    if(chapter==11 && !ink && aidLost==null && (crossPhase==1 || crossPhase==2))ink=4
     if(chapter==15 && radioReady)ink=fuelCount>=fuelNeed?2:1
     if(ink!=cargoInk[slot])HideNote(slot)
     if(!ink)return
@@ -171,20 +176,37 @@ function HideSheet(i){
     EntFire("xd_goal"+i,"Disable")
     paperSlots[i]=null
 }
+// The mission timer discovers readers at 4 Hz. Follow only those readers
+// at server tick rate, even when the map is briefly hidden by a wall.
+// One callback serves all four slots and stops on the last key release.
+function PaperFrame(){
+    local now=Time()
+    if(paperTick==now)return
+    paperTick=now
+    paperNext=-1.0
+    local readers=[]
+    if(exitState!=4 && lostAt<0.0){
+        foreach(code,entry in paperSince){
+            local h=entry.player
+            if(h==null || !h.IsValid() || !h.IsSurvivor() || h.IsDead() ||
+               h.IsIncapacitated() || IsPlayerABot(h))continue
+            readers.append(h)
+        }
+    }
+    PocketMaps(readers,now)
+}
 function PocketMaps(humans,now){
     if(paperMapBroken)return
     if(paperSlots.len()==0)for(local i=0;i<4;i++)paperSlots.append(null)
     try {
-        local open={}
+        local open={},held={}
         foreach(h in humans){
             local code=h.GetEntityIndex()
             local buttons=h.GetButtonMask()
-            if((buttons & 393216)==0 || (buttons & 8224)==0 || (buttons & 1)!=0 || h.GetVelocity().Length()>16.0){
-                if(code in paperSince)delete paperSince[code]
-                continue
-            }
-            if(!(code in paperSince)){paperSince[code]<-now;continue}
-            if(now<paperSince[code]+0.34)continue
+            if((buttons & 393216)==0 || (buttons & 8224)==0 || (buttons & 1)!=0)continue
+            held[code]<-(code in paperSince && paperSince[code].player==h) ?
+                paperSince[code] : {player=h,since=now}
+            if(now<held[code].since+0.34)continue
             local slot=-1
             for(local i=0;i<4;i++){
                 if(paperSlots[i]==h){slot=i;break}
@@ -194,9 +216,10 @@ function PocketMaps(humans,now){
             local map=Item("xd_board"+slot),dot=Item("xd_spot"+slot)
             if(map==null || dot==null)continue
             local eye=h.EyePosition()
-            local forward=h.EyeAngles().Forward()
+            local view=h.EyeAngles()
+            local forward=view.Forward()
             local d=forward.Length2D()
-            if(d<0.20)continue
+            if(d<0.001)continue
             local right=Vector(forward.y/d,-forward.x/d,0)
             local up=Vector(-forward.z*forward.x/d,-forward.z*forward.y/d,d)
             local center=eye+forward*38.0+up*2.5-right*6.5
@@ -223,13 +246,14 @@ function PocketMaps(humans,now){
             map.SetForwardVector(forward)
             dot.SetOrigin(pin)
             dot.SetForwardVector(forward)
-            // Camera X is east, Y is north. Normalise the horizontal part
-            // so the bearing stays on the 24px ring even on stairs.
+            // The tip is drawn up (+Z). Positive roll turns it to screen
+            // right, so yaw 0 points east and yaw 90 points north. Normalise
+            // the offset separately so looking up never shrinks the arrow.
             local nib=Item("xd_bearing"+slot)
             if(nib!=null){
                 local plane=center-forward*0.55
                 nib.SetOrigin(plane+right*((x-512+24*forward.x/d)*0.03656)+up*((512-y+24*forward.y/d)*0.03656))
-                nib.SetForwardVector(forward)
+                nib.SetAngles(QAngle(view.x,view.y,90.0-view.y))
             }
             FieldTab(p,slot,center,forward,right,up)
             MapGoal(slot,center,forward,right,up)
@@ -246,6 +270,12 @@ function PocketMaps(humans,now){
             }
         }
         for(local i=0;i<4;i++)if(!(i in open))HideSheet(i)
+        paperSince=held
+        if(held.len() && paperNext<=now){
+            // The slow timer also recovers a dropped callback after lag.
+            paperNext=now+0.16
+            EntFire("xd_story","RunScriptCode","PaperFrame()",0.031)
+        }
     }catch(error){
         for(local i=0;i<4;i++)HideSheet(i)
         paperMapBroken=true

@@ -24,6 +24,7 @@ sys.path.insert(0,str(ROOT/'src'))
 from xdu import campus_chart, missions, outdoors
 from xdu.world import SCALE
 from source import HIDE, SKY
+from compiled_props import trim
 
 BUILD=ROOT/'build'
 REGISTRY=ROOT/'docs'/'校图楼位.json'
@@ -92,7 +93,12 @@ def chapter_vertices(data):
     offset,length=struct.unpack_from('<II',data,12+16*3)
     require(length%12==0 and 0<length//12<65536,'Invalid vertex buffer')
     a=np.frombuffer(data,dtype='<f4',count=length//4,offset=offset).reshape((-1,3))
-    return set(map(tuple,np.round(a.astype(float),1)))
+    vs=set(map(tuple,np.round(a.astype(float),1)))
+    # Detail batches are embedded in this same BSP. Include only those
+    # vertices whose static props and corresponding VVD/VTX both exist.
+    for _,_,xyz,_,_,_ in trim(data):
+        vs.update(map(tuple,np.round(xyz,1)))
+    return vs
 
 def model_points(s,keys,vs=None):
     """Read corner signatures, including faceted buildings and field surfaces.
@@ -262,10 +268,10 @@ def locate_chapter(s,vertices,records,geometry,keys):
         if len(part)<6 or (r['h']>=100 and np.max(part[:,2])<88):
             continue
         counts[n]=len(part)
-        r['cuts'].append(s.chapter)
+        r['cuts'].append(s.ch.number)
         if geom.distance(path)<=7.5:
-            r['near'].append(s.chapter)
-    return dict(n=s.chapter,title=s.ch.title,points=coords(path.simplify(.22).coords),
+            r['near'].append(s.ch.number)
+    return dict(n=s.ch.number,map=s.chapter,title=s.ch.title,points=coords(path.simplify(.22).coords),
                 sites=counts,hu=s.path_hu)
 
 def register_bay(s,chapter,records,geometry):
@@ -281,14 +287,14 @@ def register_bay(s,chapter,records,geometry):
         point=at(*room['center'])
         require(geometry[i].covers(Point(point)),'checkpoint outside host',j,point)
         l,b,r,t=room['inside']
-        bay=dict(n=j,xy=point,part=ROOMS[j-1][1],title=ROOMS[j-1][2],
+        bay=dict(n=s.ch.number-int(j==s.ch.inlet),xy=point,part=ROOMS[j-1][1],title=ROOMS[j-1][2],
                  perimeter=[at(l,b),at(l,t),at(r,t),at(r,b)],
                  doors=[at(x,y) for x,y,yaw in room['ports']])
         require(place.setdefault('bay',bay)==bay,'mismatched checkpoint',j)
-        chapter['finish' if s.chapter==j else 'start']=i
+        chapter['finish' if j==s.ch.outlet else 'start']=i
 
 
-def landmark_check(s,cloud,chapter):
+def landmark_check(s,cloud,chapter,in_frame):
     # Verify what can be seen back across map boundaries as well as the
     # primary interior. The tower has its own 66-part structural signature.
     n=chapter['n']
@@ -299,9 +305,13 @@ def landmark_check(s,cloud,chapter):
         11:[20,26,27,28,143],12:[1,22,143],13:[24,25],14:[4,15,18,21,24,51],
         15:[51,52,150]
     }
-    require(set(expected[n])<=set(chapter['sites']),'lost landmark in chapter',n,
-            set(expected[n])-set(chapter['sites']))
-    if n in (8,9):
+    # A former standalone sector can include remote scenery beyond
+    # the combined map's sky walls. Also check all in-bounds sites across
+    # the campaign below, regardless of the viewing distance.
+    wanted={place for key in s.ch.sectors for place in expected[key] if place in in_frame}
+    require(wanted<=set(chapter['sites']),'lost landmark in chapter',n,
+            wanted-set(chapter['sites']))
+    if 9 in s.ch.sectors:
         ox,oy=s.campus_origin
         elements=[(o.b[0]+ox,o.b[1]+oy,o.b[2],o.b[3]+ox,o.b[4]+oy,o.b[5],tuple(o.mats))
                   for o in s.boxes if getattr(o,'clock_tower',False)]
@@ -313,7 +323,7 @@ def pack(obj):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--output',type=Path,default=BUILD/'release100')
+    p.add_argument('--output',type=Path,default=BUILD/'release110')
     p.add_argument('--build',type=Path,default=BUILD)
     p.add_argument('--audit-only',action='store_true')
     args=p.parse_args()
@@ -338,6 +348,7 @@ def main():
     tower=sorted((*o.b,tuple(o.mats)) for o in a.boxes if getattr(o,'clock_tower',False))
     require(len(tower)>=60,'clock survey')
     chapters=[]
+    playable_sites=set()
     points=json.loads((build/'walk'/'places').read_text('utf8'))
     for r in records:
         r['cam']=camera_link(r,points)
@@ -347,7 +358,10 @@ def main():
     for entry in meta['maps']:
         s,vs=packed_scene(build/'trial94',entry,p)
         ch=locate_chapter(s,vs,records,geometry,keys)
-        landmark_check(s,tower,ch)
+        frame=box(*[(v+s.campus_origin[j%2])/SCALE for j,v in enumerate(s.sky_frame)])
+        in_frame={i for i,shape in geometry.items() if frame.intersects(shape)}
+        playable_sites.update(in_frame)
+        landmark_check(s,tower,ch,in_frame)
         register_bay(s,ch,records,geometry)
         n=ch['n']
         corridor=sh.transform(s.cordon_zone,lambda xy:(xy+s.campus_origin)/SCALE)
@@ -359,17 +373,18 @@ def main():
             # The route is not guaranteed to have sight of a landmark.
             # Mark only distance. Occluders and height are deliberately
             # ignored for the conservative forward test.
-            if geometry[i].distance(path)*SCALE < fog:
+            if i in in_frame and geometry[i].intersection(frame).distance(path)*SCALE < fog:
                 require(i in ch['sites'],'gap in chapter scenery',n,r['name'])
                 r['line'].append(n)
             if i in ch['sites'] and geometry[i].distance(corridor)*SCALE < fog:
                 r['range'].append(n)
         chapters.append(ch)
-    require([q['n'] for q in chapters]==list(range(1,16)),'chapter order')
-    require(sum('bay' in r for r in records)==14,'unlocated checkpoint')
+    require([q['n'] for q in chapters]==list(range(1,8)),'chapter order')
+    require(sum('bay' in r for r in records)==len(chapters)-1,'unlocated checkpoint')
     require(all(a['finish']==b['start'] for a,b in zip(chapters,chapters[1:])),'bay pairs')
-    missing=[r['name'] for r in records if not r['cuts']]
-    require(not missing,'sites missing from all compiled maps',missing)
+    missing=[r['name'] for r in records if not r['cuts'] and r['id'] in playable_sites]
+    require(not missing,'sites inside the seven bounds but absent from the package',missing)
+    require(len(playable_sites)>=132,'campaign coverage regressed',len(playable_sites))
     roads=[dict(name=w.name,kind=w.kind,width=w.width,points=coords(w.path.coords)) for w in a.plan.ways]
     summary.update(version=meta['version'],sha256=meta['sha256'],clock_parts=len(tower),
                    checkpoints=sum('bay' in r for r in records),

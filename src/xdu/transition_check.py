@@ -1,4 +1,4 @@
-"""Read-only audit of trials/xd_signal{1..15}.{bsp,nav}.
+"""Read-only audit of all playable xd_signal BSP/NAV pairs.
 
 By default only binary maps and NAV files are read. --course additionally
 uses trusted, locally built scene caches in that trials directory. Targets
@@ -10,6 +10,9 @@ from pathlib import Path
 from struct import Struct, unpack_from
 import re
 import sys
+
+if not __package__:sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from xdu import chapters
 
 START, CHECK, FINAL, VEHICLE, CLOSET = 128,2048,64,32768,65536
 DIRS=((1,0),(0,1),(-1,0),(0,-1))
@@ -173,10 +176,8 @@ def walk(nav,seeds,allowed):
 
 
 def chapter(base,i):
-    if str(Path(__file__).resolve().parents[1]) not in sys.path:
-        sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-    from xdu.chapters import ROOMS
     from xdu.shelter import layout
+    ch=chapters.chapter(i)
     name='xd_signal'+str(i)
     bsp=base/(name+'.bsp')
     data=BSP(bsp)
@@ -216,14 +217,14 @@ def chapter(base,i):
     n=(i>1)+(i<15)
     for key in ('info_landmark','info_changelevel','prop_door_rotating_checkpoint'):
         require(len(e[key])==n,name,key)
-    for j in (i-1,i):
-        if j not in range(1,15):continue
-        end=j==i
+    for j in (ch.inlet,ch.outlet):
+        if j not in chapters.ROOMS:continue
+        end=j==ch.outlet
         lm='xd_landmark_'+str(j)
         anchor=xyz(one([r for r in e['info_landmark'] if r['targetname']==lm],lm))
         x,y,z=anchor
         change=one([r for r in e['info_changelevel'] if r['landmark']==lm],lm)
-        require(change['map']=='xd_signal'+str(i+(1 if end else -1))
+        require(change['map']=='xd_signal'+str(ch.following if end else ch.previous)
                 and change['spawnflags']==('0' if end else '2'),name,'changelevel',lm)
         volume=data.model(change)
         zone=safe-starts if end else starts
@@ -240,7 +241,7 @@ def chapter(base,i):
         yaw=int(float(door['angles'].split()[1]))
         dx,dy=DIRS[yaw//90]
         side=-1 if end else 1
-        spec=layout(j,x,y,ROOMS[j][2])
+        spec=layout(j,x,y,chapters.ROOMS[j][2])
         u,v,facing=spec['ports'][int(not end)]
         require(facing==yaw,name,lm,'door orientation',facing,yaw)
         l,b,r,t=spec['inside']
@@ -487,11 +488,11 @@ def main(directory='build/trial94',*,course=False):
     prev=None
     total=Counter()
     print('chapter   areas   start   end   rescue_spots   finale   vehicle   review')
-    for i in range(1,16):
+    for i in chapters.IDS:
         rooms,stats=chapter(Path(directory),i)
         if i>1:
-            require(prev==rooms[i-1],i,'changed relative landmark, yaw, volume or inventory')
-        prev=rooms.get(i)
+            require(prev==rooms[chapters.chapter(i).inlet],i,'changed relative landmark, yaw, volume or inventory')
+        prev=rooms.get(chapters.chapter(i).outlet)
         total.update(dict(zip(('areas','start','end','rescue','finale','vehicle','review'),stats)))
         print(i,*stats)
         if course:
@@ -502,7 +503,7 @@ def main(directory='build/trial94',*,course=False):
             print('  samples',report['samples'],'lift edges',len(report['elevators']))
             for row in report['segments']:print(' ',row)
             total.update(row['severity'] for row in report['segments'])
-    print('14 matched transitions',dict(total))
+    print(len(chapters.IDS)-1,'matched transitions',dict(total))
     require(not any(total[k] for k in ('blocked', 'review', 'detour')), 'route review required', dict(total))
 
 
@@ -513,5 +514,4 @@ if __name__=='__main__':
     parser.add_argument('--trials')
     parser.add_argument('--course',action='store_true',help='also check routes from local build caches')
     args=parser.parse_args()
-    if args.course:sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
     main(args.trials or args.directory or 'build/trial94',course=args.course)

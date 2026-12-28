@@ -326,7 +326,7 @@ function InLeftRoom(pos){
     // The cross-aisle door is at midspan. Stay inside the room walls.
     // The common hall, right room and neighbouring floors cannot release it.
     if(chapter!=14)return false
-    local v=pos-jobs[0].at
+    local v=pos-roomPoint
     return fabs(v.z)<90 && fabs(v.x)<100 && v.y<=140 && v.y> -161
 }
 function Goal(){
@@ -338,8 +338,7 @@ function Goal(){
     if(j.act=="confirm")return "在 E 楼一层西穿堂接通回路"
     if(j.act=="escape")return "护送持稿人到南侧林道"
     if(j.act=="room")return "去 707 左室带上肥嘟嘟"
-    if(chapter==1)return "在行政楼南厅接通电源"
-    if(chapter==2)return "到游泳馆地下设备层启动排水"
+    if(chapter==1)return progress==0?"在行政楼南厅接通电源":"到游泳馆地下设备层启动排水"
     if(j.act=="lock")return "射击北门左侧的挂锁"
     if(j.act=="alarm")return "到街角关闭联防警报"
     if(j.act=="aid")return "进西药房　从配药台带上药箱"
@@ -387,12 +386,18 @@ function Begin(){
     printed=true
     nextRush=Time()+RandomFloat(10.0,18.0)
     ShowJob()
-    if(chapter==1)Say("站稳后按住 Shift + R 查看地图")
+    if(chapter==1)Say("按住 Shift + R 边走边看地图  蓝色箭头表示朝向")
     printl("[XD] campaign "+chapter+" live "+required.len()+" required")
 }
 function Advance(){
     if(lostAt>=0 || index>=jobs.len())return
     local job=jobs[index]
+    if((chapter==1 && progress==0) || job.act=="parcel"){
+        EntFire("xd_first_open","Trigger")
+        Sound()
+        if(chapter==1)Say("南厅已通电  穿过远望谷主副馆去泳馆地下排水")
+        else Say("穿过新综去海棠 18 号楼  从东南角电梯上七楼")
+    }
     if(job.act=="timer"){
         StartPaperRun()
         clockEnd=Time()+timerLength
@@ -438,7 +443,7 @@ function Press(i){
     Begin()
     if(i!=index){
         if(i>index && Time()>=noteTime){
-            Say("先到礼仪广场展台取回论文")
+            Say(chapter==1?"先到行政楼南厅送电":"先到礼仪广场展台取回论文")
             noteTime=Time()+18.0
         }
         return
@@ -549,7 +554,7 @@ function Step(){
     if(chapter==14)CabinTick(now,humans)
     if(printed)PatrolTick(now,humans,team)
     if(chapter==4 && printed)StreetTick(now,humans,team)
-    if(chapter==8 && printed)CheckStacks(now,humans,team)
+    if(patrolSector==8 && printed && !paperRun && !paperRunFinished)CheckStacks(now,humans,team)
     PocketMaps(humans,now)
     Mementos(now,humans,team)
     if(clockEnd>0.0 && !Timer(now,team))return
@@ -566,7 +571,7 @@ function Step(){
         if(task.act=="lock")Prompt(now,humans,"lock",accessAt-Vector(0,6,0),"射击或近战打断挂锁",360)
         if(task.panel!=null){
             local line="按 E 送电开闸"
-            if(chapter==2)line="按 E 启动排水泵"
+            if(chapter==1 && progress>0)line="按 E 启动排水泵"
             if(task.act=="confirm")line="按 E 接通疏散回路"
             if(task.act=="timer")line="按 E 取稿会引来尸潮  @@PAPER_TIME@@内交稿并全队过线"
             Prompt(now,humans,index,task.panel,line)
@@ -595,6 +600,6 @@ function Step(){
             }
         }
     }else if(chapter==15)Extraction(now,humans,team)
-    ObjectiveTick(now)
+    ObjectiveTick(now,humans)
     if(!paperRun && !paperRunFinished && (chapter!=4 || !streetOn))Flank(now,team)
 }

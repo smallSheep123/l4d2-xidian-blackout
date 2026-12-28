@@ -21,6 +21,8 @@ import sys
 sys.dont_write_bytecode=True
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
+from xdu import chapters
+from xdu.sector import SITE_ORIGINS, FRAMES
 from xdu import transition_check as tc
 
 # Landing, chapter, centre XYZ, shaft angle, required run, minimum height
@@ -28,15 +30,13 @@ from xdu import transition_check as tc
 PRINTED=[
     ('pump-exit', 2, 3115, -4682, -175, -165.5, 470, 60),
     ('F-exit', 9, 4050, 1360, 5.29, 36, 900, 0),
+    ('court-door', 11, -4729, -2256, 6, 88.3, 600, 0),
 ]
 
-# The four flights remain walkable as exploration areas. Verify the
-# actual stairs independently of the public route's printed strokes.
+# The plaza descent stays open. check_optional.py verifies the physical
+# barriers on the closed upper-floor flights, including the library.
 SIDE_FLIGHTS=[
-    ('B-west', 7, -1530, -1067, 0, -28.8, 470, 50),
     ('plaza-dn', 8, 3493.25, 532.86, 2.18, -8.55, 540, -50),
-    ('library-dn', 8, -1970, 1667, 310, -12.1, 470, -80),
-    ('canteen', 12, -2247, 43, 6, -159.5, 470, 70),
 ]
 
 # The extra straight arrows have gone. Keep their verified lines through
@@ -45,23 +45,22 @@ SIDE_FLIGHTS=[
 PASSAGES=[
     # Camera to 50 HU inside each revised threshold. Centre the 3.4°
     # error cone on the actual reveal, including the short porches.
-    ('end01',1,3995,-6690,5,268.3,230),
     ('end02',2,1934,-5068,0,88.3,230),
-    ('end03',3,-9268,-6940,5,268.3,230),
     ('end04',4,-10722,7404,6,268.3,350),
-    ('end05',5,-2376,6288,6,178.3,170),
     ('end06',6,-1092,8100,5,88.3,230),
-    ('end07',7,1492,-2072,5,-1.7,230),
-    ('end08',8,1438,4364,5,88.3,334),
     ('end09',9,7160,980,5,-1.7,230),
-    ('end10',10,899,4064,6,-1.7,230),
-    ('end11',11,-3228,7232,6,178.3,170),
     ('end12',12,-5388,-2420,0,268.3,230),
-    ('end13',13,-3596,-403,0,178.3,230),
     ('end14',14,-5856,-3744,0,268.3,170),
+    # Walk the two new through routes, away from the closed upper floors.
+    ('A-hall',8,-10818,6918,6,-1.7,300),
+    ('B-hall',8,-6368,5510,6,-1.7,450),
+    ('B-south',8,-5826,5262,6,-91.7,270),
+    ('court-in',11,-7322,-5314,6,88.3,280),
+    ('court-out',11,-5026,-2258,6,-1.7,260),
+    ('to-clinic',11,-3746,-1410,0,-1.7,560),
     ('museum',2,1700,-59,5.04,-103,660),
     ('track-N',6,-3300,-1920,5,75,590),
-    ('lib-west',8,-3351,2500,1.68,0,620),
+    ('lib-west',8,-2194,2270,6,-1.7,620),
     ('SE-in',14,4658,-1236,7,-90,275),
     ('SE-call',14,4658,-1522,6,0,190),
     ('707-exit',14,3926,-2018,934,90,250),
@@ -70,14 +69,14 @@ PASSAGES=[
     ('lift-NW',14,2916,-1068,6,91.3,360),
     ('solar',6,2773.611,-5330.319,9,-28,465),
     ('pond',6,-2893.468,5071.893,0,150,460),
-    ('D-2F',9,-4937.552,325,206,-137,390),
+    ('D-1F',9,-6860,366,5,-1.7,390),
     ('to-clock',9,-6998.943,1568.819,1.68,37,650),
     ('market',13,3277.246,-1957.326,12,114,440),
     ('SW-1F',14,2865.193,-1995.346,6,13,660),
     ('dining',14,2126.853,1235.569,1.68,85,710),
     ('arena',15,-1422.159,1647.316,6,144,520),
     ('north-gap',15,833,-1006,2.01,155,535),
-    ('clinic-exit',11,-32,5831,6.01,66,344),
+    ('clinic-exit',11,47,5816,6,86,450),
     ('lamp',2,-2188,-6532,.01,0,485),
     ('verge',3,-1984,5407,1.05,93,485),
     ('post',4,-1034,4734,5,-148,540),
@@ -131,7 +130,7 @@ def survey(bsp,nav,mark,stairs=False):
     if stairs:
         # Complete the descent on the eastern flight. A ray leaving that
         # band can be clear in the air and still fail as a walking line.
-        floors=[b for b in floors if b[3]>-3913 and b[0]<-3793]
+        floors=[b for b in floors if b[3]>X-42 and b[0]<X+78]
     def trace(yaw):
         u=math.cos(math.radians(yaw));v=math.sin(math.radians(yaw))
         gap=None;h=Z
@@ -155,7 +154,8 @@ def survey(bsp,nav,mark,stairs=False):
 
 def report(code,bsp,nav,mark,need,tag):
     if code=='lib-west':
-        return landing(code,tc._Walking(None,bsp,[]),mark,need,130,tag)
+        # The new eastbound lane passes the sealed staircase at grade.
+        return landing(code,tc._Walking(None,bsp,[]),mark,need,0,tag)
     stairs=code=='clock-E'
     q=survey(bsp,nav,mark,stairs)
     ok=all(d>=need for d,_,_ in q)
@@ -177,11 +177,11 @@ def report(code,bsp,nav,mark,need,tag):
         extra='  door err=%+.1f/%+.1f'%tuple(offsets)
     if stairs:
         # Even at 1,010 HU, a steep off-axis ray can be short of the apron.
-        xs=[mark[0]+(3214-mark[1])/math.tan(math.radians(mark[3]+e))
+        xs=[987/math.tan(math.radians(mark[3]+e))
             for e in (0,3.4)]
-        ok=ok and all(-3912<=x<=-3794 for x in xs) and all(
-            gap is None and p[2]<10 and p[1]>=3200 for _,gap,p in q)
-        extra='  foot x=%d/%d z=%d/%d'%(*map(round,xs),*(round(p[2])for _,_,p in q))
+        ok=ok and all(-41<=x<=77 for x in xs) and all(
+            gap is None and p[2]<10 and p[1]>=mark[1]+973 for _,gap,p in q)
+        extra='  foot x=%d/%d z=%d/%d'%(*[round(x+mark[0]) for x in xs],*(round(p[2])for _,_,p in q))
     clear='/'.join(str(r[0]) for r in q)
     gap='/'.join(str(r[1]) if r[1]!=None else '-' for r in q)
     state=('OK' if ok else 'CHECK') if need else 'other'
@@ -213,27 +213,37 @@ def landing(code, world, mark, need, rise, tag):
     return good
 
 
+def station(chapter, probes):
+    # Fixture locations are in the original survey frames. Read all of
+    # their geometry and navigation from the joined BSP and NAV pair.
+    ch=chapters.chapter(chapter)
+    ox,oy=FRAMES.get(chapter,SITE_ORIGINS[chapter])[:2]
+    for code,n,x,y,*more in probes:
+        if n in ch.sectors:
+            a,b=SITE_ORIGINS[n]
+            yield code,x+a-ox,y+b-oy,*more
+
+
 def main():
+    assert [row[1] for row in PASSAGES if row[0].startswith('end')]==[ch.outlet for ch in chapters.CHAPTERS[:-1]]
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('folder',type=Path,nargs='?',default=ROOT/'build/trial94')
-    p.add_argument('--only',type=int,nargs='+',choices=range(1,16))
+    p.add_argument('--only',type=int,nargs='+',choices=chapters.IDS)
     p.add_argument('--compare',action='store_true')
     p.add_argument('--all',action='store_true')
     opts=p.parse_args()
     nmarks=cases=passed=missing=extra=lines=walked=0
-    for chapter in opts.only or range(1,16):
+    for chapter in opts.only or chapters.IDS:
         path=opts.folder/f'xd_signal{chapter}.bsp'
         bsp=tc.BSP(path)
         nav=tc.navigation(path.with_suffix('.nav'),path.stat().st_size)
         marks=road_faces(path)
         nmarks+=len(marks)
-        world=tc._Walking(None,bsp,[]) if marks or any(v[1]==chapter for v in SIDE_FLIGHTS) else None
-        for code,n,x,y,z,yaw,need,rise in SIDE_FLIGHTS:
-            if chapter!=n:continue
+        world=tc._Walking(None,bsp,[]) if marks or any(station(chapter, SIDE_FLIGHTS)) else None
+        for code,x,y,z,yaw,need,rise in station(chapter, SIDE_FLIGHTS):
             lines+=1
             walked+=int(landing(code,world,(x,y,z,yaw),need,rise,'side'))
-        for code,n,x,y,z,yaw,need,rise in PRINTED:
-            if n!=chapter:continue
+        for code,x,y,z,yaw,need,rise in station(chapter, PRINTED):
             cases+=1
             pool=marks
             near=[o for o in pool if math.dist(o[:3],(x,y,z))<24 and abs(o[2]-z)<4]
@@ -252,8 +262,7 @@ def main():
             extra+=1
             print(f'BSP   {chapter:02d} unexpected straight mark {mark}')
             if opts.all:report(f'{chapter:02d}alt{i}',bsp,nav,mark,0,'BSP')
-        for code,n,x,y,z,yaw,need in PASSAGES:
-            if n!=chapter:continue
+        for code,x,y,z,yaw,need in station(chapter, PASSAGES):
             lines+=1
             walked+=int(report(code,bsp,nav,(x,y,z,yaw),need,'walk'))
     print(f'Landing marks {passed}/{cases}, missing {missing}, extra {extra}, '

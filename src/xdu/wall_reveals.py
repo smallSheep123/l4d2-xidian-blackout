@@ -122,7 +122,7 @@ def _finish(o,face,m):
 def _seat_panels(s):
     # These exhibit boards were either standing several HU off the backing
     # or, at the two side openings, overhanging a clear opening by 67 HU.
-    if s.chapter==2 and 'mus' in s.cores:
+    if 2 in s.ch.sectors and 'mus' in s.cores:
         x,y,w,d=s.cores['mus']
         for o in s.boxes:
             if o.group!='mus' or not getattr(o,'legacy',False):continue
@@ -137,7 +137,7 @@ def _seat_panels(s):
                 if b in (y-459,y-456):b=y-464
                 o.b=(l,b,z,r,t,h)
                 o.full=True
-    if s.chapter==6:
+    if 6 in s.ch.sectors:
         for o in s.boxes:
             if o.group!='act' or 'xdu/ws_stage' not in o.mats:continue
             l,b,z,r,t,h=o.b
@@ -502,13 +502,14 @@ def _stands(parts,f):
 
 
 def install(s):
-    if s.chapter not in _GROUPS or getattr(s,'wall_reveals_fixed',False):return
+    groups=[g for k in s.ch.sectors for g in _GROUPS.get(k,())]
+    if not groups or getattr(s,'wall_reveals_fixed',False):return
     old=s.group,s.tier
     try:
         s.tier=0
         _seat_panels(s)
         frames=_Frames(s)
-        for g in _GROUPS[s.chapter]:
+        for g in groups:
             parts=[o for o in s.boxes if o.group==g and not o.owner and not hasattr(o,'quad')]
             if not parts:continue
             s.group=g

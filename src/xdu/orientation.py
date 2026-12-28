@@ -51,14 +51,16 @@ def location(s):
         zones.append([*map(round,rect),round(lower),round(upper),labels.index(text)])
     for room in (s.incoming,s.outgoing):
         if room:add('安全屋',room['inside'],-40,130)
-    if s.chapter==2:
+    if 'swim' in s.cores:
         add('泳馆设备层 B1',s.depressions[0][:4],-350,-62)
         for l,b,r,t,z in s.depressions[1:]:
             add('泳池内',(l,b,r,t),-250,-23)
-    if s.chapter==8:
-        for l,b,r,t,z in s.depressions:add('下沉广场',(l,b,r,t),-300,-36)
+    if 8 in s.ch.sectors:
+        for l,b,r,t,z in s.depressions:
+            if z==-120:add('下沉广场',(l,b,r,t),-300,-36)
     if s.chapter==14:
-        add('海棠18　7F·707', (3508,-2355,4368,-1778),872,998)
+        from .world import offset
+        add('海棠18　7F·707',offset((3508,-2355,4368,-1778),*s.site_offset),872,998)
         for key in ('nw','ne','sw','se'):
             from .direct import cabin
             a,b,_=cabin(s,key)
@@ -88,8 +90,8 @@ def location(s):
         add(CORE[key]+'　1F',(x-w/2,y-d/2,x+w/2,y+d/2),-30,88)
     if s.chapter==14:
         # Lower plate of the annex and four lift lobbies.
-        add('海棠18　1F',(2496,-2148,5040,-462),-30,88)
-    for text,x,y,u,v in DISTRICT[s.chapter]:
+        add('海棠18　1F',offset((2496,-2148,5040,-462),*s.site_offset),-30,88)
+    for text,x,y,u,v in (area for i in s.ch.sectors for area in DISTRICT[i]):
         l,b=xy(x,y);r,t=xy(u,v)
         add(text,(l-ox,b-oy,r-ox,t-oy))
     return labels,zones

@@ -5,7 +5,7 @@ else:
     from focus_cases import INTRO
 
 STREET=INTRO+r"""
-local entry=Vector(-742,4930,0)
+local entry=siteOffset+Vector(-742,4930,0)
 wakeCalls <- []
 function RushVictim(h,r){wakeCalls.append([h,r])}
 function extra(){
@@ -26,10 +26,10 @@ def cases():
     def road(name,snippet):
         result.append((4,"street / "+name,STREET+snippet))
     def stacks(name,snippet):
-        result.append((8,"library / "+name,INTRO+snippet+r"""
-        lit("")
+        result.append((9,"library / "+name,INTRO+snippet+r"""
+        lit("paper")
         chart(0)
-        check(exitState==1 && required.len()==0 && !Fired("director.ForcePanicEvent"),"not a gate")
+        check(!exitState && !progress && required.len()==3 && !Fired("director.ForcePanicEvent"),"not a gate")
         check(chats.len()==0,"no upstairs chat")
         """))
     road("reach panel before siren",r"""
@@ -78,8 +78,8 @@ def cases():
     """)
     road("crossing a side street does not clear the alarm",r"""
         a.at=entry;tick()
-        b.at=Vector(-6980,3520,1);tick();lit("alarm");chart(0)
-        a.at=Vector(-8180,4710,1);tick()
+        b.at=siteOffset+Vector(-6980,3520,1);tick();lit("alarm");chart(0)
+        a.at=siteOffset+Vector(-8180,4710,1);tick()
         b.at=entry;tick();lit("alarm")
         check(streetOn && !streetSpent && !exitState && !Fired("xd_gates_open.Trigger"),"side exit")
         b.at=jobs[index].at;QuietStreet();endCheck()
@@ -94,7 +94,7 @@ def cases():
     """)
     road("distant population and safety window",r"""
         wall=true
-        for(local i=0;i<32;i++)crowd.append(Human(5+i,Vector(-6200,1286,0)))
+        for(local i=0;i<32;i++)crowd.append(Human(5+i,siteOffset+Vector(-6200,1286,0)))
         check(WavePressure()=="crowd" && WavePressure(true)==null,"distant population")
         a.at=entry;tick();tick(1.5)
         check(extra()==1,"local alarm was suppressed")
@@ -117,7 +117,7 @@ def cases():
         wall=true;a.at=entry;tick()
         for(local i=0;i<18;i++)tick(0.5)
         check(extra()==6 && streetWave==1,"first approach")
-        a.at=Vector(-3610,3500,0)
+        a.at=siteOffset+Vector(-3610,3500,0)
         for(local i=0;i<18;i++)tick(0.5)
         check(streetWave==2 && extra()==12,"second corner "+extra())
         QuietStreet();tick(8);endCheck()
@@ -158,12 +158,12 @@ def cases():
             QuietStreet()
             endCheck()
         """)
-    stacks("third floor optional",r"""
+    stacks("ground floor optional",r"""
         wall=true
-        a.at=Vector(-1760,3720,0);tick()
-        bot.at=Vector(-2840,2520,110);tick()
+        a.at=patrolOffset+Vector(-1760,3720,0);tick()
+        bot.at=patrolOffset+Vector(-2218,2100,6);tick()
         check(!readingChecked,"outside or bot")
-        b.at=Vector(-2870,2510,98);tick();tick(2.0)
+        b.at=patrolOffset+Vector(-2218,2100,6);tick();tick(2.0)
         check(readingChecked && Fired("xd_reading_guest.SpawnZombie")==1,"one encounter")
         b.at=departure;tick(40);b.at=bot.at;tick()
         check(Fired("xd_reading_guest.SpawnZombie")==1,"no refill")
@@ -171,7 +171,7 @@ def cases():
     for name,setup in (('seen','wall=false'),('occupied','nearbyDanger=true'),
             ('close','bot.at=readingGuest'),('emergency','a.down=true'),
             ('director','Director.pending=8'),('vehicle','CarAlarm()')):
-        stacks(name,'wall=true;b.at=Vector(-2870,2510,98);'+setup+r"""
+        stacks(name,'wall=true;b.at=patrolOffset+Vector(-2218,2100,6);'+setup+r"""
             tick()
             check(readingChecked && !Fired("xd_reading_guest.SpawnZombie"),"exposed or unsafe witch")
             wall=true;nearbyDanger=false;a.down=false;Director.pending=0;bot.at=departure

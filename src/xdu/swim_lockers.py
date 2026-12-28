@@ -153,7 +153,9 @@ def _wet_fittings(s):
 
 def install(s):
     """Retain every base collision hull. Face numbers increase left to right."""
-    if s.chapter!=2 or hasattr(s,'locker_runs'):return
+    from .sector import site
+    if 'swim' not in s.ch.active or hasattr(s,'locker_runs'):return
+    _,dy=site(s,2)
     rows=defaultdict(list)
     for o in s.boxes:
         if o.group!='swim' or o.owner:continue
@@ -188,13 +190,13 @@ def install(s):
                 stats['walls']+=1
                 for i in range(count):
                     a,b=round(i*w/count),round((i+1)*w/count)
-                    if (k,side,n) in ((2,-3033,7),(3,-4518,10),(3,-4832,14)):
+                    if (k,side-dy,n) in ((2,-3033,7),(3,-4518,10),(3,-4832,14)):
                         stripped(f,a,b,low,top,min(31,d-3))
                         stats['open']+=1
                     else:
                         face(a,b,low,top,'nt_keys'+str(n))
                         # Raised pulls on the two banks beside the competition deck.
-                        if side==-3033:
+                        if side-dy==-3033:
                             for j in range(3):
                                 u=round(a+(j+.774)*(b-a)/3)
                                 f.box(u-1,-2,low+37,u+1,0,low+46,'wr_zinc',decor=True).full=True

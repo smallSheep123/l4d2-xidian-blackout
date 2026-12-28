@@ -112,6 +112,7 @@ def _options(pt,m,sign):
 
 
 def _replace(s,world,pt,m,sign,fixed=None):
+    from .sector import site
     from .trail import ground_projection,ray
     if not fixed:
         before=distances(world,m['at'],m['direction'],sign)
@@ -147,7 +148,7 @@ def _replace(s,world,pt,m,sign,fixed=None):
         if abs(z-look[2])>45 or hypot(dx,dy)<111 or dx*a+dy*b<92:continue
         if not ray(s,look,(x,y,z+2)):continue
         sizes=((55,22),(42,18)) if key=='road' else ((51,32),(42,25))
-        if s.chapter==6 and m['site'][:2]==(-2383,2006):
+        if 6 in s.ch.sectors and m['site'][:2]==site(s,6,-2383,2006):
             # Narrow bridge paving ends before the low kerb.
             sizes=((37,22),(32,19))
         for w,h in sizes:
@@ -191,6 +192,8 @@ ADJUST={
     # off the approach lane sends the player back into the side rail.
     (5,3859,840):(3850,887,1.68,90,'right'),
     (5,4919,764):(4919,708,466,-90,'left'),
+    # Clear the door return before turning west in the Dingxiang arcade.
+    (5,5050,3158):(5126,3229,6,102,'left'),
     (7,-1376,-1119):(-1530,-1067,0,-28.8,'road'),
     # The lane north of the library stairs also passes the flat sweep.
     # Turn onto the flight itself, between the rails at Y=2432 and 2596.
@@ -218,10 +221,13 @@ ADJUST={
 
 
 def fit(s,pt):
+    from .sector import site
     world=tc._Walking(s,None,[])
+    positions={site(s,k,x,y):site(s,k,*value) for (k,x,y),value in ADJUST.items()
+               if k in s.ch.sectors}
     for m in s.trail:
         x,y,_,_=m['site']
-        fixed=ADJUST.get((s.chapter,x,y))
+        fixed=positions.get((x,y))
         if not fixed and (m['decision']!='turn' or m['kind'] not in ('left','right')):continue
         _replace(s,world,pt,m,1 if m['kind']=='left' else -1,fixed)
         if (s.chapter,x,y)==(4,-9650,3364):

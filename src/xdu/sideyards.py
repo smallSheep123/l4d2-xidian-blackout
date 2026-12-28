@@ -302,7 +302,7 @@ def _lamp(f,key,w,sign):
 # distant flat entrance when its high-detail tier has been culled.
 TIES = {1183390328:(276,370), 1183390336:(410,435),
         1434612374:(495,514), 1434612370:(1583,1673)}
-NORTH = {1434612381:(0,), 1434612386:(0,)}
+NORTH = {1434612386:(0,)}
 
 
 def _floors(s):

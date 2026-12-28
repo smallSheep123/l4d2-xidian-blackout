@@ -75,13 +75,14 @@ img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 <div class="note"><h2>通关要做什么</h2><p id="todo"></p></div>
 <div class="note"><h2>认路与搜寻</h2><p id="explain"></p></div>
 <p id="tip"></p></aside></main>
-<div class="foot"><span>0.9.10　·　离线核对图。上北下南。近路按本版导航网格和任务点计算，实际用时取决于战况。勾选搜寻点可查看室内和车里的额外物资。围挡层只标出专门分流的路障。取景图来自网页预览，不能读取游戏中的实时位置。</span><a href="全校楼位核对.html" target="_blank" rel="noopener">查全校楼位 ↗</a><a id="refuge" href="安全屋巡览.html" target="_blank" rel="noopener">看安全屋 ↗</a><a href="校园建筑巡览.html" id="gallery" target="_blank" rel="noopener">打开建筑巡览 ↗</a></div>
+<div class="foot"><span><span id="version"></span>　·　离线核对图。上北下南。近路按本版导航网格和任务点计算，实际用时取决于战况。勾选搜寻点可查看室内和车里的额外物资。围挡层只标出专门分流的路障。取景图来自网页预览，不能读取游戏中的实时位置。</span><a href="全校楼位核对.html" target="_blank" rel="noopener">查全校楼位 ↗</a><a id="refuge" href="安全屋巡览.html" target="_blank" rel="noopener">看安全屋 ↗</a><a href="校园建筑巡览.html" id="gallery" target="_blank" rel="noopener">打开建筑巡览 ↗</a></div>
 <script>
 const db=CAMPUS_JSON;
 const $=id=>document.getElementById(id),fmt=n=>String(n).padStart(2,'0'),map=$('plot'),ctx=map.getContext('2d'),atlas=new Image(),[west,south,east,north]=db.bounds;
 let s,view=0,mode='all',w=1,h=1,scale=1,fit=1,cx,cy,ready=false,pins=[],pressed=null,hot=null;
-for(const r of db.ch)$('sel').add(new Option(fmt(r.n)+'　'+r.name,r.n));
-const floors={1:{2:'二层',3:'三层'},2:{'-1':'地下设备层',2:'看台及二层',3:'三层'},3:{2:'二层弧廊'},6:{2:'剧场上层'},7:{2:'二层',3:'三层'},8:{'-1':'下沉广场',2:'二层',3:'三层'},9:{2:'二层'},10:{2:'二层',3:'三层'},12:{2:'二层'},13:{2:'二层'},14:{2:'餐厅二层',7:'宿舍七层'}};
+$('version').textContent=db.version;
+for(const r of db.ch)$('sel').add(new Option(fmt(r.number)+'　'+r.name,r.n));
+const floors={1:{'-1':'地下设备层'},9:{'-1':'下沉广场'},14:{2:'驿站二层',7:'宿舍七层'},15:{2:'西看台'}};
 function floorOf(z=0){
  if(z<-64)return -1;if(z<85)return 1;if(z>875)return 7;
  if([2,3,6,9,12,13,14].includes(s.n))return z>307?3:2;
@@ -89,9 +90,10 @@ function floorOf(z=0){
 }
 function floorName(z){let k=floorOf(z);return floors[s.n]?.[k]||({1:'地面层',2:'二层',3:'三层',4:'四层',5:'五层',6:'六层',7:'七层'})[k]||'室外'}
 function choose(id){
- s=db.ch[((id-1)%15+15)%15];$('sel').value=s.n;$('title').textContent=s.name;$('number').textContent='第 '+fmt(s.n)+' 章　/　15';$('via').textContent=s.notes[0];
+ s=db.ch.find(r=>r.sectors.includes(id))||db.ch[0];
+ $('sel').value=s.n;$('title').textContent=s.name;$('number').textContent='第 '+fmt(s.number)+' 章　/　'+db.ch.length;$('via').textContent=s.notes[0];
  $('todo').textContent=s.notes[1];$('explain').textContent=s.notes[2];
- $('tip').textContent='游戏中站稳，按住 Shift + R 约半秒。看折图顶端的地名和楼层，位置圈外的小点表示朝向。';
+ $('tip').textContent='游戏中按住 Shift + R 可以边走边看折图。地图上北下南，蓝箭头跟随视线转动。';
  $('finds').disabled=!s.finds.length;$('finds').parentNode.style.opacity=s.finds.length?'1':'.46';
  $('fences').disabled=!s.barriers.length;$('fences').parentNode.style.opacity=s.barriers.length?'1':'.46';
  const picker=$('level');picker.replaceChildren(new Option('全部楼层','0'));const all=new Set([1,...s.sights.map(t=>floorOf(t.z)),...s.goals.map(t=>floorOf(t[2])),...s.finds.map(t=>floorOf(t[2])),...s.cans.map(t=>floorOf(t[2]))]);
@@ -106,7 +108,7 @@ function picture(n,center=true){
  view=(n+s.sights.length)%s.sights.length;
  const a=s.sights[view];$('pic').src=a.uri;$('pic').alt=a.title;$('spot').textContent=a.title; $('spot').title=floorName(a.z);
  $('enter').href='preview.html#'+s.n+'-view-'+a.id;$('gallery').href='校园建筑巡览.html#'+a.id;
- $('refuge').href='安全屋巡览.html#'+(s.n===15?'14-2':s.n+'-0');
+ $('refuge').href='安全屋巡览.html#'+(s.n===15?(s.number-1)+'-2':s.number+'-0');
  $('count').textContent=(view+1)+' / '+s.sights.length;
  if(center){$('level').value=0;let [x,y]=pixel(a.pt);if(x<60||x>w-60||y<46||y>h-46){[cx,cy]=a.pt;}hot=null;paint()}
 }
@@ -178,7 +180,8 @@ function paint(){
  o.strokeStyle='#ffe2aa';o.lineWidth=3;o.strokeRect((cx-west-w/scale/2)*mx,(north-cy-h/scale/2)*my,w/scale*mx,h/scale*my)
 }
 function zoom(f,x=w/2,y=h/2){let old=scale;scale=Math.min(fit*9,Math.max(fit*.52,scale*f));cx+=(x-w/2)*(1/old-1/scale);cy-=(y-h/2)*(1/old-1/scale);paint()}
-$('prev').onclick=()=>choose(s.n-1);$('next').onclick=()=>choose(s.n+1);$('sel').onchange=e=>choose(+e.target.value);
+function advance(step){choose(db.ch[(s.number-1+step+db.ch.length)%db.ch.length].n)}
+$('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('sel').onchange=e=>choose(+e.target.value);
 $('back').onclick=()=>picture(view-1);$('forward').onclick=()=>picture(view+1);$('level').onchange=()=>{hot=null;const k=+$('level').value;
  if(k&&floorOf(s.sights[view].z)!==k){
   const candidate=s.sights.findIndex(a=>floorOf(a.z)===k);
@@ -193,7 +196,7 @@ map.onpointermove=e=>{if(pressed){cx=pressed[2]-(e.offsetX-pressed[0])/scale;cy=
  let a=pins.find(t=>Math.hypot(t.xx-e.offsetX,t.yy-e.offsetY)<13);if((a?.title||null)!==hot){hot=a?.title||null;paint()}};
 map.onpointerup=e=>{if(pressed&&Math.hypot(e.offsetX-pressed[0],e.offsetY-pressed[1])<7){let a=pins.find(t=>Math.hypot(t.xx-e.offsetX,t.yy-e.offsetY)<14);hot=a?.title||null;paint()}pressed=null};
 map.onpointercancel=()=>pressed=null;
-const chapter=()=>{const n=Number(location.hash.slice(1));return Number.isInteger(n)&&n>=1&&n<=15?n:1};
+const chapter=()=>Number(location.hash.slice(1));
 window.onhashchange=()=>choose(chapter());
 atlas.onload=()=>{ready=true;paint()};atlas.src=db.base;new ResizeObserver(resize).observe(map);resize();choose(chapter());
 </script></html>

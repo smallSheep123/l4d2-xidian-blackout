@@ -34,22 +34,43 @@ class Chapter:
     keys:str
     route:tuple
     events:tuple
+    first:int=0
+    last:int=0
+    lead:int=0
     @property
     def active(self):return self.keys.split()
     @property
     def name(self):return 'xd_signal'+str(self.index)
     @property
-    def start(self):return ENTRY if self.index==1 else ROOMS[self.index-1][:2]
+    def number(self):return IDS.index(self.index)+1
     @property
-    def end(self):return EXIT if self.index==15 else ROOMS[self.index][:2]
+    def previous(self):return IDS[self.number-2] if self.number>1 else 0
+    @property
+    def following(self):return IDS[self.number] if self.number<len(IDS) else 16
+    @property
+    def sectors(self):return range(self.first or self.index,self.outlet+1)
+    @property
+    def inlet(self):return self.sectors.start-1
+    @property
+    def outlet(self):return self.last or self.index
+    def segments(self):
+        """First survey control in each uninterrupted section of this cut."""
+        start=int(bool(self.inlet))
+        for key in self.sectors:
+            yield key,start
+            start+=len(CONNECTORS.get(key,SECTORS[key-1].route))
+    @property
+    def start(self):return ENTRY if not self.inlet else ROOMS[self.inlet][:2]
+    @property
+    def end(self):return EXIT if self.outlet==15 else ROOMS[self.outlet][:2]
     def controls(self,s):
         def locate(pt):
             if isinstance(pt,str):return tuple(s.original_goals[pt][1]['pos'])
             return (*xy(*pt[:2]),*pt[2:])
         coords=[]
-        if self.index!=1:coords.append(door(self.index-1,1))
+        if self.inlet:coords.append(door(self.inlet,1))
         coords.extend(map(locate,self.route))
-        if self.index!=15:coords.append(door(self.index,-1))
+        if self.outlet!=15:coords.append(door(self.outlet,-1))
         return coords
 
 def door(index,sign):
@@ -60,7 +81,7 @@ def door(index,sign):
 
 # Reserve chapter identifiers ahead of the route pass. The locations below
 # are resolved against the final walkable polygons in planning.trace().
-CHAPTERS=[
+SECTORS=[
  Chapter(1,'东门与校史馆','admin',
   (ENTRY,(960,601.2),(945,611),(906,618),(887,630),(856,627),
    (857.5,609),(841,592),(749,591),(727,558),(769,514),(824,514),
@@ -151,5 +172,36 @@ CHAPTERS=[
   ((42,730),(117,808),(50,837),(3,921,192)))
 ]
 
-def chapter(index):return CHAPTERS[index-1]
+# One continuous survey cut per BSP. The key identifies the set piece that
+# owns the local staging coordinates and Director script. Only the two OUTER
+# room indices of a cut can create checkpoint geometry, NAV or changelevels.
+CONNECTORS={
+ 7:((172,713),(185,688),(187,669),(198,647),(232,634),(306,631),
+    (306,618),(348.6,649),(405,633),(355,608)),
+ 10:((797,673),(842,654),(842,681.7),(792,714),(776.44,735.25),
+     (796.48,738.79),(800.5,775),(830.229,800)),
+}
+def join(first,last,key,title):
+    sites=SECTORS[first-1:last]
+    runs=[CONNECTORS.get(c.index,c.route) for c in sites]
+    return Chapter(key,title,' '.join(c.keys for c in sites),
+                   sum(runs,()),SECTORS[key-1].events,first,last,
+                   sum(map(len,runs[:key-first])))
+
+CHAPTERS=[
+    join(1,2,1,'东门送电与泳馆排水'),
+    join(3,4,4,'网安大楼与家属区警报'),
+    join(5,6,5,'丁香、南操场与大活'),
+    join(7,9,9,'图书馆与钟楼护送'),
+    join(10,12,11,'信远楼与竹园急救'),
+    join(13,14,14,'老综快递与海棠 707'),
+    SECTORS[14],
+]
+IDS=tuple(ch.index for ch in CHAPTERS)
+
+def chapter(index):return CHAPTERS[IDS.index(index)]
+
+
+def containing(sector):
+    return next(ch for ch in CHAPTERS if sector in ch.sectors)
 

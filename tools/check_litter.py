@@ -16,7 +16,7 @@ import shapely as geo
 
 from model_seams_check import (ROOT, DECOR, SKY, collision_brush, depth,
                                footprint, model_seams, ordinary, reader, visible)
-from xdu import ground_litter, scenario
+from xdu import chapters, ground_litter, scenario
 
 
 def decor(s):
@@ -150,7 +150,7 @@ def main():
     before, after, counts = Counter(), Counter(), Counter()
     minima = np.full(4, inf)
     longest = 0
-    for j in range(1, 16):
+    for j in chapters.IDS:
         s = pickle.loads((args.cache/f'xd_signal{j}.pkl').read_bytes())
         model_seams.install(s)
         inputs = contacts(s, read, args.details)
@@ -173,8 +173,9 @@ def main():
             longest = max(longest, dist(a[id(p)], p['origin']))
         # Also identify corrected placements when reading a pre-fitted cache.
         fitted = changed.copy()
+        from xdu.sector import site
         for kind, table in [('papers', ground_litter._PAPER), ('rubble', ground_litter._STONE)]:
-            expected = {(x+dx, y+dy) for (x, y), (dx, dy, _) in table.get(j, {}).items()}
+            expected = {site(s,j,x+dx,y+dy) for (x, y), (dx, dy, _) in table.get(j, {}).items()}
             for p in decor(s):
                 if p['kind'] == kind and tuple(p['origin'][:2]) in expected:
                     fitted.setdefault(id(p), 'cached')
@@ -182,7 +183,7 @@ def main():
             paper = (paper[0] + px, paper[1] + py)
             for p in decor(s):
                 for kind, (x, y) in [('trash', bag), ('papers', paper)]:
-                    if p['kind'] == kind and tuple(p['origin'][:2]) == (x+dx, y+dy):
+                    if p['kind'] == kind and tuple(p['origin'][:2]) == site(s,j,x+dx,y+dy):
                         fitted.setdefault(id(p), 'cached')
         minima = np.minimum(minima, verify(s, read, fitted, args.details))
         outputs = contacts(s, read, args.details)

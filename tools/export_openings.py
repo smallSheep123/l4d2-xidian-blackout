@@ -6,13 +6,13 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 
 def export():
-    from xdu import release
+    from xdu import release,chapters
     os.chdir(ROOT)
-    info=json.loads(Path('build/release100/verification.json').read_text('utf8'))
+    info=json.loads(Path('build/release110/verification.json').read_text('utf8'))
     data=dict(version=info['version'],sha256=info['sha256'],
               units='各章局部 HU，坐标为开口中心与脚下地面',chapters=[])
     total=0
-    for n in range(1,16):
+    for n in chapters.IDS:
         s=pickle.loads((release.TRIALS/f'xd_signal{n}.pkl').read_bytes())
         leaves={q[0]:q for q in s.campus_doors}
         entities={e.get('targetname'):e for e in s.entities if e.get('classname')=='prop_door_rotating'}
@@ -33,7 +33,7 @@ def export():
             assert bool(row['leaves'])==(kind=='swing')
             entries.append(row)
         assert sum(len(i['leaves']) for i in entries)==len(leaves)
-        data['chapters'].append(dict(chapter=n,title=s.ch.title,entries=entries))
+        data['chapters'].append(dict(chapter=s.ch.number,map=s.ch.name,title=s.ch.title,entries=entries))
         total+=len(leaves)
     out=ROOT/'docs/门洞与通行.json'
     out.write_text(json.dumps(data,indent=1,ensure_ascii=False,default=lambda v:v.item())+'\n','utf8')

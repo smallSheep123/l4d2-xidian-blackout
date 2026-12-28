@@ -21,11 +21,11 @@ _BLINDS = {('b',-1780):(-1954,-1806), ('d',741):(705,921),
 
 
 class _Cut:
-    def __init__(self,s):
+    def __init__(self,s,sector):
         self.s=s
-        self.dx,self.dy=(v-w for v,w in zip(_REF[s.chapter],s.campus_origin))
+        self.dx,self.dy=(v-w for v,w in zip(_REF[sector],s.campus_origin))
         self.delta=(self.dx,self.dy,0)*2
-        self.parts={g:[] for g in _GROUPS[s.chapter] if g in s.cores}
+        self.parts={g:[] for g in _GROUPS[sector] if g in s.cores}
         for o in s.boxes:
             if o.group in self.parts and not o.owner and not hasattr(o,'quad'):
                 b=tuple(v-w for v,w in zip(o.b,self.delta))
@@ -310,12 +310,13 @@ def _forecourts(s):
                 o.b=(-528,2656,0,-288,4048,3)
                 o.structural=o.pave=True
                 o.visual_only=False
-    if s.chapter==10:
+    if 10 in s.ch.sectors:
         # Inlaid bands in the Xinyuan I plaza used to continue beyond
         # the deck, ending inside the walls of Xinyuan II. Cut at the
         # joint, just above the actual 3-HU paving.
         import shapely as geo
-        deck=geo.box(-1840,1712,-784,4016)
+        x,y=(a-b for a,b in zip(_REF[10],s.campus_origin))
+        deck=geo.box(x-1840,y+1712,x-784,y+4016)
         rows=[]
         for g,t,p,k in s.surfaces:
             if g!='xy1' or k!='iron' or not all(v[2]==6 for v in p):
@@ -330,14 +331,15 @@ def _forecourts(s):
 
 def install(s):
     _forecourts(s)
-    if s.chapter not in _REF:return
     old=s.group,s.tier
     try:
         s.tier=0
-        c=_Cut(s)
-        for g in c.parts:
-            if g!='xy1':_classrooms(c,g)
-        _fittings(c)
-        if s.chapter==10:_xinyuan(c)
+        for sector in s.ch.sectors:
+            if sector not in _REF:continue
+            c=_Cut(s,sector)
+            for g in c.parts:
+                if g!='xy1':_classrooms(c,g)
+            _fittings(c)
+            if sector==10:_xinyuan(c)
     finally:
         s.group,s.tier=old

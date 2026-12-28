@@ -27,7 +27,8 @@ FRAMES={
 }
 
 def paints():
-    from . import padlock
+    from . import padlock, stair_gates
+    yield 'stair_closed', stair_gates.sign()
     yield from padlock.paints()
     from .wire_art import wing
     yield 'scare_access_wing',wing()
@@ -77,15 +78,23 @@ def paints():
 
 
 def install(s):
-    k=s.chapter
-    if k not in FRAMES:return
+    sites=[key for key in s.ch.sectors if key in FRAMES]
+    for key in sites:
+        early=key!=sites[-1]
+        _gate(s,key,early)
+        if early:s.first_gate=s.access
+
+def _gate(s,k,early):
+    from .sector import delta
+    dx,dy=delta(s,k)
+    prefix='xd_first_' if early else 'xd_lane_'
     old=s.group,s.tier
     s.group='scenario';s.tier=0
     axis,v,lo,hi,side,z,top,c,w=FRAMES[k]
     a,b=c-w,c+w
     f=axis*2+int(side>0)
     def pt(x,u,h):
-        return (v+x*side,u,h) if axis==0 else (u,v+x*side,h)
+        return (v+x*side+dx,u+dy,h) if axis==0 else (u+dx,v+x*side+dy,h)
     def volume(x,y,l,r,bottom,height):
         a=pt(x,l,bottom);b=pt(y,r,height)
         return tuple(min(i,j) for i,j in zip(a,b))+tuple(max(i,j) for i,j in zip(a,b))
@@ -145,7 +154,7 @@ def install(s):
     box(-10,10,a-16,b+16,z+top,z+top+15,'iron')
     box(-11,11,a-16,b+16,z+top+15,z+top+18,'silver',False)
     box(10,11,c-34,c+34,z+top+4,z+top+10,'tube',False)
-    name='xd_lane_gate'
+    name=prefix+'gate'
     leaf=volume(-3,3,a,b,z,z+top)
     if k in (5,13):
         # Leave a real slot in the dorm facade / shop canopy. This also
@@ -169,7 +178,7 @@ def install(s):
     grate.nav_skip=True
     # Same footprint, never solid. All outputs are idempotent, including the
     # fall-back I/O path in the event that script ticks stop during a horde.
-    s.control('func_nav_blocker',volume(-8,8,a,b,z,z+88),'xd_lane_nav',
+    s.control('func_nav_blocker',volume(-8,8,a,b,z,z+88),prefix+'nav',
             'tools/toolstrigger',[],teamToBlock=-1,affectsFlow=0)
     s.boxes[-1].nav_skip=True
     # A shut grate blocks both teams physically. Match that mask in NAV,
@@ -177,20 +186,21 @@ def install(s):
     # At 145 HU/s the lower edge clears 104 HU before routing AI through.
     # Keep the automatic teardown in case the gate is ever obstructed.
     common=[
-        output('OnTrigger','xd_lane_nav','UnblockNav','',.72),
+        output('OnTrigger',prefix+'nav','UnblockNav','',.72),
         output('OnTrigger',name,'Open'),
         output('OnTrigger',name,'Kill','',1.12),
-        output('OnTrigger','xd_lane_nav','Kill','',1.26),
-        output('OnTrigger','xd_lane_lamp','HideSprite'),
-        output('OnTrigger','xd_lane_sound','PlaySound')]
+        output('OnTrigger',prefix+'nav','Kill','',1.26),
+        output('OnTrigger',prefix+'lamp','HideSprite'),
+        output('OnTrigger',prefix+'sound','PlaySound')]
     if k==2:
         common.extend([output('OnTrigger','xd_pool_main','Open'),
                        output('OnTrigger','xd_pool_practice','Open'),
                        output('OnTrigger','xd_drain_motor','PlaySound'),
                        output('OnTrigger','xd_drain_motor','StopSound','',10.8)])
-    s.ent('logic_relay',*pt(0,c,z+78),targetname='xd_gates_open',out=common,spawnflags=1)
-    s.ent('logic_auto',*pt(0,c,z+82),out=[output('OnMapSpawn','xd_lane_nav','BlockNav')])
-    s.ent('ambient_generic',*pt(0,c,z+top),targetname='xd_lane_sound',health=8,radius=1040,
+    relay='xd_first_open' if early else 'xd_gates_open'
+    s.ent('logic_relay',*pt(0,c,z+78),targetname=relay,out=common,spawnflags=1)
+    s.ent('logic_auto',*pt(0,c,z+82),out=[output('OnMapSpawn',prefix+'nav','BlockNav')])
+    s.ent('ambient_generic',*pt(0,c,z+top),targetname=prefix+'sound',health=8,radius=1040,
             message='buttons/arena_switch_press_01.wav',spawnflags=48)
     # Place the control on the wider apron, at hand height. In #9 and #14
     # use a fixed location plate, never a fake push button.
@@ -200,7 +210,7 @@ def install(s):
     # Use the existing shop transom rather than hiding half a cabinet inside
     # the south facade. Other gates use a passive placard with no controls.
     pin=pt(44 if k==13 else 22,u,z+77)
-    s.ent('env_sprite',*pin,targetname='xd_lane_lamp',model='sprites/glow01.vmt',
+    s.ent('env_sprite',*pin,targetname=prefix+'lamp',model='sprites/glow01.vmt',
           rendermode=9,scale=.138,rendercolor='233 141 70',renderamt=210,spawnflags=1)
     if k==13:
         box(29,36,u-6,u+6,z+70,z+85,'iron')
@@ -211,10 +221,10 @@ def install(s):
         box(4,18,u-24,u+24,z+74,z+76,'silver',False)
         box(14,17,u-4,u+4,z+70,z+74,'signal',False)
         box(14,16,u-21,u+21,z+36,z+64,HIDE,False,mode='fit',sides={f:'access_hold'+str(k)})
-    if k in (1,2,13):
-        key='xd_express' if k==13 else next(t['button'] for t in s.tasks if t['act']=='switch')
+    if early:
+        key='xd_express' if k==13 else next(t['button'] for t in s.tasks if t['sector']==k and t['act']=='switch')
         obj=next(t for t in s.entities if t.get('targetname')==key)
-        obj['_io'].append(output('OnPressed','xd_gates_open','Trigger','',0,1))
+        obj['_io'].append(output('OnPressed',relay,'Trigger','',0,1))
     if k==5:
         from . import padlock
         padlock.install(s)

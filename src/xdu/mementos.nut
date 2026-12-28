@@ -2,7 +2,7 @@
 // inventory or player controls. Only two small booleans follow a chapter.
 reserveUsed <- false
 function TryReserve(){
-    if(reserveUsed || (chapter!=10 && chapter!=11))return
+    if(reserveUsed || chapter!=11)return
     reserveUsed=true
     EntFire("xd_reserve_use","Kill")
     EntFire("xd_reserve_door","Open")
@@ -30,7 +30,7 @@ function ResumeMail(){
     if(chapter<13)return
     local t={}
     try {RestoreTable("xd_signal_94",t)} catch(err){}
-    if(chapter==14 || chapter==15){
+    if(chapter==15){
         if("parcel" in t)keptParcel=t.parcel
         if(chapter==15 && "toy" in t)keptToy=t.toy
     }
@@ -39,7 +39,7 @@ function ResumeMail(){
     printl("[XD] mail "+keptParcel+" toy "+keptToy)
 }
 function TakeParcel(){
-    if(chapter!=13 || keptParcel)return
+    if(mailAt==null || keptParcel)return
     Begin()
     if(index>=jobs.len() || jobs[index].act!="parcel")return
     keptParcel=true
@@ -115,6 +115,10 @@ function BindMascot(h){
     if(!storyReady)ResumeMail()
     Begin()
     if(index>=jobs.len() || jobs[index].act!="room")return
+    // This trip now begins at the parcel counter on the same map.
+    // Stop following the courier before starting the mascot loop.
+    EntFire("xd_carried_mail","Disable")
+    parcelHolder=null
     keptToy=true
     UpdateFocus()
     if("roo" in prompted)ResetGuide()
@@ -246,7 +250,7 @@ function CargoFrame(){
     cargoNext=-1.0
     if(lostAt>=0)return
     local toy=chapter==14 && keptToy
-    if(chapter==13){
+    if(mailAt!=null && !keptToy){
         if(!keptParcel || !CarrierBody(parcelHolder))return
         CarryPack(parcelHolder,true)
         cargoNext=Time()+0.16
@@ -365,7 +369,7 @@ function Mementos(now,humans,team){
     // A survivor may release the map keys while down or being revived.
     if(chapter==9 || chapter==14)foreach(p in team)if(!IsPlayerABot(p))MapUseHeld(p)
     if(!storyReady)ResumeMail()
-    if(chapter==13 && keptParcel){
+    if(mailAt!=null && keptParcel && !keptToy){
         if(!Present(humans,parcelHolder)){
             foreach(p in humans)if(ActiveCarrier(p)){
                 parcelHolder=p
@@ -378,7 +382,7 @@ function Mementos(now,humans,team){
         if(cargoNext<=now)CargoFrame()
     }
     if(chapter==14){
-        if(!keptToy && exitState==0 && toyAt!=null){
+        if(keptParcel && !keptToy && exitState==0 && toyAt!=null){
             // Native OnPressed handles taps. A deliberate aimed USE also
             // works during the 0.7 s button reset after a pocket-map read.
             foreach(p in humans){

@@ -1,4 +1,4 @@
-"""Test chapter 9 in the assembled WebGL preview, including timeout and retry."""
+"""Test the chapter 4 clock sequence in the assembled WebGL preview, including timeout and retry."""
 import argparse
 import json
 from pathlib import Path
@@ -29,12 +29,12 @@ def run(page):
             p.keyboard.press('e')
 
         def check_reset():
-            p.wait_for_function('!retry && step===1 && !document.body.classList.contains("cut")',timeout=11000)
+            p.wait_for_function('!retry && step===chapter.required[0] && !document.body.classList.contains("cut")',timeout=11000)
             check('!accessOpen && seconds===-1 && dist(player.at,chapter.start)<9 && $("timer").hidden')
             check('!$("shade").style.backgroundColor && view.movers.xd_packet[2]<-30000 && !view.movers.xd_paper?.[2]')
 
         # Normal run. Inspect the HUD, complete the circuit and deliver.
-        check('step===1 && seconds===-1 && mode===9 && !player.fly')
+        check('step===chapter.required[0] && seconds===-1 && mode===9 && !player.fly')
         for _ in range(2):
             p.keyboard.press('g')
             use()
@@ -44,15 +44,15 @@ def run(page):
         p.wait_for_function('seconds===-1 && accessOpen',timeout=5000)
         check('$("timer").hidden && !phase() && view.movers.xd_packet[2]===0')
         # Direct bookmarks must not leave an old countdown in the next scene.
-        p.evaluate('() => visitPin("site",2)')
-        check('seconds>140 && step===2 && !accessOpen')
+        p.evaluate('() => visitPin("site",chapter.required[1])')
+        check('seconds>140 && step===chapter.required[1] && !accessOpen')
         p.evaluate('() => visitPin("door")')
         check('seconds===-1 && !phase() && accessOpen && view.movers.xd_packet[2]===0')
         p.evaluate('() => visitPin("site",0)')
-        check('step===1 && seconds===-1 && !accessOpen && view.movers.xd_paper[2]===0')
+        check('step===chapter.required[0] && seconds===-1 && !accessOpen && view.movers.xd_paper[2]===0')
         p.evaluate('() => visitPin("paper")')
         use()
-        check('step===2 && seconds>140')
+        check('step===chapter.required[1] && seconds>140')
         check('paperSeconds===150 && seconds<=150')
         # Shorten only this browser run. Trigger timeout through the mission loop.
         p.evaluate('() => {seconds=.005;logic(.01);paused=true;}')
@@ -96,9 +96,9 @@ def run(page):
         p.wait_for_function('mode===14 && !busy && Math.cos(player.yaw)<-.98 && interact?.label==="开门"')
         check('stallDoors.find(d=>d.id==="xd_wc_right").usable()')
         p.evaluate("location.hash='9-paper'")
-        p.wait_for_function('mode===9 && !busy && step===1 && interact?.key==="E"')
+        p.wait_for_function('mode===9 && !busy && step===chapter.required[0] && interact?.key==="E"')
         assert not errors,errors
-        print(json.dumps(dict(chapter=9,steps=3,shots=3,blasts=4,frames=len(shots),
+        print(json.dumps(dict(chapter=4,steps=3,shots=3,blasts=4,frames=len(shots),
                               skips=5,reduced_motion=True,webgl_errors=errors)))
         browser.close()
 

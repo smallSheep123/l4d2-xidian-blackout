@@ -71,10 +71,12 @@ def breaks(s,lines):
                 yield idx,(x+st*u,y+st*v),(x+ed*u,y+ed*v),kind
 
 def install(s,lines=None):
+    if lines is None:lines=[d for i in s.ch.sectors for d in DIVERT[i]]
+    s.diversions=lines
     old=s.group,s.tier
     s.shuts=[]
     s.group='detour';s.tier=0
-    for idx,a,b,kind in breaks(s,DIVERT[s.chapter] if lines is None else lines):
+    for idx,a,b,kind in breaks(s,lines):
         mark(s,a,b,kind,idx*991+s.chapter)
         s.shuts.append((a,b,idx))
     s.group,s.tier=old

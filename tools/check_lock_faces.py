@@ -19,8 +19,8 @@ sys.path.insert(0, str(ROOT/'src'))
 from xdu.action_check import lump
 
 # Heading points out of the fixed cabinet, along the cap's travel axis.
-TARGETS = {1: ('xd_call1', 0), 2: ('xd_call2', 1), 4: ('xd_street_reset', 1),
-           5: ('xd_lock', None), 9: ('xd_call2', 0)}
+TARGETS = [(1,'xd_call1',0), (1,'xd_call4',1), (4,'xd_street_reset',1),
+           (5,'xd_lock',None), (9,'xd_call4',0)]
 
 
 def mesh(data, name):
@@ -120,8 +120,7 @@ def check_lock(faces):
     return bad
 
 
-def check(data, chapter):
-    name, axis = TARGETS[chapter]
+def check(data, chapter, name, axis):
     idx, faces = mesh(data, name)
     centre, size = bounds(faces)
     if axis is None:
@@ -147,7 +146,7 @@ def main():
     path = parser.parse_args().source
     archive = VPK(str(path)) if path.suffix.lower() == '.vpk' else None
     checked = failures = 0
-    for chapter in TARGETS:
+    for chapter, target, axis in TARGETS:
         name = f'xd_signal{chapter}.bsp'
         if archive is not None:
             data = archive['maps/'+name].read()
@@ -157,9 +156,9 @@ def main():
                 continue
             data = file.read_bytes()
         checked += 1
-        failures += check(data, chapter)
+        failures += check(data, chapter, target, axis)
     if not checked:
-        parser.error('expected campaign VPK or xd_signal{1,2,4,5,9}.bsp')
+        parser.error('expected campaign VPK or xd_signal{1,4,5,9}.bsp')
     if failures:
         raise SystemExit(f'{failures} inward-facing hardware surfaces')
     print('PASS', checked, 'inline models')

@@ -1,4 +1,4 @@
-"""Offline regression for the chapter 2 arena. Pass a folder of compiled maps."""
+"""Offline regression for the first chapter arena. Pass a folder of compiled maps."""
 import argparse
 from collections import defaultdict
 from itertools import product
@@ -13,6 +13,7 @@ from shapely import Polygon, box, union_all
 TOOLS = Path(__file__).resolve().parent
 sys.path[:0] = [str(TOOLS.parent / 'src'), str(TOOLS)]
 from check_signs import World, lump
+from xdu.sector import site
 from xdu.transition_check import BSP, _Walking
 
 
@@ -23,9 +24,10 @@ def require(ok, detail):
 
 class Arena:
     def __init__(self, folder):
-        base = Path(folder) / 'xd_signal2'
+        base = Path(folder) / 'xd_signal1'
         scene = pickle.loads(base.with_suffix('.pkl').read_bytes())
-        require(tuple(scene.cores['sport'][:2]) == (1952, 2448), 'arena anchors moved')
+        require(tuple(scene.cores['sport'][:2]) == site(scene, 2, 1952, 2448), 'arena anchors moved')
+        self.dx, self.dy = site(scene, 2)
         self.brushes = [o for o in scene.boxes if o.group == 'sport']
         data = base.with_suffix('.bsp').read_bytes()
         bsp = BSP(base.with_suffix('.bsp'))
@@ -35,11 +37,11 @@ class Arena:
             self.hulls[rect].append(planes)
         self.world = w = World(data, Path(folder))
         planes = np.frombuffer(lump(data, 1), dtype='4<f4,<i4')['f0']
-        faces = np.frombuffer(lump(data, 7), dtype='<u2,V54')[:len(w.faces)]
-        self.normals = planes[faces['f0'], :3]
+        faces = np.frombuffer(lump(data, 7), dtype='<u2,V54')[:w.world_count]
+        self.normals = np.vstack((planes[faces['f0'], :3], w.trim_normals))
         self.mat = [w.tex[info][0].removeprefix('xdu/') for _, info in w.faces]
         self.surfaces = defaultdict(list)
-        for i in w.nearby((430, 924, 320), (3474, 3972, 376)):
+        for i in w.nearby(site(scene, 2, 430, 924, 320), site(scene, 2, 3474, 3972, 376)):
             self.surfaces[frozenset(map(tuple, w.faces[i][0]))].append(i)
 
     def prism(self, brush):
@@ -68,7 +70,7 @@ class Arena:
             a = math.tau * i / 48
             u, v = math.cos(a), math.sin(a)
             radius = radius or min(957 / max(abs(u), .0001), 739 / max(abs(v), .0001))
-            return tuple(round(c * 16) / 16 for c in (1952 + radius*u, 2448 + radius*v))
+            return tuple(round(c * 16) / 16 for c in (self.dx + 1952 + radius*u, self.dy + 2448 + radius*v))
 
         quads = [o for o in self.brushes if getattr(o, 'quad', None)]
         slabs = [o for o in quads if o.b[2::3] == (320, 376)]
@@ -88,7 +90,7 @@ class Arena:
         return '48 bays x 4 faces, z320..376 (56 HU), 48 roof + 40 wall hulls'
 
     def old_foot(self):
-        z, why, obj = self.walk.foot(3304, 2744, 250)
+        z, why, obj = self.walk.foot(3304 + self.dx, 2744 + self.dy, 250)
         require(why == 'solid' and obj[7][2::3] == (0, 320),
                 f'old jump still possible or missing curtain, foot={z} reason={why}')
         return 'old z250 jump blocked by wall, not by unsupported floor'
@@ -118,7 +120,7 @@ class Arena:
     def pillars(self):
         posts = [o.b for o in self.brushes if o.b[2] == 0 and
                  o.b[3] - o.b[0] == o.b[4] - o.b[1] == 48]
-        require(len(posts) == 20 and (3296, 2604, 0, 3344, 2652, 320) in posts,
+        require(len(posts) == 20 and (3296+self.dx, 2604+self.dy, 0, 3344+self.dx, 2652+self.dy, 320) in posts,
                 f'{len(posts)} posts, foreground post missing or wrong height')
         for rect in posts:
             l, b, _, r, t, h = rect
@@ -129,6 +131,7 @@ class Arena:
 
     def rails(self):
         for x, lo, hi in ((3488, 528, 3696), (3920, 288, 3984), (2912, 3696, 3984)):
+            x, lo, hi = x + self.dx, lo + self.dy, hi + self.dy
             patch = box(x-9, lo, x+9, hi)
             self.cover(2, 236.5, 0, patch, set())  # Former two coincident silver sheets.
             self.cover(2, 239, 0, patch, {'silver'})
@@ -141,10 +144,11 @@ class Arena:
     def corners(self, top):
         for x, y in product((992, 2912), (1720, 3176)):
             side = 1 if x > 1952 else -1
+            x, y = x + self.dx, y + self.dy
             if top:
                 self.cover(2, 224, 1, box(x-22*side, y-17, x+6*side, y+17), {'stone', 'silver'})
             else:
-                lo, hi = (y-17, y+77) if y < 2448 else (y-77, y+17)
+                lo, hi = (y-17, y+77) if y < 2448 + self.dy else (y-77, y+17)
                 self.cover(0, x, side, box(lo, 0, hi, 184), {'stone', 'brick'})
         return '4 stone/silver caps' if top else '4 stone/brick joints'
 
@@ -163,13 +167,17 @@ class Arena:
                 paths.append((z, z, [(x, 1900), (x, 2970)]))
         for x in (3528, 3552):
             paths.append((5, 6, [(x, -375), (x, 4640)]))
-            paths.append((5, 160, [(x, -375), (x, 430), (1952, 430), (1952, 1940)]))
+            # The outdoor bridge still reaches the landing. A steel screen
+            # separates the upper stand from the landing, above the south door.
+            paths.append((5, 160, [(x, -375), (x, 430), (1952, 430), (1952, 1640)]))
+        h, why, _ = self.walk.foot(1952+self.dx, 1687+self.dy, 160, 160)
+        require(h is None and why == 'solid', 'upper stand is open from the bridge')
         count = 0
         for start, end, line in paths:
             for z, target, points in ((start, end, line), (end, start, line[::-1])):
                 for a, b in zip(points, points[1:]):
                     for x, y in np.linspace(a, b, math.ceil(math.dist(a, b)/3) + 1):
-                        h, why, obj = self.walk.foot(x, y, z, z)
+                        h, why, obj = self.walk.foot(x+self.dx, y+self.dy, z, z)
                         require(h is not None and abs(h-z) <= 18,
                                 f'({x:.1f},{y:.1f},{z}) {why} {obj and obj[7]}')
                         if start == end:
@@ -197,5 +205,5 @@ def check(folder):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('folder', type=Path, help='directory containing xd_signal2.pkl and .bsp')
+    parser.add_argument('folder', type=Path, help='directory containing xd_signal1.pkl and .bsp')
     sys.exit(0 if check(parser.parse_args().folder) else 1)

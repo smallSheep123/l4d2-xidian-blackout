@@ -118,7 +118,7 @@ function StreetTick(now,humans,team){
     local approach=null,lead=null,passed=false,best=-1.0
     foreach(h in humans){
         if(h.IsDominatedBySpecialInfected())continue
-        local v=h.GetOrigin()
+        local v=h.GetOrigin()-siteOffset
         if(StreetZone(v,streetOut))passed=true
         if(StreetZone(v,streetEntry))approach=h
         if(StreetZone(v,streetBend))passed=true
@@ -151,7 +151,7 @@ function StreetTick(now,humans,team){
     // Two pulses, never a queue. The second replaces any unused first
     // budget. Do not start another attack behind people past the cutoff.
     if(lead!=null && streetWave==1 && now>=streetStarted+10.0
-       && (lead.GetOrigin().x< -3392 || now>=streetStarted+16.0)){
+       && (lead.GetOrigin().x-siteOffset.x< -3392 || now>=streetStarted+16.0)){
         streetWave=2
         streetLeft=team.len()>=4?streetPack:6
         streetNext=now+0.5
