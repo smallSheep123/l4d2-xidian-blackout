@@ -89,7 +89,7 @@ def _place(f, item, angle):
 
 def install(s):
     """Call after doors and furnishings. No scripted reward or extra markers."""
-    if s.chapter not in _DESKS or not hasattr(s, 'stores') or hasattr(s, 'room_finds'):
+    if not hasattr(s, 'stores') or hasattr(s, 'room_finds'):
         return
     old = s.group, s.tier
     try:
@@ -98,7 +98,8 @@ def install(s):
         along = [0]
         for a, b in zip(s.course, s.course[1:]):
             along.append(along[-1] + dist(a, b))
-        for key, dx, dy, z, w, d, item, angle in _DESKS[s.chapter]:
+        desks = (desk for n in s.ch.sectors for desk in _DESKS.get(n, ()))
+        for key, dx, dy, z, w, d, item, angle in desks:
             anchor = _anchor(s, key)
             if anchor is None:
                 continue

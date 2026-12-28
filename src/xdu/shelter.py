@@ -223,7 +223,8 @@ class _Room(_Frame):
         change = f'xd_changelevel_{self.index}'
         # Standalone artwork previews also construct individual, unpaired rooms.
         next_map=s.ch.following if hasattr(s,'ch') else self.index+1
-        destination = f'xd_signal{next_map if self.entering else self.index}'
+        previous=s.ch.previous if hasattr(s,'ch') else self.index
+        destination = f'xd_signal{next_map if self.entering else previous}'
         l,b,x,y=spec['inside']
         s.control('info_changelevel', (l,b,self.z+6,x,y,self.z+spec.get('clearance',162)),
                   change, 'tools/toolstrigger', [], map=destination,
@@ -295,7 +296,7 @@ class _Room(_Frame):
 def build(s, chapter, index, x, y, yaw=0, *, variant=None, z=0, locked=False):
     """Add one half of a pair. Only the native checkpoint leaf controls access."""
     spec = layout(index, x, y, yaw, z)
-    if chapter!=index and index!=getattr(getattr(s,'ch',None),'previous',chapter-1):
+    if chapter!=index and index!=getattr(getattr(s,'ch',None),'inlet',chapter-1):
         raise ValueError(f'checkpoint {index} does not belong to chapter {chapter}')
     if variant is None:
         variant = (index-1) % 4

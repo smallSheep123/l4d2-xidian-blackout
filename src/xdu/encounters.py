@@ -106,7 +106,10 @@ def _street(s):
     _station(s,*RESET[:2],True)
     # A dedicated native population node, used only while the alarm rings.
     # Ambient spawners retain their normal behaviour in all chapters.
-    s.ent('info_zombie_spawn',*RESET,targetname='xd_street_chaser',
+    # Validate its initial hull on the playable approach. RESET is inside
+    # the switch body. The alarm moves this node to a hidden lane at use.
+    x,y,z=s.street_alarm['stand']
+    s.ent('info_zombie_spawn',x,y,z+8,targetname='xd_street_chaser',
           population='default',angles='0 0 0',AttackOnSpawn=1)
     s.ent('logic_timer',*RESET,targetname='xd_street_clock',StartDisabled=1,
           RefireTime=.86,UseRandomTime=0,out=[
@@ -119,7 +122,9 @@ def _street(s):
 def _stacks(s):
     # The east shelf ends at X=-821. Mount the pickup on its narrow
     # outer end, leaving both approaches down the aisle clear.
-    x,y,z=CACHE
+    from .sector import site
+    x,y,z=site(s,8,*CACHE)
+    dx,dy=site(s,8)
     def a(l,b,h,r,t,H,m,face=None,solid=False):
         piece(s,(x+l,y+b,6+h,x+r,y+t,6+H),m,face,1,solid)
     a(-36,-57,0,-30,57,41,'wc_metal',solid=True)
@@ -138,18 +143,18 @@ def _stacks(s):
     s.pools.append((x+9,y+3,99,(113,121,105),182))
     s.ent('upgrade_laser_sight',x,y,z,targetname='xd_reading_optics',
           angles='0 0 0',spawnflags=2)
-    s.ent('info_zombie_spawn',*READER,targetname='xd_reading_guest',
+    s.ent('info_zombie_spawn',*site(s,8,*READER),targetname='xd_reading_guest',
           population='witch',angles='0 185 0')
     # A handwritten tip on the west wall of the same reading room.
-    piece(s,(-1454,1772,48,-1452,1870,80),'paper','enc_quiet',1)
+    piece(s,(dx-1454,dy+1772,48,dx-1452,dy+1870,80),'paper','enc_quiet',1)
     for a0,h in ((1775,78),(1854,77)):
-        piece(s,(-1452,a0,h,-1451,a0+13,h+5),'wc_sill')
-    s.pools.append((-1415,1821,74,(78,83,74),106))
-    s.reading_risk=dict(guest=READER,cache=CACHE,note=(-1452,1821,64))
+        piece(s,(dx-1452,dy+a0,h,dx-1451,dy+a0+13,h+5),'wc_sill')
+    s.pools.append((dx-1415,dy+1821,74,(78,83,74),106))
+    s.reading_risk=dict(guest=site(s,8,*READER),cache=(x,y,z),note=(dx-1452,dy+1821,64))
 
 
 def install(s):
-    if s.chapter not in (4,8):return
+    if s.chapter!=4 and 8 not in s.ch.sectors:return
     old=s.group,s.tier
     s.group,s.tier='scenario',0
     try:
@@ -166,7 +171,7 @@ def lines(s,q,v):
                 'streetDuration <- '+str(LIMIT)+'.0',
                 'streetBend <- '+q(BEND),'streetOut <- '+q(OUT),
                 Path(__file__).with_name('street.nut').read_text('utf8')]
-    if s.chapter==8:
+    if hasattr(s,'reading_risk'):
         return ['readingGuest <- '+v(s.reading_risk['guest']),
                 Path(__file__).with_name('stacks.nut').read_text('utf8')]
     return []

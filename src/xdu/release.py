@@ -10,6 +10,15 @@ OUT=ROOT/'dist'
 TRIALS=ROOT/'build'/'trial94'
 STAGE=ROOT/'build'/'addon'
 
+def check_script(path,code):
+    # Apply the same check before packing and when reading an existing VPK.
+    # Even a small loader for a local playtest must not reach a public map.
+    for term in ('SendToConsole','RUN93','QA94','qaElapsed','RunLiveTick',
+                 'SetHealth(','QaStart(','xd_707_local_run','[QA]'):
+        if term in code:
+            raise ValueError(f'{path} contains {term}')
+
+
 def sha(path):
     h=hashlib.sha256()
     with path.open('rb') as f:
@@ -25,11 +34,13 @@ def release(screens=None,target=OUT,level_dir=TRIALS,root=STAGE):
     scripts=root/'scripts'/'vscripts'
     files.extend(scripts/name for name in missions.DIRECTOR_SCRIPTS)
     import reflections
-    from . import watch, mission_focus, window_frames
+    from . import watch, mission_focus, window_frames, trim_models
     files.extend(mission_focus.assets(root))
     files.extend(watch.assets(root))
     files.extend(reflections.indoor_probes(root))
-    for tex in assets.read():
+    palette=assets.read()
+    files.extend(trim_models.materials(root,palette))
+    for tex in palette:
         for ext in ('vtf','vmt'):files.append(images/(tex+'.'+ext))
     for name in ('xd_signal','xd_signal_wide','xd_signal_outro','maps/xd_signal',*['maps/xd_select'+str(c.index) for c in CHAPTERS]):
         for ext in ('vtf','vmt'):files.append(images/'vgui'/(name+'.'+ext))
@@ -74,9 +85,7 @@ def release(screens=None,target=OUT,level_dir=TRIALS,root=STAGE):
     for f in files:
         assert f.is_file() and f.stat().st_size,f
         if f.suffix=='.nut':
-            script=f.read_text('utf8')
-            for term in ('SendToConsole','RUN93','QA94','qaElapsed','RunLiveTick','SetHealth('):
-                assert term not in script,(f,term)
+            check_script(f,f.read_text('utf8'))
     path=target/'xd_signal.vpk'
     n=pack.package(root,path,files)
     arc=VPK(str(path))
@@ -87,4 +96,4 @@ def release(screens=None,target=OUT,level_dir=TRIALS,root=STAGE):
     print('Verified',n,path.stat().st_size,result['sha256'],flush=True)
     return result
 
-if __name__=='__main__':release(Path(__file__).with_name('cards'), ROOT/'build'/'release100')
+if __name__=='__main__':release(Path(__file__).with_name('cards'), ROOT/'build'/'release110')

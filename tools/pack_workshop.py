@@ -1,6 +1,6 @@
 """Split the rebuilt campaign VPK into the two Steam Workshop parts.
 
-Reads build/release100/xd_signal.vpk produced by src/rebuild.py and partitions
+Reads build/release110/xd_signal.vpk produced by src/rebuild.py and partitions
 its entries the same way as the published Workshop items:
 
   Part 1  maps, scripts, missions, addoninfo, addonimage, menu images
@@ -97,7 +97,7 @@ def write_vpk(path: Path, entries: dict[str, bytes]) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--source', type=Path, default=ROOT / 'build' / 'release100' / 'xd_signal.vpk')
+    ap.add_argument('--source', type=Path, default=ROOT / 'build' / 'release110' / 'xd_signal.vpk')
     ap.add_argument('--out', type=Path, default=ROOT / 'build' / 'workshop')
     ap.add_argument('--version', help='addonversion, defaults to xdu.missions.VERSION')
     opts = ap.parse_args()

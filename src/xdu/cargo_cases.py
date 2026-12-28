@@ -5,11 +5,11 @@ local a=Human(1,departure),b=Human(2,departure),bot=Human(3,departure)
 bot.bot=true
 roster=[a,b,bot]
 tick()
-a.at=jobs[1].at
+a.at=jobs[required[0]].at
 b.at=a.at+Vector(171,0,0)
 activator <- a
-Press(1)
-check(manuscriptHolder==a && index==2 && clockEnd>0,"pickup")
+Press(required[0])
+check(manuscriptHolder==a && index==required[1] && clockEnd>0,"pickup")
 tick()
 """
 FLOOR="""
@@ -33,6 +33,7 @@ bot.bot=true
 roster=[a,b,bot]
 tick()
 activator <- a
+TakeParcel()
 RescueToy()
 check(keptToy && toyHolder==a && exitState==1 && mem.toy,"toy pickup")
 """
@@ -80,15 +81,15 @@ def cases():
     tick()
     check((manuscriptDrop-first).Length()<0.1,"recovery in midair lost the ground")
     """)
-    run(9,'first pickup in air uses desk',FLOOR+'grounded=false\n'+PAPER.replace('a.at=jobs[1].at','a.at=jobs[1].at+Vector(14,0,19)')+"""
+    run(9,'first pickup in air uses desk',FLOOR+'grounded=false\n'+PAPER.replace('a.at=jobs[required[0]].at','a.at=jobs[required[0]].at+Vector(14,0,19)')+"""
     a.dead=true
     tick()
-    check((manuscriptDrop-jobs[1].at).Length()<2,"desk anchor")
+    check((manuscriptDrop-jobs[required[0]].at).Length()<2,"desk anchor")
     """)
     run(9,'grapple not a delivery',FLOOR+PAPER+"""
-    a.at=jobs[2].at
-    Press(2)
-    a.at=jobs[3].at
+    a.at=jobs[required[1]].at
+    Press(required[1])
+    a.at=jobs[required[2]].at
     b.at=a.at+Vector(88,0,0)
     a.held=true
     tick()
@@ -98,8 +99,8 @@ def cases():
     check(manuscriptSafe && !manuscriptHolder && exitState==1 && !Fired("xd_paper_light.ShowSprite"),"released")
     """)
     run(9,'gate updates after drop, recovery, deposit; no repeat',FLOOR+PAPER+"""
-    a.at=jobs[2].at
-    Press(2)
+    a.at=jobs[required[1]].at
+    Press(required[1])
     b.at=accessAt-Vector(40,0,46)
     tick()
     check(chats.top()=="护送持稿人到南侧林道","escort")
@@ -114,7 +115,7 @@ def cases():
     tick(0.55)
     check(chats.top()=="护送持稿人到南侧林道","recovered")
     a.key=0
-    a.at=jobs[3].at
+    a.at=jobs[required[2]].at
     tick()
     check(chats.top()=="论文已入箱  全队撤过南线" && manuscriptSafe && !exitState,"deposit direction")
     count=chats.len()
@@ -128,9 +129,9 @@ def cases():
     run(9,'drop before power',FLOOR+PAPER+"""
     a.down=true
     tick()
-    b.at=jobs[2].at
+    b.at=jobs[required[1]].at
     activator=b
-    Press(2)
+    Press(required[1])
     check(chats.top().find("回路已接通  先")==0,"wrong power")
     """)
     for coord in ['Vector(210,0,-1.77)','Vector(0,0,154.23)','Vector(0,0,-1.77)']:
@@ -163,9 +164,12 @@ def cases():
     local a=Human(1,toyAt+Vector(-76,0,-31))
     roster=[a]
     tick()
-    check(keptParcel && !keptToy && !mem.toy && exitState==0,"retry bypass")
+    check(!keptParcel && !mem.parcel && !keptToy && !mem.toy && exitState==0,"retry bypass")
     activator <- a
     RescueToy()
+    check(!keptToy && !progress,"skipped parcel on retry")
+    a.at=jobs[index].at;TakeParcel()
+    a.at=toyAt+Vector(-76,0,-31);RescueToy()
     check(keptToy && toyHolder==a && mem.toy && exitState==1,"retry lost")
     """)
     run(15,'continue with toy',"""
@@ -221,6 +225,7 @@ roster=[a,b]
 b.down=true
 a.aim=Vector(0.98,0.,-0.199)
 tick()
+TakeParcel()
 a.rescuing=b;a.key=32
 """+event+"""
 tick()
@@ -236,17 +241,17 @@ check(keptToy && toyHolder==a && Fired("xd_gates_open.Trigger")==1,"new use fail
 local a=Human(1,departure),b=Human(2,departure)
 roster=[a,b]
 tick()
-a.at=jobs[1].at;b.at=a.at+Vector(32,0,0)
+a.at=jobs[required[0]].at;b.at=a.at+Vector(32,0,0)
 b.down=true;a.rescuing=b;a.key=32
 activator <- a
-Press(1)
+Press(required[0])
 check(manuscriptHolder==null && clockEnd<=0,"revive started timer")
 a.rescuing=null;b.down=false
 tick()
-Press(1)
+Press(required[0])
 check(manuscriptHolder==null && clockEnd<=0,"stale use started timer")
 a.key=0;tick()
-a.key=32;Press(1)
+a.key=32;Press(required[0])
 check(manuscriptHolder==a && clockEnd>0,"missing start on fresh press")
 """)
     return result

@@ -244,7 +244,9 @@ def main():
         print(k,n['fixtures'],n['changed'],n['solid'],n['panels'],pair('deep'),pair('planes'),pair('doors'),pair('gaps'),
               n['new_overlap'],n['samples'],n['nav_fail'],flush=True)
     print('total',dict(totals))
-    return int(bool(totals['new_overlap'] or totals['nav_fail']))
+    # A fresh build already has the seam corrections baked in. In that
+    # case idempotence alone cannot catch a skipped district in a long cut.
+    return int(any(totals[k] for k in ('new_overlap','nav_fail','deep','planes','doors','gaps')))
 
 
 if __name__=='__main__':raise SystemExit(main())

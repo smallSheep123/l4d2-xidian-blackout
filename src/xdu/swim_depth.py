@@ -1,4 +1,4 @@
-"""Completion details at the two indoor pools in the second map.
+"""Completion details at the two indoor pools in the opening chapter.
 
 Apply in sector coordinates, after the base equipment and furniture passes,
 before sector.finish. Treads keep their original support hulls. Ladders
@@ -179,7 +179,8 @@ def _practice_ceiling(s,q):
 
 def _landing_lights(s):
     """Low, warm bulkheads at the two uphill approaches inside the hall."""
-    for x,y,z in ((2459,-4872,57),(1742,-4202,223)):
+    from .sector import site
+    for x,y,z in (site(s,2,2459,-4872,57),site(s,2,1742,-4202,223)):
         # Keep the lamps flush to the south wall, outside the handrail line.
         def half(r,dy):
             v=y+dy
@@ -209,7 +210,7 @@ def install(s):
         from . import pool_service
         pool_service.outdoor(s)
         return
-    if s.chapter!=2 or hasattr(s,'swim_depth'):return
+    if 'swim' not in s.ch.active or hasattr(s,'swim_depth'):return
     dx,dy=s.campus_origin
     regions=[]
     for q in (basins.MAIN,basins.CLASS):

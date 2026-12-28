@@ -89,7 +89,8 @@ def _piece(s,x,y,z,X,Y,Z,key,**kw):
 def _chair(s):
     # The North side faces the approach from the changing rooms. The
     # chair faces the water and has a real through opening in the float.
-    x,y=2912,-3094
+    from .sector import site
+    x,y=site(s,2,2912,-3094)
     def at(u,v,z):return x+u,y+v,z
     def piece(l,b,z,r,t,h,key):
         _piece(s,*at(l,b,z),*at(r,t,h),key)
@@ -134,18 +135,21 @@ def _rafts(s):
     # Soffit of the real pool: parallel groups of perforated panels in
     # the gaps above the light rows. Rest each end on a beam side,
     # 21 HU above the existing soffit lights. Leave their bulbs clear.
-    for x in (440,840,1240,1640):
-        for y in (-3856,-3672,-3488,-3304,-3120):
-            if (x,y)==(440,-3672):
+    from .sector import site
+    for u in (440,840,1240,1640):
+        for v0 in (-3856,-3672,-3488,-3304,-3120):
+            x,y=site(s,2,u,v0)
+            if (u,v0)==(440,-3672):
                 for v in (-43,43):
                     _piece(s,x-179,y+v-2,482,x+179,y+v+2,489,'iron')
                 continue
-            damaged=(x,y) in ((440,-3488),(1640,-3856))
+            damaged=(u,v0) in ((440,-3488),(1640,-3856))
             _piece(s,x-179,y-68,476,x+179,y+68,482,'wr_zinc',sides={
                 4:'nt_raft1' if damaged else 'nt_raft0'},mode='fit')
 
 
 def indoor(s):
+    from .sector import site
     # Remap only actual pool returns, not the tiled locker bulkheads.
     for o in s.boxes:
         if o.group!='swim' or o.b[2] not in (-40,-63):continue
@@ -156,11 +160,12 @@ def indoor(s):
     # routing runs between the original non-solid folding chairs.
     s.props[:]=[p for p in s.props if not
                 (p.get('_group')=='swim' and p.get('kind')=='chair'
-                 and tuple(p['origin'][:2]) in ((3010,-4202),(2912,-3094)))]
+                 and tuple(p['origin'][:2]) in (site(s,2,3010,-4202),site(s,2,2912,-3094)))]
     _chair(s)
     _rafts(s)
     for idx,(x,y,k) in enumerate(((584,-4532,-1),(1520,-4532,-1),
                                   (1496,-2716,1),(560,-2716,1))):
+        x,y=site(s,2,x,y)
         s.skin(x-96,y-5,5,x+96,y+5,6,'nt_grate',(5,),'channel')
         if idx in (0,2):
             u=x+(6 if idx==0 else -9)

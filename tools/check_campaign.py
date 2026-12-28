@@ -20,12 +20,15 @@ def main():
     ap.add_argument('--output', type=Path)
     opts = ap.parse_args()
     build = opts.build.resolve()
+    # Child checks switch to ROOT. Resolve the caller's relative paths here.
+    output = opts.output.resolve() if opts.output else build / 'release110'
+    vpk = output / 'xd_signal.vpk'
     maps = build / 'trial94'
     scripts = build / 'addon' / 'scripts' / 'vscripts'
     log = build / 'reports'
     log.mkdir(parents=True, exist_ok=True)
     todo = [
-        ('release', 'src/rebuild.py', '--verify', '--output', opts.output or build / 'release100'),
+        ('release', 'src/rebuild.py', '--verify', '--output', output),
         ('script', 'src/xdu/story_check.py', scripts),
         ('action', 'src/xdu/action_check.py', '--trials', maps, '--scripts', scripts),
         ('field', 'tools/check_field.py', '--build', build),
@@ -47,9 +50,10 @@ def main():
         ('gates', 'tools/check_access.py', '--trials', maps),
         ('thresholds', 'tools/check_thresholds.py', maps),
         ('gate_banks', 'tools/check_gate_banks.py', maps),
-        ('window_frames', 'tools/check_window_frames.py', maps, opts.output or build / 'release100'),
-        ('lock_faces', 'tools/check_lock_faces.py', (opts.output or build / 'release100') / 'xd_signal.vpk'),
-        ('fittings', 'tools/check_fittings.py', maps, (opts.output or build / 'release100') / 'xd_signal.vpk'),
+        ('window_frames', 'tools/check_window_frames.py', maps, output),
+        ('trim', 'tools/check_trim_models.py', vpk),
+        ('lock_faces', 'tools/check_lock_faces.py', vpk),
+        ('fittings', 'tools/check_fittings.py', maps, vpk),
         ('flow', 'tools/check_flow.py', '--build', build),
         ('fixtures', 'tools/check_fixtures.py', '--trials', maps, '--nav'),
     ]
@@ -58,9 +62,9 @@ def main():
         if not (game / 'left4dead2.exe').is_file():
             ap.error('Specify the game folder containing left4dead2.exe.')
         todo.extend([
-            ('references', 'tools/check_references.py', '--output', opts.output or build / 'release100', '--game-root', game),
+            ('references', 'tools/check_references.py', '--output', output, '--game-root', game),
             ('surfaces', 'tools/check_model_surfaces.py', '--game-root', game, '--build', maps,
-             '--addon', (opts.output or build / 'release100') / 'xd_signal.vpk'),
+             '--addon', vpk),
             ('doors', 'tools/check_door_seams.py', '--base', maps, '--nav', '--game-root', game),
             ('models', 'tools/model_seams_check.py', game, maps, '--details'),
             ('street', 'tools/check_litter.py', game, maps, '--details'),

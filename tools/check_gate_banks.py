@@ -16,6 +16,7 @@ import shapely as geo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/'tools'), str(ROOT/'src')]
 from check_signs import World
+from xdu.sector import SITE_ORIGINS, FRAMES
 from xdu import action_check as ac, transition_check as tc
 
 
@@ -164,9 +165,12 @@ def check(path, chapter):
     access = Approach(path, tc.BSP(path))
     print(path.name, 'linked ground NAV areas', len(access.ids))
     failures = 0
+    shift = np.subtract(SITE_ORIGINS[chapter], FRAMES[chapter][:2])
     for route in PATHS[chapter]:
+        route = np.add(route, shift)
         failures += replay(world, access, route)
     for bank in RETURNS[chapter]:
+        bank = np.add(bank, shift)
         for a, b in zip(bank, bank[1:]):
             failures += section(world, access, a, b)
     return failures

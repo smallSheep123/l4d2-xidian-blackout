@@ -134,7 +134,8 @@ def mount(s,obj,f,k,pos):
         s.ent('env_sprite',*pt(9.5,h,4.8),targetname=name+'_'+sign,model='sprites/glow01.vmt',
               rendermode=9,scale=.061,rendercolor=col,renderamt=219,spawnflags=int(sign=='wait'))
     if k not in (1,7):
-        relay=next(t for t in s.entities if t.get('targetname')=='xd_gates_open')
+        target='xd_first_open' if k==2 else 'xd_gates_open'
+        relay=next(t for t in s.entities if t.get('targetname')==target)
         relay['_io'].extend([output('OnTrigger',name+'_wait','HideSprite'),output('OnTrigger',name+'_done','ShowSprite')])
     s.pools.append((*pt(3,19,28),(77,77,61),100))
     return tuple(map(round,pt(0,0,8)))

@@ -5,7 +5,7 @@ function CheckStacks(now,humans,team){
     if(readingChecked)return
     local entered=false
     foreach(h in humans){
-        local p=h.GetOrigin()
+        local p=h.GetOrigin()-patrolOffset
         if(p.x>=-2680 && p.x<=-1750 && p.y>=1540 && p.y<=2180 && fabs(p.z-6)<=28)
             entered=true
     }

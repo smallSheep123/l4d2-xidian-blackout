@@ -9,6 +9,7 @@ const rad=Math.PI/180;
 const routeByIndex=new Map(db.route.flatMap(ch=>ch.sectors.map(id=>[id,ch])));
 // The receiver is 72 HU east of the delivery trigger. Use the same point
 // for the route book, the interactive map and the WebGL highlight.
+const outlineKey=t=>t?.act==="switch"&&t.pos[2]<0?"pump":t?.act;
 const receiptSlot=plus(routeByIndex.get(9).tasks.find(t=>t.act==="escape").pos,[72,0,57]);
 function basis(yaw,pitch){
   const c=Math.cos(yaw),s=Math.sin(yaw),t=Math.cos(pitch),v=Math.sin(pitch);
@@ -424,7 +425,7 @@ class Section {
       }else if(t.panel){
         // switchgear.mount uses the front USE point 8 HU off the plate.
         const [x,y,z]=t.panel,[nx,ny]=unit([t.pos[0]-x,t.pos[1]-y]);
-        bind(t.act,[x-6*nx,y-6*ny,z],26,"",j=>{
+        bind(outlineKey(t),[x-6*nx,y-6*ny,z],26,"",j=>{
           const dx=v[j]-x,dy=v[j+1]-y,d=dx*nx+dy*ny;
           return d>=-12.01&&d<=.01&&Math.abs(dy*nx-dx*ny)<=18.01&&Math.abs(v[j+2]-z)<=16.01;
         });

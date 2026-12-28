@@ -298,6 +298,10 @@ def _parcels(f):
 def install(s):
     if s.chapter not in _SITES or any(o.group=='service_carts' for o in s.boxes):
         return
+    # A northern cut may end before the cart's surveyed street.
+    x,y,*_=_SITES[s.chapter]
+    l,b,r,t=s.bounds
+    if not (l<x-s.campus_origin[0]<r and b<y-s.campus_origin[1]<t):return
     old=s.group,s.tier
     s.group,s.tier='service_carts',0
     try:

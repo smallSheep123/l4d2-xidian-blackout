@@ -22,8 +22,7 @@ from .planar import shaped,beam,parts
 # and all floors. A neighbouring non-interactive core gets its closed exterior.
 SHELLS={'a':'campus','b':'windows','c':'campus','d':'windows','e':'campus',
         'f':'windows','g':'windows','lib':'faculty','admin':'campus','xy1':'faculty','xy2':'campus'}
-RADIUS={1:1.02,2:.89,3:.84,4:.84,5:.89,6:.93,7:.92,8:.69,9:.86,10:.93,
-        11:.73,12:.93,13:.94,14:.735,15:1.07}
+RADIUS={1:.68,4:.60,5:.65,9:.57,11:.65,14:.61,15:1.07}
 SPORT={'sport','swim','mus'}
 CAMPUS={'d','e','f'}
 BROAD={'fence_line','garden_edge','streets','roadpaint','grove','berm','public_furniture'}
@@ -56,8 +55,35 @@ SITE_ORIGINS = {1:(41568,26672),2:(41776,16368),3:(37712,14192),
                 9:(29696,30736),10:(39616,34336),11:(44592,40656),12:(35232,41664),
                 13:(24912,41152),14:(13504,42688),15:(3248,40960)}
 
+def site(s,index,x=0,y=0,*rest):
+    """Convert a point authored in a sector to the current chapter frame."""
+    ax,ay=SITE_ORIGINS[index]
+    ox,oy=s.campus_origin
+    return x+ax-ox,y+ay-oy,*rest
+
+
+# Staging coordinates are fixed to the authored set piece. Re-centre the
+# combined neighbourhoods once at export, preserving the 16-HU NAV phase.
+FRAMES={
+    1:(41568,21328,12356,14500),
+    4:(29264,13824,16260,14020),
+    5:(10144,21536,12036,15620),
+    9:(22016,28992,16148,13828),
+    11:(38880,40656,14020,14932),
+    14:(17856,42688,15876,10804),
+}
+def delta(s,site):
+    """Offset of a prop authored in another district's local coordinates."""
+    x,y=SITE_ORIGINS[site]
+    u,v=s.campus_origin
+    return x-u,y-v
+
 def crop(path,chapter=None):
     l,b,r,t=path.bounds
+    if chapter in FRAMES:
+        x,y,u,v=FRAMES[chapter]
+        assert max(u,v)<16300 and min(u-max(x-l,r-x),v-max(y-b,t-y))>=550
+        return SITE_ORIGINS[chapter],(x-u,y-v,x+u,y+v)
     ox,oy=SITE_ORIGINS.get(chapter,(round((l+r)/32)*16,round((b+t)/32)*16))
     u=min(15868,math.ceil(max(ox-l,r-ox)/16)*16+5628)
     v=min(15868,math.ceil(max(oy-b,t-oy)/16)*16+5628)
@@ -83,7 +109,7 @@ def surround(s):
     l,b,r,t=s.bounds
     ox,oy=s.campus_origin
     if s.chapter==2:b,t=min(b,52*48-oy),max(t,630*48-oy)
-    if s.chapter in (3,5):b=min(b,-20*48-oy)
+    if s.chapter==3:b=min(b,-20*48-oy)
     if s.chapter==7:l=min(l,-ox)
     if s.chapter==12:r=max(r,1001*48-ox)
     if s.chapter==14:b=min(b,596*48-oy)
@@ -225,8 +251,8 @@ def retain_supports(index,distance,limits,active,path):
 def sector(index,r,*,scale=None,locked=False):
     a=index.a
     s=Atlas()
-    s.wide=False
     ch=s.ch=chapter(r['index'])
+    s.wide=ch.index in FRAMES
     s.chapter=ch.index
     from .missions import CODE
     s.world.update(mapversion=CODE,message='Signal Lost / '+str(ch.index))
@@ -289,11 +315,10 @@ def sector(index,r,*,scale=None,locked=False):
         # Tall end walls and glazing at the far end of the residential avenue.
         for i,o in enumerate(a.boxes):
             if o.group in ('south_1434612407','south_1434612409') and o.tier==0:
-                assert contained(index.ub[i],limits)
-                distance[i]=min(2,distance[i])
+                if contained(index.ub[i],limits):distance[i]=min(2,distance[i])
     retain_supports(index,distance,limits,active,simple)
     whole_pools=sum(1 for v in s.depressions if v[-1]==-32)==2
-    landmark={1:'sport',3:'mus'}.get(ch.index)
+    landmark=None
     # Keep the complete garden pond in sight from C24, and the square's
     # south approach from the library cut. These low pieces can cross the
     # last detail band even while the next district is still inside fog.
@@ -325,7 +350,7 @@ def sector(index,r,*,scale=None,locked=False):
         if k in active:continue
         x,y,w,d=a.cores[k]
         rect=(x-w//2,y-d//2,x+w//2,y+d//2)
-        if not bands[3].intersects(box(*rect)):continue
+        if not bands[3].intersects(box(*rect)) and not (ch.index==9 and k=="xy1"):continue
         l,b,r,t=offset(rect,dx,dy)
         L,B,R,T=s.bounds
         if l>=R or b>=T or r<=L or t<=B:continue
@@ -381,29 +406,31 @@ def sector(index,r,*,scale=None,locked=False):
     alarms.install(s)
     s.rooms={}
     s.group='shelter'
-    for i in (ch.previous,ch.index):
+    for i in (ch.inlet,ch.outlet):
         if i not in ROOMS:continue
         u,v,yaw=ROOMS[i]
         x,y=xy(u,v)
-        s.rooms[i]=shelter.build(s,ch.index,i,x+dx,y+dy,yaw,locked=locked and ch.index==i)
+        s.rooms[i]=shelter.build(s,ch.outlet,i,x+dx,y+dy,yaw,locked=locked and ch.outlet==i)
     from . import porches
     porches.install(s)
     for room in s.rooms.values():
         l,b,r,t=room['bounds']
         s.props[:]=[p for p in s.props for x,y,z in [p['origin']]
                     if p.get('_group') not in ('public_furniture','grove') or not (l-12<x<r+12 and b-12<y<t+12 and z<196)]
-    s.incoming=s.rooms.get(ch.previous)
-    s.outgoing=s.rooms.get(ch.index)
+    s.incoming=s.rooms.get(ch.inlet)
+    s.outgoing=s.rooms.get(ch.outlet)
     s.group='scenario'
     return s
 
 def _closed_interiors(s):
-    """Omit furnishings behind locked stairs on the two longer cuts.
+    """Omit furnishings behind locked stairs in joined maps.
 
     Keep the first floor, ceilings, exterior tiers, all entity/door brushes
     and solid shells. No visible street or ground route gets simplified.
     """
-    groups={8:{'lib','b'},11:{'g','hospital'}}.get(s.chapter)
+    from .stair_gates import accessible
+    groups={f['_group'] for f in s.upper if not accessible(f)}
+    groups.difference_update(f['_group'] for f in s.upper if accessible(f))
     if not groups:return
     s.surfaces[:]=[(g,t,p,m) for g,t,p,m in s.surfaces
                    if not (g in groups and t==2 and min(v[2] for v in p)>=154)]

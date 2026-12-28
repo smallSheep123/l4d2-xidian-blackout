@@ -34,7 +34,7 @@ def verify(root):
             assert center == tuple(round(v*48) for v in chapters.ROOMS[j][:2]), label
             assert pairs.setdefault(j, center) == center, label
             incoming = r['entering']
-            assert incoming == (i == j), label
+            assert incoming == (s.ch.outlet == j), label
             pt = r['ports'][int(not incoming)]
             name = 'checkpoint_entrance' if incoming else 'checkpoint_exit'
             door, = [v for v in bsp.entities['prop_door_rotating_checkpoint']
@@ -55,7 +55,7 @@ def verify(root):
             assert ground(nav,*approach,6), (label, 'no approach')
             assert (approach[0]+X, approach[1]+Y) == chapters.door(j,-1 if incoming else 1), label
             total += 1
-    assert set(pairs) == set(chapters.IDS[:-1]) and total == 2*len(pairs)
+    assert set(pairs) == {ch.outlet for ch in chapters.CHAPTERS[:-1]} and total == 2*len(pairs)
     print(len(pairs), 'checkpoint pairs,', total, 'sealed sides and linked approaches')
 
 

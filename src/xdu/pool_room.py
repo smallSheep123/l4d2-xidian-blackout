@@ -41,7 +41,7 @@ def install(s, r):
     # Keep the plinth only where it is exposed. The shell in chapter 3
     # is solid on all three inner sides, and the pumped courtyard in 2
     # ends on the middle pier of the south wall.
-    active = s.chapter == 2
+    active = 'swim' in s.cores
     skirting = {
         (-226, 16, -224, 312): [(-226, 24, -224, 312)] if active else [],
         (224, 16, 226, 312): [(224, 24, 226, 312)] if active else [],
@@ -113,7 +113,7 @@ def install(s, r):
     try:
         s.group, s.tier = 'xd_porch_2', 0
         s.box(l, b+24, 160, u, b+25, 178, 'so_pier', structural=True)
-        s.box(l, b+25, 160, u, t if s.chapter == 2 else b+29, 190,
+        s.box(l, b+25, 160, u, t if active else b+29, 190,
               'wr_zinc', structural=True)
     finally:
         s.group, s.tier = old
@@ -125,7 +125,7 @@ def apron(s):
     A return to the pier between the two south doors keeps the outer road
     from bypassing the closed grate. Both doors have their full apron.
     """
-    if s.chapter not in (2,3):
+    if 2 not in s.rooms:
         return
     room = s.rooms[2]
     x, y = room['center'][0], room['bounds'][1]
@@ -140,7 +140,7 @@ def apron(s):
             q.scale_lip = False
 
     try:
-        if s.chapter==3:
+        if not room['entering']:
             # The same wall separates the two door aprons after loading.
             # Its outer side leads down to the westbound public pavement.
             # The cabinet and grating on the inward face are still in map 2.

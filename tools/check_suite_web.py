@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 WALK = r"""()=>{
- const [a,b,z]=routeByIndex.get(14).tasks[0].pos;
+ const [a,b,z]=routeByIndex.get(14).tasks.find(t=>t.act==="room").pos;
  // The south-wing suite faces south. Looking down the shared passage,
  // the left bedroom and its WC are east of the suite's centre line.
  const mid=a-272;
@@ -104,6 +104,11 @@ def run(path):
         p.evaluate("async()=>{await enter(0);player.fly=false;}")
         print(json.dumps(p.evaluate(WALK)))
         p.evaluate("async()=>{await enter(14);visitPin('toy');}")
+        assert not p.evaluate("canTakeToy()")
+        p.evaluate("visitPin('pack')")
+        p.keyboard.press("e")
+        p.wait_for_function("collected.mail && toyPending()")
+        p.evaluate("visitPin('toy')")
         p.wait_for_function("canTakeToy() && interact?.key==='E'")
         p.keyboard.press("e")
         p.wait_for_function("!toyPending() && step>0")

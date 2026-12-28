@@ -136,10 +136,9 @@ def check_focus(n,blob,by_name,script):
     spec=re.search(r'^focusSet <- (.*)$',script,re.M)[1]
     grouped=json.loads(re.sub(r'\[("[a-z]+")\]=',r'\1:',spec))
     chart=json.loads(re.search(r'^chartGoals <- (.*)$',script,re.M)[1])
-    actions={1,2}
-    expected={4:{'alarm'},5:{'lock'},11:{'aid','triage'},13:{'parcel'},9:{'paper','switch','drop','case'},14:{'toy'},15:{'radio','truck'}}
-    assert set(grouped)==expected.get(n,{'switch'} if n in actions else set())
-    assert len(chart)==(4 if n==9 else 3 if n==11 else 2 if n in actions|{4,5,13,14,15} else 1)
+    expected={1:{'switch','pump'},4:{'alarm'},5:{'lock'},11:{'aid','triage'},9:{'paper','switch','drop','case'},14:{'parcel','toy'},15:{'radio','truck'}}
+    assert set(grouped)==expected[n]
+    assert len(chart)==(4 if n==9 else 3 if n in (1,11,14) else 2)
     assert len(set(map(tuple,chart)))==len(chart)
     assert all(0<x<1024 and 0<y<1024 for x,y in chart)
     for slot in range(4):
@@ -249,9 +248,9 @@ def main(build):
                 by_name[ent['targetname']] = ent
         check_focus(n,blob,by_name,script)
         if n==11:
-            assert vec(by_name['xd_court_pa']['origin'])==(-7326,-5160,90)
+            assert vec(by_name['xd_court_pa']['origin'])==(-1614,-5160,90)
             assert by_name['xd_cue_court']['hint_target']=='xd_cue_at_court'
-            assert vec(by_name['xd_cue_at_court']['origin'])==(-5054,-2257,86)
+            assert vec(by_name['xd_cue_at_court']['origin'])==(658,-2257,86)
             for slot in range(4):
                 assert by_name[f'xd_slip{slot}_4']['StartDisabled']=='1'
         if n not in (9,14,15):continue
@@ -263,9 +262,9 @@ def main(build):
         elif n == 14:
             t = by_name['xd_rescue_roo']
             assert t['classname'] == 'func_button' and 'RescueToy()' in t['OnPressed']
-            assert vec(by_name['xd_plush']['origin']) == (4276,-2051,965)
-            assert vec(t['origin']) == (4276,-2051,981.5)
-            assert 'toyAt <- Vector(4276,-2051,965)' in script
+            assert vec(by_name['xd_plush']['origin']) == (-76,-2051,965)
+            assert vec(t['origin']) == (-76,-2051,981.5)
+            assert 'toyAt <- Vector(-76,-2051,965)' in script
             assert '按 E 带上肥嘟嘟' in script
         else:
             check_fuel(blob, by_name, script)

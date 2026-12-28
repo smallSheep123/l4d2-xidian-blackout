@@ -136,7 +136,7 @@ CHECK=r"""async()=>{
    assert(mode===db.route[row.number].index&&!busy,"no transfer");
    result.transfers++;
  }
- assert(result.leaves===24&&result.transfers===12&&result.blocked===8,"coverage");
+ assert(result.leaves===12&&result.transfers===6&&result.blocked===6,"coverage");
  return result;
 }"""
 

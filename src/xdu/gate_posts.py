@@ -9,16 +9,19 @@ from .commons import _rise
 
 
 def install(s):
-    k=s.chapter
-    if k==3:
+    if 2 in s.rooms and not s.rooms[2]['entering']:
         from . import pool_room
         pool_room.apron(s)
-        return
+    for k in s.ch.sectors:_posts(s,k)
+
+def _posts(s,k):
     if k not in (1,2,9,14):return
+    from .sector import delta
+    dx,dy=delta(s,k)
     old=s.group,s.tier
     s.group,s.tier='gate_post',0
     def mass(l,b,z,r,t,h,m,face=None,tag=1,solid=False):
-        o=s.box(l,b,z,r,t,h,m,structural=solid,sides={tag:face} if face else {},
+        o=s.box(l+dx,b+dy,z,r+dx,t+dy,h,m,structural=solid,sides={tag:face} if face else {},
                 mode='fit' if face else 'tile')
         if not solid:o.visual_only=o.full=True
         return o
@@ -50,7 +53,7 @@ def install(s):
         for x in (1328,1608):
             mass(x,-5236,154,x+64,-5223,158,'iron')
             mass(x+5,-5235,152,x+59,-5225,154,'tube')
-        s.pools.append((1450,-5182,118,(72,101,104),232))
+        s.pools.append((1450+dx,-5182+dy,118,(72,101,104),232))
         from . import pool_room
         pool_room.apron(s)
     elif k==9:

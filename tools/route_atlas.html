@@ -82,7 +82,7 @@ const $=id=>document.getElementById(id),fmt=n=>String(n).padStart(2,'0'),map=$('
 let s,view=0,mode='all',w=1,h=1,scale=1,fit=1,cx,cy,ready=false,pins=[],pressed=null,hot=null;
 $('version').textContent=db.version;
 for(const r of db.ch)$('sel').add(new Option(fmt(r.number)+'　'+r.name,r.n));
-const floors={2:{'-1':'地下设备层'},8:{'-1':'下沉广场'},13:{2:'驿站二层'},14:{7:'宿舍七层'},15:{2:'西看台'}};
+const floors={1:{'-1':'地下设备层'},9:{'-1':'下沉广场'},14:{2:'驿站二层',7:'宿舍七层'},15:{2:'西看台'}};
 function floorOf(z=0){
  if(z<-64)return -1;if(z<85)return 1;if(z>875)return 7;
  if([2,3,6,9,12,13,14].includes(s.n))return z>307?3:2;
@@ -108,7 +108,7 @@ function picture(n,center=true){
  view=(n+s.sights.length)%s.sights.length;
  const a=s.sights[view];$('pic').src=a.uri;$('pic').alt=a.title;$('spot').textContent=a.title; $('spot').title=floorName(a.z);
  $('enter').href='preview.html#'+s.n+'-view-'+a.id;$('gallery').href='校园建筑巡览.html#'+a.id;
- $('refuge').href='安全屋巡览.html#'+(s.n===15?'14-2':s.n+'-0');
+ $('refuge').href='安全屋巡览.html#'+(s.n===15?(s.number-1)+'-2':s.number+'-0');
  $('count').textContent=(view+1)+' / '+s.sights.length;
  if(center){$('level').value=0;let [x,y]=pixel(a.pt);if(x<60||x>w-60||y<46||y>h-46){[cx,cy]=a.pt;}hot=null;paint()}
 }

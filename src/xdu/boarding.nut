@@ -199,7 +199,7 @@ function CabinTick(now,humans){
     }
     if(keptToy){
         if(cabinFloorCue)foreach(h in humans)if(h.GetOrigin().z<110 &&
-            (h.GetOrigin()-Vector(2760,-2001,6)).Length2D()<2000){
+            (h.GetOrigin()-siteOffset-Vector(2760,-2001,6)).Length2D()<2000){
             EntFire("xd_lobby_down","StopGlowing")
             EntFire("xd_cue_lift","EndHint")
             cabinFloorCue=false
@@ -207,9 +207,9 @@ function CabinTick(now,humans){
         }
         return
     }
-    if(!printed || exitState!=0)return
+    if(!printed || !keptParcel || exitState!=0)return
     foreach(survivor in humans){
-        local v=survivor.GetOrigin()
+        local v=survivor.GetOrigin()-siteOffset
         if(v.z>887 && fabs(v.x-4110)<1810 && fabs(v.y+1710)<1610){
             if(!cabinFloorCue){
                 cabinFloorCue=true

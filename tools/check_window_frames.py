@@ -7,8 +7,9 @@ from srctools.vpk import VPK
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 from xdu import chapters
+from xdu.sector import site
 from check_signs import World,lump
-from check_model_surfaces import STATIC
+from compiled_props import static_records, facing
 from xdu import window_frames as win,trail
 from source import normal
 
@@ -18,28 +19,8 @@ STREET={
         ((2344,-1341),(2460,-1303,96))],
     11:[((-1515,798),(-1494,673,85))],8:[((-13180,10277),(-13174,10399,252))],
     12:[((3176,5406),(2962,5759,85))],5:[((4235,3568),(4087,3137,85))],
-    4:[((-9250,6446),(-9621,6655,89)),((-5920,3168),(-5900,3679,76))]
+    4:[((-9282,6510),(-9621,6655,89)),((-5920,3168),(-5900,3679,76))]
 }
-
-
-def static_records(data):
-    table=lump(data,35)
-    tag,_,version,offset,size=struct.unpack_from('<4sHHII',table,4)
-    assert tag==b'prps' and version==9
-    n,=struct.unpack_from('<I',data,offset)
-    pos=offset+4
-    names=[data[i:i+128].split(b'\0',1)[0].decode('ascii') for i in range(pos,pos+n*128,128)]
-    pos+=128*n
-    leaves,=struct.unpack_from('<I',data,pos)
-    pos+=4+2*leaves
-    count,=struct.unpack_from('<I',data,pos)
-    pos+=4
-    assert count<=4096 and leaves<65536 and pos+STATIC.size*count==offset+size
-    for j in range(count):
-        row=STATIC.unpack_from(data,pos+j*STATIC.size)
-        name=names[row[6]]
-        assert row[8]>0 and row[7]+row[8]<=leaves
-        yield name,row
 
 
 def instances(data):
@@ -48,31 +29,6 @@ def instances(data):
             assert row[9]==0 and row[10]==win.FLAGS
             assert row[12:14]==win.FADE and 0<row[12]<row[13]<=1850
             yield name,row[:3],row[4],row[14:17]
-
-
-def facing(model,vvd,vtx):
-    """Read mdlc's one-mesh, one-strip list after QC conversion.
-    Source front faces are clockwise. Checking only the normals in the
-    vertex stream misses a winding flip in the actual triangle index list.
-    """
-    at=struct.unpack_from('<I',vtx,32)[0]
-    for level in range(4):
-        count,offset=struct.unpack_from('<II',vtx,at)
-        assert count==1,(model,'section',level,count)
-        at+=offset
-    nv,v,ni,j,ns,r=struct.unpack_from('<6I',vtx,at)
-    assert ns==1 and ni%3==0 and ni>0 and vtx[at+r+18]&1,(model,nv,ni,ns)
-    index=np.ndarray((nv,),np.uint16,buffer=vtx,offset=at+v+4,strides=(9,))
-    tri=np.frombuffer(vtx,np.uint16,count=ni,offset=at+j).reshape(-1,3)
-    start,=struct.unpack_from('<I',vvd,56)
-    count,=struct.unpack_from('<I',vvd,16)
-    vertices=np.ndarray((count,6),np.float32,buffer=vvd,offset=start+16,strides=(48,4))
-    verts=vertices[index[tri]].astype(float)
-    front=np.cross(verts[:,2,:3]-verts[:,0,:3],verts[:,1,:3]-verts[:,0,:3])
-    area=np.linalg.norm(front,axis=1)
-    cosine=np.sum(front[:,None,:]*verts[:,:,3:],axis=-1)/np.maximum(area[:,None],1e-8)
-    assert cosine.min()>.98,(model,'invalid winding or normal',float(cosine.min()))
-    return ni//3
 
 
 def dimensions(pack,model,shape):
@@ -161,14 +117,15 @@ def check(folder,pack,n,cache):
     if len(support)<count:
         missing=[(k,p['origin'],s.boxes[p['wall']].group,p['frame']) for k,p in enumerate(s.bay_props) if k not in support]
         raise AssertionError((n,'unsupported windows',len(missing),missing[:6]))
-    for eye,goal in STREET.get(n,()):
+    views=[(site(s,k,*eye),site(s,k,*goal)) for k in s.ch.sectors for eye,goal in STREET.get(k,())]
+    for eye,goal in views:
         k=np.linalg.norm(origins-goal,axis=1).argmin()
         assert math.dist(origins[k],goal)<2,(n,goal,origins[k])
         front=np.array(normal(s.bay_props[k]['side']))
         targets=np.array([origins[k]+front*.9+dims[k]*[u,u,z] for u in (-.8,0,.8) for z in (-.8,0,.8)])
         ratio=world.visible(np.r_[eye,66.],targets,support[k])
         assert ratio>=.88,(n,goal,ratio)
-    print(n,len(rows),'batches,',count,'supported, peak neighbourhood',near.max(),len(STREET.get(n,())),'street views',flush=True)
+    print(n,len(rows),'batches,',count,'supported, peak neighbourhood',near.max(),len(views),'street views',flush=True)
     return collections.Counter((p['frame'][0],p['frame'][4]) for p in s.bay_props)
 
 
@@ -186,6 +143,6 @@ def main():
     kinds={k for k,i in total}
     assert {'dorm','highrise','wash','bay','flat','pair','lab','curtain','bronze','band'}<=kinds
     opened=sum(v for (_,i),v in total.items() if i)
-    assert opened and sum(total.values())>15000
+    assert opened and sum(total.values())>12000
     print('PASS',sum(total.values()),'windows,',len(cache),'meshes,',len(kinds),'profiles,',opened,'tilted lights')
 if __name__=='__main__':main()

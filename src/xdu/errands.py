@@ -93,11 +93,15 @@ def manuscript(s):
 def parcel(s):
     # The racks and their two desks are EAST of the corridor. Across
     # the hall the serving trays belong to a completely different room.
-    x,y,z=2732,3083,259
-    desk=next(o for o in s.boxes if o.group=='dc' and o.b==(2725,3047,206,2773,3183,247))
+    from .sector import delta
+    dx,dy=delta(s,13)
+    x,y,z=2732+dx,3083+dy,259
+    desk=next(o for o in s.boxes if o.group=='dc' and o.b==(x-7,y-36,206,x+41,y+100,247))
     assert 'xdu/pickupdesk' in desk.mats
     s.mail=(x,y,z)
-    next(t for t in s.tasks if t['act']=='parcel')['pos']=(2666,3083,206)
+    slot=next(i for i,t in enumerate(s.tasks) if t['act']=='parcel')
+    s.tasks[slot]['pos']=(x-66,y,206)
+    s.waypoints[slot]=(s.tasks[slot]['label'],x-66,y,206)
     s.control('func_button',(x,y-21,z-12,x+31,y+21,z+12),'xd_express','ms_carton',
               [output('OnPressed','xd_story','RunScriptCode','TakeParcel()')],
               spawnflags=1025,wait=.7,sounds=0)
@@ -116,9 +120,9 @@ def install(s):
     old=s.group,s.tier
     s.group,s.tier='scenario',0
     if s.chapter==9:manuscript(s)
-    if s.chapter==13:parcel(s)
+    if 13 in s.ch.sectors:parcel(s)
     if s.chapter==14:
-        x,y,z=s.tasks[0]['pos']
+        x,y,z=next(t['pos'] for t in s.tasks if t['act']=='room')
         from .dorm_photo import TOY,DOSE
         plush(s,(x+TOY[0],y+TOY[1],z+TOY[2]))
         # Returned mail gives a small bonus without changing the 707 gate.

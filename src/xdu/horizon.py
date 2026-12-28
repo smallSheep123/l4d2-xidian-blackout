@@ -25,17 +25,22 @@ WEST='twin_pools'
 BANDS={
     2:{'east_gate','analysis','south_1183390329'},
     3:{'sport','analysis','south_red_1','south_1183390329'} | C | SOUTH_EAST,
-    4:B | C | D | (E - SOUTH_EAST) | {'south_rim','other_gates'},
+    4:B | C | D | (E - SOUTH_EAST) | southern(1434612371,1434612373,1434612381,1434612400) |
+      {'south_rim','other_gates','south_red_0','lv_15'},
     5:{'south_courts','south_plant','service','other_gates','south_1434612393'} | STAFF,
-    6:{WEST}, 7:{WEST},
+    6:{WEST,'lv_22','lv_9','radio','west_sports'}, 7:{WEST,'lv_9','lv_22','eng_train'},
     9:{'zc'},
     12:{'lv_ne_annex'},
-    14:{WEST},
+    14:{WEST,'west_sports'},
 }
 
 def keep(o):
     x,y,z,r,t,h=o.b
     g=o.group
+    if g in ('lv_9','lv_15','lv_22','eng_train'):
+        return h>=140 and (h-z>=112 or min(r-x,t-y)>70)
+    if g=='west_sports':
+        return y>715*48 and (h<=8 or h-z>=78)
     if g=='other_gates':
         if 775*48<x<812*48 and -171*48<y<-128*48:return True
         return 110*48<x<158*48 and t<24*48 and h>108 and (h-z>=85 or r-x>240)
@@ -73,7 +78,7 @@ def keep_surface(g,p,m):
     return True
 
 def install(s,a):
-    groups=BANDS.get(s.chapter)
+    groups=set().union(*(BANDS.get(k,()) for k in s.ch.sectors))
     if not groups:return
     from .sector import clip
     # Existing components of the same group have priority. Their materials

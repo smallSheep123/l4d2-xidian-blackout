@@ -77,6 +77,14 @@ class _Frame:
         road. Two coplanar finishes flicker on the strip between the cases.
         Split that strip in plan without altering lifts, pickups or NAV.
         """
+        # A painted crosswalk or raised kerb can be higher than the NAV
+        # grid. Seat the entire assembly just above its visible paving.
+        pad=box(*self.rect(-56,v,1,V))
+        for group,_,points,_ in self.s.surfaces:
+            if group not in ('streets','roadpaint'):continue
+            h=max(p[2] for p in points)
+            if self.z-.05<=h<8 and pad.intersects(Polygon([p[:2] for p in points])):
+                self.z=ceil(h+.6)
         base=self.box(-56,v,-self.z-1,1,V,0,'stone',top='deck')
         l,b,_,r,t,z=base.b
         tiles=[(l,b,r,t)]
@@ -184,7 +192,7 @@ def _closet(f,index,station):
         soffit=inset.soffit
     elif s.chapter==2 and host=='swim':
         soffit=199
-    elif s.chapter==6 and host=='act':
+    elif host=='act':
         soffit=318
     inside=soffit is not None
     if inside and not inset:wall='wc_flat' if wall!='so_foyer' else wall
@@ -554,6 +562,11 @@ class _Survey:
         if not self._clear(f.rect(0,-35,reach+4,35),True):return
         footprint=box(*rect)
         if self.line.distance(footprint)<72:return
+        if self.s.chapter==5:
+            # Keep the diagonal second approach from the track clear.
+            from .sector import site
+            lane=LineString([site(self.s,6,-3300,-1920),site(self.s,6,-3150,-1350)])
+            if lane.distance(footprint)<55:return
         if len(self.keep.query(footprint,'intersects')):return
         if any(footprint.distance(p)<310 for p in self.used):return
         if not start and len(self.motor.query(footprint,'intersects')):return
@@ -663,7 +676,7 @@ class _Survey:
         # Along the westbound 7F hall, after the bedroom. Keep both
         # returns clear of the door and the staircase route.
         s=self.s
-        X,Y,Z=map(round,s.tasks[0]['pos'])
+        X,Y,Z=map(round,next(t['pos'] for t in s.tasks if t['act']=='room'))
         f=_Frame(s,X-552,Y+198,Z,1)
         d,delta,q=self.projection(f.pt(0,0))
         if delta>100 or abs(q[2]-Z)>1:raise ValueError('707 supplies not on the landing')

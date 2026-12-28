@@ -21,13 +21,14 @@ def _allowed(o):
 
 
 class _Cut:
-    def __init__(self,s):
+    def __init__(self,s,sector,owners):
         self.s=s
-        self.x,self.y=(v-w for v,w in zip(_REF[s.chapter],s.campus_origin))
+        self.sector=sector
+        self.x,self.y=(v-w for v,w in zip(_REF[sector],s.campus_origin))
         self.delta=(self.x,self.y,0)*2
         self.parts=defaultdict(list)
         for o in s.boxes:
-            if _allowed(o):
+            if owners.get(o.group,s.chapter)==sector and _allowed(o):
                 self.parts[o.group].append((o,tuple(n-d for n,d in zip(o.b,self.delta))))
 
     def edit(self,o,b):
@@ -43,7 +44,7 @@ class _Cut:
 
 
 def _study(c):
-    if c.s.chapter==7:
+    if c.sector==7:
         # Rehang the display above the clear stretch of plaster in A.
         c.replace('a','notice__1',(-4850,389,55,-4664,395,117),(-4777,389,55,-4664,395,117))
         # The two boards shared 35 HU of one front plane and a third screen
@@ -51,7 +52,7 @@ def _study(c):
         c.replace('c','pc',(4358,494,70,4442,502,112),(4386,498,70,4470,506,112))
         c.replace('c','notice__1',(4383,488,72,4517,496,117),(4485,498,72,4619,506,117))
         c.replace('c','notice__1',(4482,488,72,4616,496,117),(4634,498,72,4768,506,117))
-    if c.s.chapter==9:
+    if c.sector==9:
         # The recessed rail has two hidden faces, so automatic wall
         # attachment cannot see it. Close the gap and expose its front rim.
         board=c.replace('d','blackboard',(-3601,909,57,-3209,910,161),(-3601,909,57,-3209,911,161))
@@ -68,7 +69,7 @@ def _study(c):
         # Turn both board faces back towards the room on 4F.
         c.replace('d','blind',(-6342,190,656,-6328,546,763),(-6321,190,656,-6313,546,763))
         c.replace('d','blind',(-4920,190,656,-4906,546,763),(-4935,190,656,-4927,546,763))
-    if c.s.chapter==10:
+    if c.sector==10:
         # The complete cabinet had been swallowed by the filled store room.
         # It now faces out from the western return, well north of the door.
         o=c.replace('xy1','locker__1',(-1126,981,6,-1035,1007,128),
@@ -78,7 +79,7 @@ def _study(c):
             o.mats[0],o.mats[3]=o.mats[3],o.mats[0]
         c.replace('xy1','drpgray',(-2105,969,25,-2061,977,174),(-2119,969,25,-2088,977,174))
         c.replace('xy1','clock',(-2240,1234,49,-2236,1266,80),(-2241,1234,49,-2236,1266,80))
-    if c.s.chapter==13:
+    if c.sector==13:
         # The last 7 HU of this vending bank covered the side-shop jamb.
         c.replace('zc','vending',(-1426,2200,6,-1372,2476,124),(-1432,2176,6,-1378,2452,124))
 
@@ -94,7 +95,7 @@ def _dorm(c):
         for o,(l,b,z,r,t,h) in c.parts[g]:
             if l<wall-23 or r>wall+23 or z<62 or h>128:continue
             if b<old-5 or t>old+span+5:continue
-            if not any(m.startswith(('xdu/wc_','xdu/birch')) for m in o.mats):continue
+            if not any(m.startswith(('xdu/wc_','xdu/birch','xdu/blind')) for m in o.mats):continue
             c.edit(o,(l,scale(b),z,r,scale(t),h))
     for g,l,b,L,B in (('dx',4352,744,4351,648),('dx',5824,748,5827,648),
                       ('zy',1118,4552,1118,4659),('zy',2562,3950,2564,3851),
@@ -126,7 +127,7 @@ def _kitchens(c):
         c.edit(o,(l,b,z,r,629,h))
     # These are serving counter backs. The overhead slab used to share its
     # front pixels with the last eight HU of the kitchen illustration.
-    for g in {5:('dxc',),12:('zcant',),14:('hc',)}.get(c.s.chapter,()):
+    for g in {5:('dxc',),12:('zcant',),14:('hc',)}.get(c.sector,()):
         for o,(l,b,z,r,t,h) in c.parts[g]:
             if 'xdu/backkitchen' not in o.mats:continue
             if h-z==172 and z in (6,206,414):
@@ -302,14 +303,20 @@ def install(s):
     old=s.group,s.tier
     try:
         s.tier=0
-        c=_Cut(s)
-        _study(c)
-        _dorm(c)
-        _kitchens(c)
-        _heaters(c)
-        if s.chapter==13:_gate(c)
-        _mount(c)
-        _lights(c)
+        # Use each building's authored coordinates once. Shared landscape
+        # and street fixtures belong to the primary sector.
+        from .chapters import SECTORS
+        owners={g:k for k in s.ch.sectors for g in SECTORS[k-1].active}
+        if 13 in s.ch.sectors:owners['garden_edge']=13
+        for sector in s.ch.sectors:
+            c=_Cut(s,sector,owners)
+            _study(c)
+            _dorm(c)
+            _kitchens(c)
+            _heaters(c)
+            if sector==13:_gate(c)
+            _mount(c)
+            _lights(c)
         s.fixture_seams_fixed=True
     finally:
         s.group,s.tier=old

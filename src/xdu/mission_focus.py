@@ -30,7 +30,7 @@ INK=(255,218,146)
 # USE prompt belongs to a separate, line-of-sight limited hint.
 OBJECTIVES={
     (1,'switch'):'到行政楼一楼南厅送电，打开通往体育馆的路闸',
-    (2,'switch'):'到终南游泳馆地下启动排水泵，打开南侧路闸',
+    (1,'pump'):'到终南游泳馆地下启动排水泵，打开南侧路闸',
     (4,'alarm'):'警报会引来尸潮，冲到街角按 E 消音开闸',
     (5,'lock'):'穿过丁香14号楼中庭，打断北门左侧的挂锁',
     (9,'paper'):'到礼仪广场展台取稿，先备好高爆弹和胆汁',
@@ -38,7 +38,7 @@ OBJECTIVES={
     (9,'case'):'护送持稿人到南侧林道的收件箱交稿',
     (11,'aid'):'进校医院南门右转，在西药房配药台取箱',
     (11,'triage'):'从两桌之间出药房，经北门送到雨棚推床',
-    (13,'parcel'):'到老综北二楼快递站取回 707 的包裹',
+    (14,'parcel'):'到老综北二楼快递站取回 707 的包裹',
     (14,'toy'):'从南楼七层走廊进 707 左室，带走肥嘟嘟',
     (15,'radio'):'用西看台下的电台呼叫救援',
 }
@@ -95,7 +95,7 @@ def install(s):
 
     for t in s.tasks:
         if t['act'] in ('switch','confirm'):
-            switch('switch',t['button'],t['panel'])
+            switch('pump' if t['sector']==2 else 'switch',t['button'],t['panel'])
     if hasattr(s,'street_alarm'):
         switch('alarm',s.street_alarm['button'],s.street_alarm['pos'])
     if s.chapter==5:
@@ -106,14 +106,15 @@ def install(s):
         direction('aidrecover',pharmacy.HOME,'药箱掉了，靠近药箱重新背上')
         contour('aid',MESH+'aidbox.mdl',pharmacy.HOME,0,pharmacy.HOME)
         contour('triage',MESH+'trolley.mdl',pharmacy.TROLLEY,0,pharmacy.TROLLEY)
-    if s.chapter==13:
-        xyz=(2747.5,3083,259)
+    if hasattr(s,'mail'):
+        x,y,z=s.mail
+        xyz=(x+15.5,y,z)
         contour('parcel',MESH+'parcel.mdl',xyz,0,xyz)
     if s.chapter in (1,2,4,5,11,13):
         x,y,z=s.access['lane']
-        result={1:'路闸已开，沿林道去远望谷东北平台下的安全屋',2:'排水泵已启动，过南侧路闸进更衣间',
+        result={1:'排水泵已启动，过南侧路闸进更衣间',2:'排水泵已启动，过南侧路闸进更衣间',
                 4:'警报已关闭，穿过街角向丁香走',5:'锁已打断，从北门去丁香餐厅',
-                11:'药箱已交接，沿北侧车道去竹园1号楼',13:'包裹已取，穿过新综去海棠20号楼'}
+                11:'药箱已交接，向西穿过竹园2号楼去餐厅',13:'包裹已取，穿过新综去海棠20号楼'}
         direction('passage',(x,y,z+78),result[s.chapter])
     if s.chapter==14:
         from .direct import cabin

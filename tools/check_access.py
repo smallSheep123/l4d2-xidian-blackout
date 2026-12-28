@@ -42,19 +42,20 @@ class Action:
 # The chapter 9 manuscript and chapter 11 aid box are handed over by
 # proximity; neither the receiving desk nor the gate requires an extra E.
 TASKS = {
-    1: (Action('xd_call1', (1,0), 31, 50, 'Press(1)'),),
-    2: (Action('xd_call2', (0,1), 31, 50, 'Press(2)'),),
+    1: (Action('xd_call1', (1,0), 31, 50, 'Press(1)'),
+        Action('xd_call4', (0,1), 31, 50, 'Press(4)'),),
     4: (Action('xd_street_reset', (0,1), 46, 54, 'QuietStreet()'),),
     5: (Action('xd_lock', (0,-1), 69, 57, 'BreakLock()', 'func_breakable'),),
-    9: (Action('xd_call1', (0,1), 39, 50, 'Press(1)'),
-        Action('xd_call2', (1,0), 39, 50, 'Press(2)'),
+    9: (Action('xd_call3', (0,1), 39, 50, 'Press(3)'),
+        Action('xd_call4', (1,0), 39, 50, 'Press(4)'),
         Action('xd_packet', (-1,0), 68, 57, kind='func_brush')),
     11: (Action('xd_aidbox', (0,1), 50, 46, kind='func_brush'),
          Action('xd_focus_triage', (1,0), 63, 42, kind='prop_dynamic_override')),
-    13: (Action('xd_express', (-1,0), 58, 53, 'TakeParcel()'),),
-    14: (Action('xd_rescue_roo', (-1,0), 58, 47.5, 'RescueToy()'),),
+    14: (Action('xd_express', (-1,0), 58, 53, 'TakeParcel()'),
+         Action('xd_rescue_roo', (-1,0), 58, 47.5, 'RescueToy()'),),
 }
-NATIVE = {1,2,4,5,13}
+NATIVE = {4,5}
+STAGED = {1,14}
 
 
 def bounds(data, entity):
@@ -204,6 +205,16 @@ def gate_signals(number, raw, named, gate):
         require(any(v[:5]==expected for v in links),'missing mission callback',expected)
         if number in NATIVE:
             direct.append((action.name,event,'xd_gates_open','Trigger','','0','1'))
+    # Power and parcel both have a native one-shot release for the
+    # intermediate grille, never the route out of this chapter.
+    pre=[v for v in links if v[2:4]==('xd_first_open','Trigger')]
+    expected=[(TASKS[number][0].name,'OnPressed','xd_first_open','Trigger','','0','1')] if number in STAGED else []
+    require(pre==expected,'wrong first relay',pre,expected)
+    if pre:
+        require(int(named('logic_relay','xd_first_open')['spawnflags'])&1,'first gate not single-use')
+        for item in needed:
+            first=tuple(v.replace('xd_lane_','xd_first_').replace('xd_gates_open','xd_first_open') for v in item)
+            require(any(v[:4]==first for v in links),'missing first gate I/O',first)
     actual = [v for v in links if v[2:4]==('xd_gates_open','Trigger')]
     require(actual==direct,'wrong native release source or count',actual,direct)
 
@@ -329,7 +340,22 @@ def audit(path, number):
         world.add(b,(),'access')
     approach = detours = 0
     notes = []
-    for action,target,cap in tasks:
+    for j,(action,target,cap) in enumerate(tasks):
+        # The first stop in a two-shutter map must be accessible with
+        # both shutters closed. Repeat the BSP sweep with the first leaf
+        # in place and subtract its blocker from the AI graph as well.
+        obstacles=[leaf,*solid]
+        allowed=bot
+        reach=player
+        if number in STAGED and j==0:
+            earlier=bounds(data,named('func_door','xd_first_gate'))
+            first_nav=bounds(data,named('func_nav_blocker','xd_first_nav'))
+            check_leaf(earlier,data.hulls[0])
+            forbidden={i for i,(q,_,_) in nav.items() if intersects(q,first_nav)}
+            require(forbidden,'empty first blocker')
+            allowed=walk(nav,starts,bot-forbidden)
+            reach=closed_walk(nav,earlier,starts,origin)
+            obstacles.append(earlier)
         issues = set()
         nx,ny = action.normal
         base = target[2]-action.above_floor
@@ -343,9 +369,9 @@ def audit(path, number):
                 continue
             stand = *point,z
             ids = ground(nav,*stand)
-            human = any(i in ids and contains(p,*point) for i,p in player)
-            if not human or not ids&bot:
-                issues.add('closed reach player=%s bot=%s'%(human,bool(ids&bot)))
+            human = any(i in ids and contains(p,*point) for i,p in reach)
+            if not human or not ids&allowed:
+                issues.add('closed reach player=%s bot=%s'%(human,bool(ids&allowed)))
                 continue
             eyes = *point,z+64
             sight = walls+[b for b in solid if b is not cap]
@@ -353,8 +379,8 @@ def audit(path, number):
                 issues.add('range or line of sight')
                 continue
             try:
-                length,grazes = test_path(data,route(nav,starts,ids,stand,bot,origin),
-                                          [leaf,*solid])
+                length,grazes = test_path(data,route(nav,starts,ids,stand,allowed,origin),
+                                          obstacles)
             except ValueError as error:
                 issues.add(str(error))
                 continue

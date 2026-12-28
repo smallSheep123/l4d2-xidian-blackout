@@ -406,7 +406,7 @@ def campus_openings(s,nav):
                 break
         if not through:issues.append((key,'no-crossing'))
         elif not upstairs and not connected:issues.append((key,'no-nav-crossing'))
-    expected={1:4,3:2,5:5,8:8,9:4,11:2,12:7}
+    expected={1:4,5:5,9:12,11:9}
     if sealed!=expected.get(s.chapter,0):issues.append(('campus','gated-opening-count'))
     return issues
 
@@ -452,7 +452,8 @@ def inspect(s,e,models,nav):
 def gate(s,e,nav,models):
     """Retract into the head rail, and under the ceiling on chapter five."""
     issues=[]
-    leaf=s.access['leaf']
+    access=s.first_gate if e['targetname']=='xd_first_gate' else s.access
+    leaf=access['leaf']
     l,b,z,r,t,h=leaf
     if not (e['movedir']=='-90 0 0' and float(e['lip'])==-4):issues.append('travel')
     footprint=box(l,b,r,t)
@@ -465,8 +466,8 @@ def gate(s,e,nav,models):
         if o.group=='scenario' and (K<=z+14 or Z>=h):continue
         if o.group=='streets' and K-z<=5:continue
         issues.append('shaft:'+o.group)
-    x,y,f=s.access['lane']
-    axis=s.access['axis']
+    x,y,f=access['lane']
+    axis=access['axis']
     centre=dict(origin=f'{x} {y} {f}',angles=f'0 {90*axis} 0')
     radius=((r-l) if axis else (t-b))/2
     opening=box(-10,-radius,10,radius)
@@ -474,8 +475,8 @@ def gate(s,e,nav,models):
         if name[0] not in ('model','facet') or Z>h-z or H<=7:continue
         if opening.intersects(p):issues.append('grille-projection:'+str(name))
     for u in range(-72,73,4):
-        a=x+u*(s.access['axis']==0)
-        b=y+u*(s.access['axis']==1)
+        a=x+u*(access['axis']==0)
+        b=y+u*(access['axis']==1)
         body=box(a-15.99,b-15.99,a+15.99,b+15.99)
         if nav is not None and not on_nav(nav,a,b,f):
             issues.append('gate-nav')
@@ -530,7 +531,7 @@ def main():
                 issues=campus_leaf(s,e,models,rows)
             elif kind.startswith('prop_door_rotating'):
                 issues=inspect(s,e,models,nav)
-            elif kind=='func_door' and e['targetname']=='xd_lane_gate':
+            elif kind=='func_door' and e['targetname'] in ('xd_lane_gate','xd_first_gate'):
                 issues=gate(s,e,nav,models)
             else:issues=['unknown-door-kind']
             if issues:

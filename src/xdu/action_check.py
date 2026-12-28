@@ -120,13 +120,13 @@ class Cut:
                     ladders.remove(bid)
                     assert ent.get('team')=='0'
                     axis=tuple(abs(float(ent['normal.'+a])) for a in 'xyz')
-                    assert axis==((0.,1.,0.) if n==2 else (1.,0.,0.)),(n,axis)
+                    assert axis==((0.,1.,0.) if n==1 else (1.,0.,0.)),(n,axis)
                 else:assert bid not in ladders
                 ent['bb']=offset(brushes[bid],*ent['p'])
             self.ents.append(ent)
             self.names.setdefault(name,[]).append(ent)
         assert not fluids and not ladders
-        assert sum(e['classname']=='func_simpleladder' for e in self.ents)=={2:4,15:8}.get(n,0)
+        assert sum(e['classname']=='func_simpleladder' for e in self.ents)=={1:4,15:8}.get(n,0)
         assert self.one('xd_story')['vscripts']==f'relay_xd_signal{n}.nut'
         assert has(self.one('xd_clock'),'OnTimer','xd_story','RunScriptCode','Step()')
         self.nav((MAPS/f'xd_signal{n}.nav').read_bytes(),len(blob))
@@ -259,6 +259,8 @@ def test_ambient(c):
     for p in spots:
         assert c.visible(p,aim),(c.n,p,aim,c.snap(p),c.blocked(p))
         assert math.dist((p[0],p[1],p[2]+64),aim)<78
+    offset=c.xyz("siteOffset" if c.n==4 else "patrolOffset")
+    approach,exit=[tuple(a+b for a,b in zip(p,offset)) for p in (approach,exit)]
     first,second=c.length(approach,spots[1]),c.length(spots[1],exit)
     assert first<2100 and second<2100,(c.n,first,second)
     print('optional',c.n,'use points',len(spots),'approach/exit HU',first,second)
@@ -423,9 +425,10 @@ def _suite_lane(c,left,right,span,limit):
 
 
 def test_lifts(c):
-    room=c.jobs[0][1]
+    room_job=next(t for t in c.jobs if t[2]=="room")
+    room=room_job[1]
     a,b,z=room
-    assert c.jobs[0][2:4]==('room',78) and (a,b,z)==(4198,-2051,934)
+    assert room_job[3]==78 and (a,b,z)==tuple(v+t for v,t in zip((4198,-2051,934),c.xyz("siteOffset")))
     count=0
     # Walk the transverse doors, not just the longitudinal bedroom lanes.
     # At the centre of the suite (-272), looking either way crosses one
@@ -490,7 +493,7 @@ def test_lifts(c):
     assert math.dist((a+8,b,z+64),target)<88
     assert c.visible((a+8,b+21,z),c.one('xd_courier_dose')['p'])
     print('  707 positions',count,'stairs in/out',c.length(c.xyz('departure'),room),
-          c.length(room,c.jobs[1][1]))
+          c.length(room,c.jobs[c.jobs.index(room_job)+1][1]))
     for k in ('nw','sw','ne','se'):
         f='ht18_'+k+'_'
         sign=1 if k.endswith('w') else -1
@@ -646,12 +649,13 @@ def test_camera(c):
 
 def test_timer(c):
     test_camera(c)
-    arm,confirm,escape=(job[1] for job in c.jobs[1:4])
-    assert [job[2] for job in c.jobs[1:4]]==['timer','confirm','escape']
+    sequence=[job for job in c.jobs if job[2]!="pass"]
+    arm,confirm,escape=(job[1] for job in sequence)
+    assert [job[2] for job in sequence]==['timer','confirm','escape']
     south=float(re.search(r'^south <- ([-\d]+)',c.script,re.M)[1])
     limit=float(re.search(r'^timerLength <- ([\d.]+)',c.script,re.M)[1])
     assert limit==150.0,('paper deadline',limit)
-    radius=c.jobs[3][3]
+    radius=sequence[2][3]
     assert escape[1]+radius<south and -32<=escape[2]<=92
     first=c.length(arm,confirm)
     second=c.length(confirm,escape)
@@ -856,7 +860,7 @@ def main():
         print('map',n,'jobs',len(c.jobs))
         total+=len(c.jobs)
         panels+=verify_jobs(c)
-        if n in (4,8):test_ambient(c)
+        if n in (4,9):test_ambient(c)
         if n==9:test_timer(c)
         if n==14:test_lifts(c)
         if n==15:test_finale(c)

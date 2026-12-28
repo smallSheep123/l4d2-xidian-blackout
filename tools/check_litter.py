@@ -173,8 +173,9 @@ def main():
             longest = max(longest, dist(a[id(p)], p['origin']))
         # Also identify corrected placements when reading a pre-fitted cache.
         fitted = changed.copy()
+        from xdu.sector import site
         for kind, table in [('papers', ground_litter._PAPER), ('rubble', ground_litter._STONE)]:
-            expected = {(x+dx, y+dy) for (x, y), (dx, dy, _) in table.get(j, {}).items()}
+            expected = {site(s,j,x+dx,y+dy) for (x, y), (dx, dy, _) in table.get(j, {}).items()}
             for p in decor(s):
                 if p['kind'] == kind and tuple(p['origin'][:2]) in expected:
                     fitted.setdefault(id(p), 'cached')
@@ -182,7 +183,7 @@ def main():
             paper = (paper[0] + px, paper[1] + py)
             for p in decor(s):
                 for kind, (x, y) in [('trash', bag), ('papers', paper)]:
-                    if p['kind'] == kind and tuple(p['origin'][:2]) == (x+dx, y+dy):
+                    if p['kind'] == kind and tuple(p['origin'][:2]) == site(s,j,x+dx,y+dy):
                         fitted.setdefault(id(p), 'cached')
         minima = np.minimum(minima, verify(s, read, fitted, args.details))
         outputs = contacts(s, read, args.details)

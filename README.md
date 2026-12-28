@@ -1,26 +1,28 @@
 # 西电 · 失联 · Xidian Blackout
 
-《求生之路 2》自定义合作战役，1–4 人，从西安电子科技大学长安校区东门到北操场，共 **13 章**（保留原地图文件编号）。
+《求生之路 2》自定义合作战役，支持 1–4 人。从西安电子科技大学长安校区东门入校，穿过教学区和宿舍区，在北操场撤离。
 
-整张战役由仓库里的 Python 工具链从校园测绘数据**程序化生成**：测绘格 → 建筑与街区几何 → 自研 BSP 编译器 → 材质贴图 → VScript 关卡脚本 → 打包 VPK；同时生成离线预览网页、路线图与楼位图册。
+## 七章路线
 
-Steam 创意工坊：[Xidian Blackout Part 1](https://steamcommunity.com/sharedfiles/filedetails/?id=3862962805) · [Part 2](https://steamcommunity.com/sharedfiles/filedetails/?id=3862964215)（游玩需同时订阅并启用 Part 1、Part 2）
+0.11.0 将原有 15 段校园路线合成 **7 张地图**。全程只在 6 间安全屋换章。沿途另有 15 间营救室，用来救回阵亡队友，开门不会读图。
 
-## 内容
+| 章 | 原路线 | 任务与去向 | 控制台地图名 |
+| --- | --- | --- | --- |
+| 1 | 1–2 | 东门入校，在行政楼送电，穿过体育馆到泳馆地下排水 | `xd_signal1` |
+| 2 | 3–4 | 经过网安大楼和会议中心，在家属区街角关闭联防警报 | `xd_signal4` |
+| 3 | 5–6 | 打断丁香北门挂锁，经餐厅、南操场和大学生活动中心过桥 | `xd_signal5` |
+| 4 | 7–9 | 穿过教学楼和图书馆，在礼仪广场取稿，去 E 楼送电，再交稿 | `xd_signal9` |
+| 5 | 10–12 | 从信远楼到校医院，取药箱交给北门接应点，经竹园撤出 | `xd_signal11` |
+| 6 | 13–14 | 老综北二楼取快递，过新综到海棠 18 号楼，在 707 左室带走肥嘟嘟 | `xd_signal14` |
+| 7 | 15 | 北操场呼叫救援，给发电机加油，去西北门军车旁集合 | `xd_signal15` |
 
-- **13 章连续路线**：东门、校史馆、体育馆、网安大楼、家属区、丁香、南操场、活动中心、教学巨构、图书馆、礼仪广场钟楼、信远楼、校医院、竹园、老综新综、海棠、北操场
-- **关卡机制**：供电送电、排水泵、挂锁破拆、警报消音、限时交稿、电梯换层、油桶发电、药箱交接、营救间、换章安全屋等（各章说明见 `docs/`）
-- **12 间换章安全屋**，沿路有墙面文字、广播与彩蛋
-- **零外部编译器**：BSP 由 `src/quickbsp.py` 直接生成，NAV 由 `navmesh.py` 生成
-- **核验工具链**：`tools/check_*.py` 共 39 个离线核验脚本（几何、导航、门、招牌、网页等）
+- 按住 **Shift + R** 可以边走边看折图。地图上北下南，蓝箭头随视线转动。开火或贴墙会收起地图。
+- 第四章拿起论文才开始两分半倒计时。交稿后全队越过南线，继续前往安全屋。
+- 普通楼梯口有带封闭标志的铁网。707 任务的取件和送件路线、必要的室外连廊、泳馆泵房和取油平台保留通行。七楼下行时，如果轿厢还在一楼，先按门外的呼梯键。
+- 加油战有两轮，每轮先来三拨感染者，依次为 6、8、8 名，随后出现一只坦克。特殊成员计入每拨人数。队友倒地或受控时推迟下一拨。收满 13 桶就可以集合，不用等坦克。
+- 重开终章时清理上一轮的任务油桶，重新使用电台开局。全队集结后播放「707 末班校车」撤离镜头，再进入战役统计。
 
-## 0.10.0 游玩变化
-
-- 原第 7、8 章连成教学楼群与图书馆，原第 10、11 章连成信远楼、竹园与校医院。两段途中不再进安全屋或读图。菜单连续编号，控制台地图名依次为 `xd_signal1` 至 `xd_signal6`、`xd_signal8`、`xd_signal9`、`xd_signal11` 至 `xd_signal15`。
-- 普通楼梯口有带封闭标志的铁网。寄给 707 的包裹仍在老综北二楼，肥嘟嘟仍在海棠 18 号楼七层。泳馆泵房、必要的室外连廊和取油平台保留通行。
-- 按住 **Shift + R** 可以边走边看折图。图上北下南，蓝箭头随视线转动。开火或贴墙会收起地图。
-- 北操场加油安排两轮战斗，每轮三拨各 6、8、8 名感染者，再出一只坦克。特殊成员计入每拨人数，队友倒地或被控会推迟下一批。收满 13 桶可以直接去西北门军车旁集合，无需等战斗结束。
-- 集结后播放「707 末班校车」撤离镜头，随后进入战役统计。重开终章时清理上轮任务油桶，再呼叫电台重新开始。
+仓库中的 Python 工具从校园测绘数据生成关卡几何、BSP、NAV、材质和 VScript，打包 VPK 并生成离线预览和路线图。
 
 ## 仓库结构
 
@@ -40,21 +42,21 @@ build/      engine-names.zip —— 构建必需的名字表（其余构建产�
 ```powershell
 py -3.10 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -X utf8 src\rebuild.py              # 全量重建 → build/release100/
+.\.venv\Scripts\python.exe -X utf8 src\rebuild.py              # 全量重建 → build/release110/
 .\.venv\Scripts\python.exe -X utf8 tools\check_campaign.py     # 离线回归核验
 ```
 
-- 产物在 `build\release100\`：`xd_signal.vpk`、`preview.html` 等网页、`verification.json`（含 VPK sha256）
+- 产物在 `build\release110\`：`xd_signal.vpk`、`preview.html` 等网页、`verification.json`（含 VPK sha256）
 - 本地试玩前请先停用旧版两个工坊包，避免同名地图覆盖。把 `xd_signal.vpk` 复制到 `Left 4 Dead 2\left4dead2\addons\`，游戏内“附加内容”启用，控制台 `map xd_signal1 coop`
 - 运行须带 `-X utf8`；`rebuild.py` 要求 `__debug__` 开启（不要用 `-O`）；网页生成与核验需要本机 Edge
 - 网页巡览、地理核验等更多命令见 [docs/工程说明.md](docs/工程说明.md)
 
 ## 版本
 
-当前版本：**0.10.0**（`src/xdu/missions.py` 的 `VERSION`）
+当前版本：**0.11.0**（`src/xdu/missions.py` 的 `VERSION`）
 
-- 创意工坊为分包发布：Xidian Blackout Part 1、Part 2，两者需同时启用
-- 每次构建的校验信息见 `build/release100/verification.json`（含 VPK sha256）
+- 工坊分包 [Part 1](https://steamcommunity.com/sharedfiles/filedetails/?id=3862962805) 和 [Part 2](https://steamcommunity.com/sharedfiles/filedetails/?id=3862964215) 需同时启用。工坊版本由发布者单独更新。测试七章版请只加载本地构建的单包
+- 每次构建的校验信息见 `build/release110/verification.json`（含 VPK sha256）
 
 ## 说明
 

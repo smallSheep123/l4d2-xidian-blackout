@@ -72,7 +72,9 @@ function CargoMap(h,slot,center,forward,right,up){
         ink=toyHolder==h?1:2
         if(toyHolder!=h)tracked=toyHolder.GetOrigin()
     }
-    if((chapter==1 || chapter==2 || chapter==5 || chapter==11 || chapter==13) && exitState==1)ink=1
+    if(chapter==14 && keptParcel && !keptToy)ink=3
+    if(chapter==1)ink=progress
+    if((chapter==5 || chapter==11) && exitState==1)ink=1
     if(chapter==11 && aidHolder!=null && aidHolder.IsValid() && !aidDone){
         ink=aidHolder==h?2:3
         if(aidHolder!=h)tracked=aidHolder.GetOrigin()

@@ -4,6 +4,8 @@ Only index names are read from the stock archives. All payload data inspected
 below is from the newly built mod and its own map/script/material files.
 """
 from pathlib import Path
+from io import BytesIO
+from zipfile import ZipFile
 import argparse
 import re
 import struct
@@ -52,6 +54,8 @@ def check(pack, game):
                     skins.add('materials/'+v.removeprefix('materials/').removesuffix('.vtf')+'.vtf')
         if name.endswith('.bsp'):
             blob = local[name].read()
+            with ZipFile(BytesIO(lump(blob,40))) as files:
+                packed = set(map(norm,files.namelist()))
             materials.update(material(n.decode('ascii')) for n in lump(blob,43).split(b'\0') if n)
             game_lump = lump(blob,35)
             n, tag, _, version, _, _ = struct.unpack_from('<i4sHHii',game_lump)
@@ -61,7 +65,11 @@ def check(pack, game):
             pos += 4
             for i in range(count):
                 s, = struct.unpack_from('<128s',game_lump,pos)
-                models.add(norm(s.split(b'\0',1)[0].decode('ascii')))
+                model = norm(s.split(b'\0',1)[0].decode('ascii'))
+                if model in packed:
+                    assert {model[:-4]+ext for ext in ('.vvd','.dx90.vtx')} <= packed
+                else:
+                    models.add(model)
                 pos += 128
             leaf_refs, = struct.unpack_from('<i',game_lump,pos)
             pos += 4 + 2*leaf_refs
@@ -91,7 +99,7 @@ def check(pack, game):
 
 if __name__ == '__main__':
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--output',type=Path,default=ROOT/'build'/'release100')
+    ap.add_argument('--output',type=Path,default=ROOT/'build'/'release110')
     ap.add_argument('--game-root',type=Path,required=True)
     o=ap.parse_args()
     check(o.output / 'xd_signal.vpk',o.game_root)

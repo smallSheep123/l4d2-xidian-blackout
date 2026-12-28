@@ -112,6 +112,7 @@ def install(s,free=False):
     for source in (_axial,_diagonal):
         for m,w,h,v,at,yaw,wi,side in source(s,free):
             spec=('mount',m,float(w),float(h),int(v))
+            if not free and win.key(spec) not in win.available():continue
             box=ironwork.bounds(spec)
             if box is None:continue
             mark=(*[round(q,3) for q in at],round(yaw,3))

@@ -55,7 +55,7 @@ def audit(n,c,s):
     assert len(s.chart['goals'])==1+sum(v['act'] in scenario.REQUIRED for v in s.tasks)+(n==15)
     for i,label in enumerate(s.location[0]):
         for player in range(4):c.one(f'xd_here{player}_{i}')
-    if n==14:assert place.at(*s.location,s.tasks[0]['pos'])=='海棠18　7F·707'
+    if n==14:assert place.at(*s.location,next(t['pos'] for t in s.tasks if t['act']=='room'))=='海棠18　7F·707'
     for key,caption in mission_focus.OBJECTIVES.items():
         if key[0]==n:
             hint=c.one('xd_objective_'+key[1])
@@ -67,8 +67,8 @@ def audit(n,c,s):
             assert not set('?�？')&set(v['hint_caption']),(n,v['hint_caption'])
     assert all(e.get('targetname') not in ('xd_release','xd_cue_defend') for e in c.ents)
     assert not any(tag in c.script for tag in ('Emergency(', 'backupDuration','xd_release'))
-    required={1:['switch'],2:['switch'],4:['alarm'],5:['lock'],9:['timer','confirm','escape'],
-              11:['aid','triage'],13:['parcel'],14:['room']}
+    required={1:['switch','switch'],4:['alarm'],5:['lock'],9:['timer','confirm','escape'],
+              11:['aid','triage'],14:['parcel','room']}
     assert [t['act'] for t in s.tasks if t['act'] in scenario.REQUIRED]==required.get(n,[]),n
     if n==5:
         lock=c.one('xd_lock')
@@ -76,9 +76,9 @@ def audit(n,c,s):
         assert c.one(lock['damagefilter'])['filterteam']=='2'
     if n==11: assert c.one('xd_aidbox')['Solidity']=='1'
     prizes=getattr(s,'room_finds',{})
-    assert len(prizes)==len(room_finds._DESKS.get(n,()))
-    assert len(s.vehicle_finds)=={3:1,4:2,9:1,11:1,12:1}.get(n,0)
-    assert len(s.side_visits)==len(side_visits.SITES.get(n,()))
+    assert len(prizes)==sum(len(room_finds._DESKS.get(k,())) for k in s.ch.sectors)
+    assert len(s.vehicle_finds)=={4:3,9:2,11:2}.get(n,0)
+    assert len(s.side_visits)==sum(len(side_visits.SITES.get(k,())) for k in s.ch.sectors)
     guests=[]
     for near,rad,at,tag in s.side_visits:
         assert math.dist(near,at)>rad+210,(n,tag,'spawn too close')
@@ -119,7 +119,7 @@ def main():
         rows.append(row)
         print(k,row['name'],row['edge'],len(row['finds']),'items',len(row['guests']),'optional encounters')
     if args.only:return
-    assert sum(len(r['finds']) for r in rows)==16
+    assert sum(len(r['finds']) for r in rows)==17
     assert sum(len(r['guests']) for r in rows)==3
     report=args.build/'reports/orientation.json'
     report.parent.mkdir(exist_ok=True,parents=True)

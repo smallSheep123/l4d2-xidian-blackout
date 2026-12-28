@@ -46,8 +46,14 @@ def cabin(s,name):
 
 def walk(s,g,goals):
     origin=s.campus_origin
-    via=VIA.get(s.chapter,{})
-    bypass=BYPASS.get(s.chapter,{})
+    via={}
+    bypass={}
+    for i,t in enumerate(s.tasks):
+        key=t['sector']
+        if not i or key!=s.tasks[i-1]['sector']:
+            for j,points in VIA.get(key,{}).items():via[i+j]=via.get(i+j,())+points
+            for j,points in BYPASS.get(key,{}).items():bypass[i+j]=points
+    s.optional=list(bypass)
     for n in bypass:
         if s.tasks[n]['act'] not in ('pass',):
             raise ValueError(('Cannot bypass an objective',s.chapter,n))
@@ -81,7 +87,7 @@ def walk(s,g,goals):
         for hint in via.get(j,())+bypass.get(j,()):
             if isinstance(hint,str):
                 x,y,d=cabin(s,hint)
-                lower,upper=(6,934) if j==0 else (934,6)
+                lower,upper=(6,934) if hint=='se' else (934,6)
                 setback=192 if hint=='se' else 152
                 p=x+setback*d,y,lower
                 q=x+setback*d,y,upper

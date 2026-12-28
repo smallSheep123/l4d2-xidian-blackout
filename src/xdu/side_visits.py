@@ -16,8 +16,11 @@ SITES={
 }
 
 def install(s):
+    from .sector import site
     s.side_visits=[]
-    for i,(entrance,distance,place) in enumerate(SITES.get(s.chapter,())):
+    stops=[(site(s,n,*a),r,site(s,n,*b))
+           for n in s.ch.sectors for a,r,b in SITES.get(n,())]
+    for i,(entrance,distance,place) in enumerate(stops):
         tag=f'xd_room_guest_{i}'
         x,y,z=place
         # A dedicated, idle common. The server and Director still decide

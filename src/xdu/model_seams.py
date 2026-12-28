@@ -284,11 +284,11 @@ def _far_props(s, boxes, counts):
     if len(getattr(s, 'bands', ())) < 3:
         return
     inside = s.bands[2]
-    items = {'deskpc', 'monitor', 'books', 'mug', 'keyboard', 'desklamp', 'clipboard'}
+    items = {'filebox', 'deskpc', 'monitor', 'books', 'mug', 'keyboard', 'desklamp', 'clipboard'}
     furniture = {'workdesk', 'filegroup', 'chair', 'cart', 'cooler', 'bin', 'bench',
                  'luggage', 'litter', 'papers'}
     eligible = {'a', 'b', 'c', 'd', 'e', 'f', 'g', 'admin', 'sport', 'hall',
-                'eng_train', 'xy2', 'shared_lawns', 'zy', 'dc', 'zc', 'semi', 'east_gate'}
+                'eng_train', 'xy2', 'dx', 'future', 'admin_annex', 'shared_lawns', 'zy', 'dc', 'zc', 'semi', 'east_gate'}
     def tops(g, x, y, z):
         for o in boxes[g]:
             l, b, w, r, t, h = o.b
@@ -302,7 +302,10 @@ def _far_props(s, boxes, counts):
         if p['_tier'] != 0 or (g not in eligible and not g.startswith('lv_')):
             continue
         x, y, z = p['origin']
-        if z > 60 or inside.intersects(geo.Point(x, y)):
+        if z > 74 or inside.intersects(geo.Point(x, y)):
+            continue
+        if k=='filebox' and any(q['_group']==g and q['kind']=='filegroup'
+                and hypot(q['origin'][0]-x,q['origin'][1]-y)<16 for q in s.props):
             continue
         if k in items and z >= 30:
             pending.append(p)
@@ -444,6 +447,20 @@ def _cut_fit(s, boxes, counts):
     The same car is clear on the next map. Test the low fence footprint
     before and after the move, using the actual angled brush, not its AABB.
     """
+    if s.chapter == 4:
+        # Leave a shoulder between the sedan and the hedge in the longer
+        # cut. Move the three collision prisms and both models together.
+        ox,oy=s.campus_origin
+        x,y=36333-ox,20761-oy
+        for p in s.props:
+            if (p['_group']=='traffic' and p['kind'] in ('car','glass')
+                    and tuple(p['origin'])==(x,y,2)):
+                _shift(p,48)
+                counts['parking']+=1
+        for o in boxes['traffic']:
+            l,b,z,r,t,h=o.b
+            if z==2 and l>=x-46 and r<=x+46 and b>=y-110 and t<=y+114:
+                _move(o,48,0)
     if s.chapter == 11:
         # In the continuous G / Xinyuan cut the barrier ends inside the
         # cabinet. Shift the cabinet and its solid together into the room.
@@ -453,10 +470,6 @@ def _cut_fit(s, boxes, counts):
                     _move(o,56,0)
                 _shift(p,56)
                 counts['cabinet']+=1
-            elif p['_group']=='xy1' and p['kind']=='filebox' and tuple(p['origin'])==(-7070,-4612,6):
-                # These papers sit on the pavement outside the raised foyer.
-                _shift(p,dz=-6)
-                counts['paper_stack']+=1
     if s.chapter not in (1, 8, 9):
         return
     X, Y = s.campus_origin

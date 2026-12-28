@@ -113,7 +113,7 @@ def check_housings(s):
             if 0<=(dx,dy)[axis]<=1:backing.append(p)
         assert backing,('unmounted switch',s.chapter,o.b)
         housings+=1
-    assert housings=={1:1,2:1,4:1,9:1}.get(s.chapter,0),s.chapter
+    assert housings=={1:2,4:1,9:1}.get(s.chapter,0),s.chapter
     return housings
 
 

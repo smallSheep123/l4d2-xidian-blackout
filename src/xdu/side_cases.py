@@ -72,7 +72,8 @@ PAPER=INTRO+r"""
 
 def cases():
     answer=[(n,'folded map / four different readers',PAPER) for n in chapters.IDS]
-    for n,sites in SITES.items():
+    for sector,sites in SITES.items():
+        n=chapters.containing(sector).index
         for number,_ in enumerate(sites):
             start=INTRO+f"\nlocal site=roomSites[{number}]\n"+r"""
                 wall=true

@@ -217,6 +217,10 @@ def build(s,dims,path):
     vertex((0,0,0));edge(0,0)
     for i in range(6):emit(30,'3f',*normal(i))
     survey=hasattr(s,'campus_origin')
+    batches=None
+    if survey and getattr(s,'site_offset',None):
+        from xdu.trim_models import Batches
+        batches=Batches(s,dims)
     if survey:
         from xdu.light import Bake as Night
         bake=Night(s)
@@ -248,6 +252,8 @@ def build(s,dims,path):
         for q,n,dist,area,whole,key in pieces:
             m='xdu/'+key
             dim=dims[m]
+            if batches and extra is None and key in batches.finishes:
+                if batches.submit(key,q,n,proj.project(whole,key,n,dim,s.campus_origin)):continue
             axis=max(range(3),key=lambda k:abs(n[k]))
             axial=abs(n[axis])==1. and sum(map(abs,n))==1.
             if axial:
@@ -268,7 +274,12 @@ def build(s,dims,path):
             # All shards use the same aggregate in world space. Dominant-axis
             # projections keep the grain continuous across the angled lip and
             # share texture records. The angular geometry and normals stay put.
-            if key.startswith('rift_') and not axial:flat=True
+            # The irregular, densely planted yew banks have no lettering
+            # or directional grain. Tile them continuously in the dominant
+            # plane, retaining the actual slope for the lighting normal.
+            if not axial and (key.startswith('rift_') or
+                    (batches and key in ('gv_yew','gv_box','gv_found','gv_sun'))):
+                flat=True
             mapping=normal(2*axis+int(n[axis]>0)) if flat else n
             if key.startswith('roo_'):
                 from xdu import plush
@@ -517,7 +528,11 @@ def build(s,dims,path):
             break
         return leaf(bb,[j for j,b,fs in items],[f for f,fb in visible],True,32 if liquid else 0)
     def partition(bb,items,depth,visible):
-        if not depth or len(items)<14:
+        # A combined chapter cannot share a single cluster across a
+        # kilometre of empty sky and a busy campus block. Bound the coarse
+        # cells too, especially along the paper courier's visible corridor.
+        sparse=len(items)<14 and (not batches or max(bb[3]-bb[0],bb[4]-bb[1])<=2060)
+        if not depth or sparse:
             return split_water(bb,items,visible)
         a=0 if bb[3]-bb[0]>=bb[4]-bb[1] else 1
         mid=(bb[a]+bb[a+3])//2
@@ -560,12 +575,15 @@ def build(s,dims,path):
                     trim_to_rendered(s,panels,cuts)
                 for serial,(verts,i,m,p,tex,uv) in enumerate(panels):
                     for quad in cuts.get(serial,(verts,)):
+                        if batches and m[4:] in batches.finishes:
+                            mapping=struct.unpack_from('<8f',L[6],tex*72)
+                            if batches.submit(m[4:],quad,normal(i),(mapping[:4],mapping[4:])):continue
                         things[0][2].append(draw_quad(quad,i,m,p,tex,uv,True))
             things[0][2].extend(mesh_faces() if survey else curved_faces())
         bb=bounds_of(o.b for o in model)
         if not j:
             visible=[pair for _,_,surfaces in things for pair in surfaces]
-            head=partition(bb,things,getattr(s,'bsp_depth',9),visible)
+            head=partition(bb,things,getattr(s,'bsp_depth',11 if batches else 9),visible)
         else:
             head=submodel(bb,things[0][1],things[0][0],things[0][2],inline_contents(model[0]))
             if model[0].owner.get('_detail')=='grille':
@@ -630,17 +648,24 @@ def build(s,dims,path):
     balconies=set()
     far_campus=set()
     if getattr(s,'south_707',None):
+        sx,sy=s.site_offset
         for j,(_,bb) in enumerate(leaves):
-            if bb[0]<=4870 and bb[3]>=3420 and bb[1]<=-1640 and bb[4]>=-2418:
+            if bb[0]<=4870+sx and bb[3]>=3420+sx and bb[1]<=-1640+sy and bb[4]>=-2418+sy:
                 balconies.add(j)
-            if bb[0]<=12944 and bb[3]>=-7640 and bb[1]<=-6850:
+            if bb[0]<=12944+sx and bb[3]>=-7640+sx and bb[1]<=-6850+sy:
                 far_campus.add(j)
+    view=5376
+    if batches:
+        # Cells touching the visible side of the fog plane stay in view,
+        # with a margin for the camera and small props at the cell edge.
+        from xdu.scenario import sky
+        view=sky(s)[2]+128
     for i,(_,a) in enumerate(leaves):
         row=bytearray(size)
         for j,(_,b) in enumerate(leaves):
             dx=max(0,b[0]-a[3],a[0]-b[3])
             dy=max(0,b[1]-a[4],a[1]-b[4])
-            if j in objective_cells or dx*dx+dy*dy<=5376**2 or (i in balconies and j in far_campus):row[j>>3]|=1<<(j&7)
+            if j in objective_cells or dx*dx+dy*dy<=view**2 or (i in balconies and j in far_campus):row[j>>3]|=1<<(j&7)
         assert row[i>>3]&(1<<(i&7))
         offsets.append(4+8*count+len(pool))
         pool+=rle(row)
@@ -656,8 +681,9 @@ def build(s,dims,path):
     from xdu import window_frames as glazing
     statics.extend(glazing.batches(s))
     statics.extend(getattr(s,'fitting_props',()))
+    if batches:statics.extend(batches.models())
     small=[p for p in s.props if prop_stream(p)=='near']
-    assert len(statics)<=4096
+    assert len(statics)<=4096,(len(statics),path)
     if statics:
         models_used=list(dict.fromkeys(p['model'] for p in statics))
         refs=[]; records=bytearray()
@@ -667,6 +693,7 @@ def build(s,dims,path):
             if p['kind'] in ('fascia','fitting'):
                 cage=glazing.bounds(p['frame'])
                 r=max(abs(cage[0]),abs(cage[3]))+26
+            if p['kind']=='trim':r=p['radius']
             ids=[idx for idx,box in leaves if box[0]-r<=x<=box[3]+r and box[1]-r<=y<=box[4]+r]
             assert ids,p
             low,high=(3650,4950) if r>100 else (1850,2580)
@@ -677,10 +704,13 @@ def build(s,dims,path):
                          'yardbox':143,'hedge256':152,'skipbin':110,'screen256':151}.get(p['kind'],16))
             lx,ly=x,y
             flags=2
+            if p['kind']=='trim':
+                flags=0x02|0x10
+                origin_z=z
             # Chapter 8 packs 2,074 book-row props into one library.
             # Explicitly enable distance fade and suppress each row's
             # projected shadow. Keep the shelves and solid hulls intact.
-            if getattr(s,'chapter',0)==8 and p['kind']=='shelfbooks':
+            if p['kind']=='shelfbooks':
                 low,high=260,445
                 flags=0x01|0x02|0x10
             if p['kind']=='fitting':
@@ -726,6 +756,20 @@ def build(s,dims,path):
         assert len(lights)==len(L[8])
         L[8]=lights
         del bake
+    if batches:
+        # The clipping and finish passes run after brush projection. Some
+        # surfaces are completely hidden or have moved to static models.
+        # Compact only unused projection records. The two signed references
+        # are dface_t.texinfo and dbrushside_t.texinfo. HDR aliases L[7].
+        refs=[(lump,k,struct.unpack_from('<h',lump,k)[0])
+              for lump,offset,stride in ((L[7],10,56),(L[19],2,8))
+              for k in range(offset,len(lump),stride)]
+        live=sorted({v for _,_,v in refs if v>=0})
+        assert live and live[-1]<len(L[6])//72
+        relabel={old:new for new,old in enumerate(live)}
+        L[6]=bytearray().join(L[6][72*i:72*i+72] for i in live)
+        for lump,k,v in refs:
+            if v>=0:struct.pack_into('<h',lump,k,relabel[v])
     L[51]=L[52];L[53]=L[8];L[55]=L[56];L[58]=L[7]
     # RGBExp32 exponents control the actual intensity in the engine.
     for key in (8,):
@@ -733,7 +777,7 @@ def build(s,dims,path):
     for i in range(0,len(L[56]),28):
         for j in range(6):L[56][i+4*j+3]=246
     import dictionary
-    L[40]=bytearray(dictionary.pak(s,path,maps[2]))
+    L[40]=bytearray(dictionary.pak(s,path,maps[2],batches.files if batches else None))
     versions={7:1,8:1,9:2,10:1,15:1,53:1,54:1,55:1,56:1,58:1}
     buf=bytearray(1036)
     struct.pack_into('<4si',buf,0,b'VBSP',21)
@@ -747,7 +791,7 @@ def build(s,dims,path):
             struct.pack_into('<i',L[i],28,len(buf)+len(L[i])-12)
         buf+=L[i]
     stats=dict(clusters=count,static_props=len(statics),nearby_instances=len(small),dynamic_overrides=sum(e['classname']=='prop_dynamic_override' for e in s.entities),brushes=len(L[18])//12,faces=len(L[7])//56,planes=len(maps[1]),textures=len(maps[2]),
-               texinfo=len(maps[6]),verts=len(maps[3]),edges=len(maps[12]),nodes=len(L[5])//32,
+               texinfo=len(L[6])//72,verts=len(maps[3]),edges=len(maps[12]),nodes=len(L[5])//32,
                leaf_faces=len(L[16])//2,leaf_brushes=len(L[17])//2,brush_models=len(models)-1,
                physics_bytes=len(L[29]),bsp_bytes=len(buf),lightmap_bytes=len(L[8]))
     assert stats['brushes']<8192,stats

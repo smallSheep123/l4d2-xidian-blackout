@@ -41,10 +41,10 @@ def cases():
         result.append((ch,'focus / '+name,INTRO+body))
     for n in chapters.IDS:
         if n in (9,14,15):continue
-        if n in (4,5,11,13):
-            target={4:'alarm',5:'lock',11:'aid',13:'parcel'}[n]
-            start='lit("");a.at=Vector(-742,4930,0);tick()' if n==4 else ''
-            steps={4:'QuietStreet()',5:'BreakLock()',11:'a.at=jobs[index].at;tick();lit("triage");chart(1);a.at=jobs[index].at;tick()',13:'TakeParcel()'}[n]
+        if n in (4,5,11):
+            target={4:'alarm',5:'lock',11:'aid'}[n]
+            start='lit("");a.at=siteOffset+Vector(-742,4930,0);tick()' if n==4 else ''
+            steps={4:'QuietStreet()',5:'BreakLock()',11:'a.at=jobs[index].at;tick();lit("triage");chart(1);a.at=jobs[index].at;tick()'}[n]
             add(n,'single active marker',start+f"""
             lit("{target}");chart(0)
             tick(3.0)
@@ -54,7 +54,7 @@ def cases():
             check(exitState==1,"goal still locked")
             """)
             continue
-        if n not in (1,2):
+        if n!=1:
             add(n,'walk only',r"""
             lit("")
             check(!focusSet.len() && chartGoals.len()==1,"stray objective")
@@ -76,24 +76,27 @@ def cases():
             add(n,target,r"""
             lit("switch")
             chart(0)
-            check(!("release" in focusSet) && focusSet.len()==1,"phantom release")
+            check(!("release" in focusSet) && focusSet.len()==2,"both switches")
             local count=Fired("xd_focus_switch.StartGlowing")
             for(local j=0;j<20;j++)tick()
             check(count==1 && count==Fired("xd_focus_switch.StartGlowing"),"replayed glow")
             a.at="""+target+r"""
             local first=index
             Press(first);Press(first);tick()
-            lit("")
-            check(exitState==1 && Fired("xd_focus_switch.StopGlowing")==1,"duplicate gate")
-            chart(1)
+            lit("pump");chart(1)
+            check(!exitState && Fired("xd_focus_switch.StopGlowing")==1,"duplicate gate")
+            tick(0.35)
+            check(Fired("xd_objective_pump.ShowHint")==1,"missing drain instruction")
+            a.at=jobs[index].at;Press(index);tick();lit("");chart(2)
+            check(exitState==1 && Fired("xd_focus_pump.StopGlowing")==1,"last gate")
             """)
     add(9,'one objective per new stage',r"""
     tick(2.7)
     check(Fired("xd_objective_paper.ShowHint")==1,"pickup")
-    a.at=jobs[1].at;b.at=a.at+Vector(145,0,0)
-    Press(1);tick(0.35)
+    a.at=jobs[required[0]].at;b.at=a.at+Vector(145,0,0)
+    Press(required[0]);tick(0.35)
     check(Fired("xd_objective_switch.ShowHint")==1,"power")
-    a.at=jobs[2].at;Press(2);tick(0.35)
+    a.at=jobs[required[1]].at;Press(required[1]);tick(0.35)
     check(Fired("xd_objective_case.ShowHint")==1,"case")
     """)
     for n,tag in [(14,'toy'),(15,'radio')]:
@@ -101,23 +104,26 @@ def cases():
         if(chapter==14){
             tick(3.0)
             check(!Fired("xd_objective_toy.ShowHint"),"too soon for upstairs")
-            a.at=Vector(4350,-1090,6);tick();tick()
+            lit("parcel");chart(0)
+            check(Fired("xd_objective_parcel.ShowHint")==1,"missing parcel instruction")
+            a.at=jobs[index].at;TakeParcel();chart(1)
+            a.at=siteOffset+Vector(4350,-1090,6);tick();tick()
             check(Fired("xd_cue_lobby.ShowHint")==1,"once at the lift junction")
-            a.at=Vector(4804,-935,934);tick()
+            a.at=siteOffset+Vector(4804,-935,934);tick()
         }
         tick(2.6);tick(6.0)
         check(Fired("xd_objective_KEY.ShowHint")==1,"main goal")
         """.replace('KEY',tag))
     add(9,'handoff before and after power',r"""
     lit("paper");chart(0)
-    Press(2);lit("paper")
-    a.at=jobs[1].at;b.at=a.at+Vector(170,0,0)
-    Press(1);lit("switch");chart(1)
+    Press(required[1]);lit("paper")
+    a.at=jobs[required[0]].at;b.at=a.at+Vector(170,0,0)
+    Press(required[0]);lit("switch");chart(1)
     a.down=true
     tick()
     lit("drop");chart(-1)
-    b.at=jobs[2].at;activator=b
-    Press(2);lit("drop");chart(-1)
+    b.at=jobs[required[1]].at;activator=b
+    Press(required[1]);lit("drop");chart(-1)
     b.at=manuscriptDrop-Vector(0,0,2.15);b.key=32
     tick(0.61);lit("case");chart(2)
     b.key=0;b.down=true
@@ -125,18 +131,18 @@ def cases():
     tick();lit("drop");chart(-1)
     a.at=manuscriptDrop-Vector(0,0,2.15);a.key=32
     tick(0.65);lit("case");chart(2)
-    a.key=0;a.at=jobs[3].at;b.down=false
-    b.at=jobs[1].at
+    a.key=0;a.at=jobs[required[2]].at;b.down=false
+    b.at=jobs[required[0]].at
     tick();lit("")
     check(manuscriptSafe && exitState==0,"case stays lit until handoff, then waits")
     b.at=a.at+Vector(42,0,0)
     tick();lit("");chart(3)
     check(exitState==1 && Fired("xd_gates_open.Trigger")==1,"final state")
     """)
-    for condition in ['','a.at=jobs[2].at;Press(2)','a.down=true;tick()']:
+    for condition in ['','a.at=jobs[required[1]].at;Press(required[1])','a.down=true;tick()']:
         add(9,'wipe '+condition,r"""
-        a.at=jobs[1].at;b.at=a.at+Vector(140,0,0)
-        Press(1)
+        a.at=jobs[required[0]].at;b.at=a.at+Vector(140,0,0)
+        Press(required[0])
         """+condition+r"""
         b.key=131072+8192
         tick();tick(0.6)
@@ -146,9 +152,9 @@ def cases():
         check(lostAt>0 && Fired("xd_goal0.Disable")==1,"cut hides map")
         """)
     add(14,'batches release on pickup',r"""
-    lit("");a.at=Vector(4198,-2051,934);tick();lit("toy");chart(0)
+    lit("parcel");TakeParcel();lit("");a.at=siteOffset+Vector(4198,-2051,934);tick();lit("toy");chart(1)
     a.at=toyAt+Vector(-76,0,-31)
-    RescueToy();lit("");chart(1)
+    RescueToy();lit("");chart(2)
     check(keptToy && toyHolder==a,"backpack")
     a.down=true
     tick();lit("")
@@ -167,6 +173,8 @@ def cases():
     """)
     add(1,'outline failure never locks access',r"""
     NetProps.SetPropInt=function(entity,key,n){throw "mock unavailable"}
+    Press(index)
+    tick()
     Press(index)
     tick()
     check(focusWarned && exitState==1 && Fired("xd_gates_open.Trigger")==1,"failed lamp")

@@ -199,11 +199,24 @@ def _canteen(s):
 
 
 def install(s):
-    if s.chapter not in (8, 12):
-        return
-    old = s.group, s.tier
-    s.group, s.tier = 'scenario', 0
-    try:
-        (_library if s.chapter == 8 else _canteen)(s)
-    finally:
-        s.group, s.tier = old
+    # These two self-contained props still use their original indoor
+    # frames. Move their buttons, glows and collision together.
+    from .sector import site
+    from .legacy import shifted_ent, shifted_poly
+    for key,make in ((8,_library),(12,_canteen)):
+        if key not in s.ch.sectors:continue
+        old=s.group,s.tier
+        s.group,s.tier='scenario',0
+        nb,ne,np,nf=map(len,(s.boxes,s.entities,s.pools,s.surfaces))
+        try:
+            make(s)
+            dx,dy=site(s,key)
+            for o in s.boxes[nb:]:
+                x,y,z,X,Y,Z=o.b
+                o.b=x+dx,y+dy,z,X+dx,Y+dy,Z
+            for ent in s.entities[ne:]:
+                ent.update(shifted_ent(ent,dx,dy))
+            s.pools[np:]=[site(s,key,*p) for p in s.pools[np:]]
+            s.surfaces[nf:]=[(g,t,shifted_poly(q,dx,dy),m) for g,t,q,m in s.surfaces[nf:]]
+        finally:
+            s.group,s.tier=old

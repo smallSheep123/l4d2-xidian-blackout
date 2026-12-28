@@ -5,20 +5,20 @@ else:
     from focus_cases import INTRO
 
 CHASE=INTRO+r"""
-local d=Human(4,jobs[1].at)
+local d=Human(4,jobs[required[0]].at)
 d.bot=true
 roster.append(d)
-a.at=jobs[1].at
+a.at=jobs[required[0]].at
 b.at=a.at+Vector(96,0,0)
 bot.at=a.at+Vector(-110,0,0)
-Press(1)
-check(paperRun && paperLeg==0 && index==2,"paper not held")
+Press(required[0])
+check(paperRun && paperLeg==0 && index==required[1],"paper not held")
 wall=true
 wakes <- []
 function RushVictim(h,r){wakes.append(r)}
 function nearbyPack(n,moving){
     for(local j=0;j<n;j++){
-        local z=Human(200+j,jobs[1].at+Vector(360+j*27,0,0))
+        local z=Human(200+j,jobs[required[0]].at+Vector(360+j*27,0,0))
         z.speed=moving?191.0:0.0
         crowd.append(z)
     }
@@ -72,9 +72,9 @@ def cases():
     """)
     test('switch, receipt, shelter',r"""
         runFor(12)
-        wall=false;a.at=jobs[2].at;b.at=a.at
-        Press(2);check(paperLeg==1 && !paperLeft,"wrong relay arc")
-        a.at=jobs[3].at;b.at=a.at
+        wall=false;a.at=jobs[required[1]].at;b.at=a.at
+        Press(required[1]);check(paperLeg==1 && !paperLeft,"wrong relay arc")
+        a.at=jobs[required[2]].at;b.at=a.at
         tick();check(paperLeg==2 && exitState==1 && paperRun,"wrong receipt arc")
         wall=true;runFor(24)
         check(sequence>2,"no second route")
@@ -99,7 +99,7 @@ def cases():
         check(!paperLeft && !paperRun && Fired("xd_final_cut.Trigger")==1,"leftover pack")
     """)
     for protected in ('','b.held=true','Director.pending=5','a.at=departure;b.at=departure'):
-        checks.append((8,'road / '+protected,INTRO+r"""
+        checks.append((9,'road / '+protected,INTRO+r"""
             a.at=coves[coves.len()/2];b.at=a.at;bot.at=a.at
             wall=true;nextRush=0.0;nextSpawn=0.0
             """+protected+r"""

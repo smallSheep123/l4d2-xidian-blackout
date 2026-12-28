@@ -79,10 +79,10 @@ def _join(s,a,b,mat):
         s.facet((a[i-1],b[i-1],b[i],a[i]),mat)
 
 
-def _rail(s,x,d,z,side,spine=None):
+def _rail(s,x,d,z,side,spine=None,shift=0):
     # The four flights lie between solid cheeks. Clear the upper lamp and
     # return the rail to the wall before the next landing.
-    wall=spine if spine is not None else (-4202 if side==1 else -4070)
+    wall=spine if spine is not None else shift+(-4202 if side==1 else -4070)
     rise=2/3 if spine is None else 1/2
     v=wall+side*5.8
     def pos(u,dy=0,dz=0):
@@ -140,13 +140,17 @@ def install(s):
         count=0
         for o in s.boxes:
             if 'xdu/arena_riser' not in o.mats:continue
-            s.group,s.tier=o.group,o.tier
+            # The upper room decor may be culled at a closed flight.
+            # Folded lips belong to its still visible masonry.
+            s.group,s.tier=o.group,0
             _edge(s,o.b,o.mats.index('xdu/arena_riser'))
             count+=1
-        if s.chapter==2:
+        if 2 in s.ch.sectors:
+            from .sector import site
+            dx,dy=site(s,2)
             s.group,s.tier='swim',0
             for start,d,h in ((94,1,48),(1986,-1,48),(582,1,254),(1498,-1,254)):
-                for side in (-1,1):_rail(s,start,d,h,side)
+                for side in (-1,1):_rail(s,start+dx,d,h,side,shift=dy)
         # On the enclosed teaching flights the inner face of the 20 HU
         # spine is 71 HU off centre. Return both ends to the same wall;
         # the entire tube stays inside the 16 HU player-centre clearance.

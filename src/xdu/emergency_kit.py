@@ -128,7 +128,8 @@ def _build(s):
     # A torn notebook page fixed at eye height, no always-on HUD instruction.
     # The hospital note faces the ground-floor corridor.
     if east:
-        l,b,h,r,t,H=(-352,5494,47,-266,5496,77)
+        # Clear the observation-room plaque on this same wall.
+        l,b,h,r,t,H=(-240,5494,47,-154,5496,77)
         side=2
     else:
         l,b,h,r,t,H=(657,-3297,352,743,-3295,380)

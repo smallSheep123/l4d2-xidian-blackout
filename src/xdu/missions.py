@@ -4,8 +4,8 @@ import json
 import nearby
 from .chapters import CHAPTERS
 
-VERSION='0.10.0'
-CODE='105'
+VERSION='0.11.0'
+CODE='106'
 ADDONINFO=f'''"AddonInfo"
 {{
     "addonSteamAppID"        "550"
@@ -14,7 +14,7 @@ ADDONINFO=f'''"AddonInfo"
     "addonauthor"            "Xidian 031"
     "addonContent_Campaign"  "1"
     "addonContent_Map"       "1"
-    "addonDescription"       "十三章合作战役。从东门入校，听见钟声就往南跑。穿过海棠七楼，赶到北操场。"
+    "addonDescription"       "七章合作战役。从东门入校，听见钟声就往南跑。穿过海棠七楼，赶到北操场。"
 }}
 '''
 
@@ -25,7 +25,7 @@ def mission():
     "Version"       "'''+CODE+'''"
     "Author"        "Xidian 031"
     "DisplayTitle"  "西电 · 失联"
-    "Description"   "东门还亮着灯。沿路穿过尸群，在钟声停下前撤离。十三章合作战役。"
+    "Description"   "东门还亮着灯。沿路穿过尸群，在钟声停下前撤离。七章合作战役。"
     "OuttroImage"   "vgui/xd_signal_outro"
     "survivor_set"  "2"
     "meleeweapons"  "fireaxe;crowbar;katana;tonfa;baseball_bat;cricket_bat;knife;frying_pan;machete;golfclub;pitchfork;shovel"
@@ -72,7 +72,14 @@ def script(s):
     from .scenario import world, REQUIRED
     from . import watch, clock_cut, mission_focus, lane_gate
     q=lambda a:json.dumps(a,ensure_ascii=False,separators=(',',':'))
-    lines=['chapter <- '+str(s.chapter),'departure <- '+v((*s.start,6)),
+    room=next((t['pos'] for t in s.tasks if t['act']=='room'),None)
+    from .sector import site
+    patrol=next((n for n in s.ch.sectors if n in (1,3,6,8,11)),0)
+    lines=['chapter <- '+str(s.chapter),'patrolSector <- '+str(patrol),
+          'patrolOffset <- '+v((*site(s,patrol),0) if patrol else (0,0,0)),
+          'siteOffset <- '+v((*getattr(s,'site_offset',(0,0)),0)),
+          'roomPoint <- '+(v(room) if room else 'null'),
+          'departure <- '+v((*s.start,6)),
           'exitPoint <- '+v((*s.target,6)),'platform <- '+v((*s.end,6)),
           'gateCentre <- '+(v(s.access['lane']) if hasattr(s,'access') else 'null'),
           'gateInto <- '+(v(tuple(-s.access['side'] if i==s.access['axis'] else 0 for i in range(3))) if hasattr(s,'access') else 'null'),

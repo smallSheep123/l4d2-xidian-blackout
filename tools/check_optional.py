@@ -15,7 +15,7 @@ from xdu import chapters, stair_gates, transition_check as tc
 
 
 # Count each ground-floor flight once. The south arena bridge has its own gate.
-FLIGHTS={1:3,2:8,3:2,4:0,5:5,6:2,8:4,9:4,11:4,12:5,13:2,14:2,15:0}
+FLIGHTS={1:11,4:2,5:7,9:8,11:9,14:2,15:0}
 
 
 def screen(bsp,bounds):
@@ -32,7 +32,7 @@ def screen(bsp,bounds):
 
 def gates(s,bsp,nav):
     assert len(s.stair_gates)==FLIGHTS[s.chapter],s.chapter
-    screens=len(s.stair_gates)+int(s.chapter==2)
+    screens=len(s.stair_gates)+int(s.chapter==1)
     assert sum('xdu/stair_closed' in o.mats for o in s.boxes)==screens,s.chapter
     for stair,body in s.stair_gates.items():
         screen(bsp,body)
@@ -45,7 +45,7 @@ def gates(s,bsp,nav):
         u,v=x+dx*run*count/2,y+dy*run*count/2
         for (l,b,z,r,t,Z,ne,sw),_,_ in nav.values():
             assert not (l<=u<=r and b<=v<=t and 0<=z<=count*rise),stair
-    if s.chapter==2:
+    if s.chapter==1:
         screen(bsp,s.stand_gate)
     # Never send the Director or a bot into a sealed room, or leave a
     # pickup there. Upper architecture remains in the visual survey.
@@ -73,6 +73,10 @@ def compiled(s,bsp):
         k=t['Template%02d'%(j+1)]
         assert names[k]['classname']=='weapon_'+name+'_spawn'
         assert int(names[k]['count'])==1
+        # The browser projects these items around the same shelf centre.
+        # The three spawn points are one 26-HU slot apart.
+        distance=math.dist(tc.xyz(names[k])[:2],s.reserve_box['center'][:2])
+        assert abs(distance-26*abs(j-1))<.01,(s.chapter,k,distance)
     button=names['xd_reserve_use']
     assert button['classname']=='func_button' and int(button['spawnflags'])&1024
     assert 'TryReserve()' in button.get('OnPressed','')
@@ -99,8 +103,9 @@ def check(folder):
         def visit(p):
             assert reachable & tc.on_nav(nav,*p),(n,'unreachable',p)
             assert not bsp.hits(*p),(n,'blocked',p)
-        if n==8:
-            p=(-1788,2493,6)
+        if 8 in s.ch.sectors:
+            from xdu.sector import site
+            p=site(s,8,-1788,2493,6)
             visit(p)
             reader,=(e for e in bsp.entities['func_button'] if e.get('targetname')=='egg_reader')
             assert math.dist((*p[:2],p[2]+64),tc.xyz(reader))<65
@@ -109,8 +114,7 @@ def check(folder):
             compiled(s,bsp)
             visit(s.reserve_box['stand'])
             totals['cabinets']+=1
-        if n in (13,14):
-            act,z=('parcel',206) if n==13 else ('room',934)
+        for act,z in [('parcel',206),('room',934)] if n==14 else ():
             task,=(t for t in s.tasks if t['act']==act)
             assert task['pos'][2]==z
             visit(task['pos'])

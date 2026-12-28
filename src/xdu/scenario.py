@@ -71,8 +71,8 @@ PANELS={(1,13):(423,45,1,2),(2,15):(82,-98,3,3),
  (9,10):(0,-46,3,0),
  (9,12):(-284,-48,1,1)}
 def panel(s,task,n):
-    k=s.chapter
-    i=task['i']
+    k=task['sector']
+    i=task['control']
     x,y,z=map(round,task['pos'])
     u,v,f,kind=PANELS[k,i]
     x+=u;y+=v
@@ -101,7 +101,7 @@ def panel(s,task,n):
     s.boxes[-1].mats[f]='xdu/cp_panel'+str(kind)
     pos=x+9*a,y+9*b,z+50
     # The eastern face of the E-building pier has a projecting base.
-    reach=56 if (k,i)==(9,12) else 48
+    reach=56 if kind==1 else 48
     stand=(x+reach*a,y+reach*b,z)
     task.update(pos=stand,panel=pos,button=name)
     s.pools.append((x+36*a,y+36*b,z+84,(93,86,52),165))
@@ -112,8 +112,14 @@ def panel(s,task,n):
           health=8,radius=685,spawnflags=48)
 
 def set_tasks(s):
+    from .chapters import CONNECTORS
     s.tasks=[]
-    for n,(i,label,radius,hint,*extra) in enumerate(STORY[s.chapter]):
+    # Controls in STORY include the original incoming door. Only the two
+    # outer doors survive. The controls between them are ordinary walkways.
+    items=((key,start,row) for key,start in s.ch.segments()
+           if key not in CONNECTORS for row in STORY[key])
+    for n,(key,start,(i,label,radius,hint,*extra)) in enumerate(items):
+        control=i
         act=extra[0] if extra else 'pass'
         if act in ('aid','triage'):
             from . import pharmacy
@@ -125,7 +131,8 @@ def set_tasks(s):
             from .encounters import RESET
             pos=(RESET[0],RESET[1]+54,0)
         else:
-            if isinstance(i,str):i=s.ch.route.index(i)+int(s.chapter>1)
+            if isinstance(i,str):i=s.ch.route.index(i)+int(bool(s.ch.inlet))
+            elif type(i)==int:i+=start-int(key!=1)
             pos=s.controls[i] if type(i)==int else world(s,*i)
         if act=='timer':
             from . import ceremony
@@ -136,7 +143,8 @@ def set_tasks(s):
             u,v=s.cores['ht'][:2]
             pos=u+dorm_photo.CENTRES[0],v+dorm_photo.DOOR,dorm_photo.FLOOR
             s.controls[i]=pos
-        row=dict(i=i,label=label,radius=radius,hint=hint,act=act,pos=pos,panel=None,wave=len(extra)>1)
+        row=dict(i=i,sector=key,control=control,label=label,radius=radius,hint=hint,
+                 act=act,pos=pos,panel=None,wave=len(extra)>1)
         if not radius:panel(s,row,n)
         s.tasks.append(row)
     s.waypoints.extend((q['label'],*q['pos']) for q in s.tasks)
@@ -146,7 +154,9 @@ def sky(s):
     k=s.chapter
     if k<=3:name,rgb,d='c4m4_hdr','24 37 46',4390
     elif k<=12:name,rgb,d='night02_hdr','21 32 40',(3550 if k in (4,5,8,11) else 3920)
-    else:name,rgb,d='predawn02_hdr','24 38 47',4540
+    # The seventh-floor balcony has its own long fog volume. On the
+    # street, keep the adjoining residential blocks behind the mist.
+    else:name,rgb,d='predawn02_hdr','24 38 47',3450 if k==14 else 4540
     return 'sky_l4d_'+name,rgb,d
 
 def residents(s):
@@ -192,7 +202,7 @@ def residents(s):
         e('ambient_generic',x,y,z+80,message='ambient/ambience/crucial_'+loop+'_loop.wav',
            health=4,radius=768,spawnflags=0,targetname='xd_local'+str(j))
     if k in (13,14):
-        t=s.tasks[1 if k==13 else 0]
+        t=next(t for t in s.tasks if t['act']==('parcel' if k==13 else 'room'))
         x,y,z=t['pos']
         e('ambient_generic',x-108,y+69,z+64,message='physics/metal/metal_box_impact_hard1.wav',
           health=7,radius=920,spawnflags=48,targetname='xd_knock')
@@ -514,5 +524,7 @@ def assemble(index,r,stores=True,marks=True):
         from . import tower_view
         tower_view.install(s)
         stair_gates.install(s)
+    from .reframe import centre
+    centre(s)
     return s
 

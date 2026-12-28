@@ -1,4 +1,4 @@
-"""Capture and check the 42 checkpoint views in the local playable preview.
+"""Capture and check the 18 checkpoint views in the local playable preview.
 
 No Steam, third-party imagery, or remote services. A changelevel has two
 separate compiled sectors. Use the outgoing and incoming sector respectively.
@@ -12,6 +12,7 @@ from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 from xdu.shelter import ARSENAL
+from xdu.chapters import CHAPTERS, IDS
 
 from room_sites import ROOMS, SITE_IDS
 
@@ -25,7 +26,7 @@ NAMES=dict(smg='冲锋枪',smg_silenced='消音冲锋枪',pumpshotgun='泵动霰
     katana='武士刀',golfclub='高尔夫球杆')
 VIEWS=('porch','inside','landing')
 CHECK="""async ([n,k])=>{
-  const key='#'+n+'-'+k, v=db.route[n-1].roomViews[k];
+  const key='#'+n+'-'+k, v=routeByIndex.get(n).roomViews[k];
   if(!v) throw Error('Missing room view '+key);
   location.hash=key;
   const end=performance.now()+20000;
@@ -58,10 +59,11 @@ def record(directory,cache):
         page.on('pageerror',lambda ex:errors.append(str(ex)))
         page.goto((directory/'preview.html').resolve().as_uri()+'#1',timeout=90000)
         page.wait_for_function('typeof ready!=="undefined"&&ready&&!busy',timeout=90000)
-        for n in range(1,16):
+        for ch in CHAPTERS:
+            n=ch.index
             for i,k in enumerate(VIEWS):
-                room=n-int(i==2)
-                if not 1<=room<=14:continue
+                room=ch.number-int(i==2)
+                if not 1<=room<len(IDS):continue
                 try:
                     data=page.evaluate(CHECK,[n,k])
                     (cache/f'{room:02}-{i}.json').write_text(json.dumps(data),'ascii')
@@ -72,7 +74,7 @@ def record(directory,cache):
             print('chapter',n,'checked',len(poses),flush=True)
         b.close()
     assert not errors,errors
-    assert len(poses)==42
+    assert len(poses)==3*(len(IDS)-1)
     (cache/'poses.json').write_text(json.dumps(poses),'ascii')
 
 
@@ -80,10 +82,13 @@ def publish(directory,cache):
     manifest=json.loads((directory/'verification.json').read_text('utf8'))
     assert len(ROOMS)==len(ARSENAL)==14
     data=[]
-    for n,((host,wing,title,desc),supply) in enumerate(zip(ROOMS,ARSENAL),1):
+    for n,ch in enumerate(CHAPTERS[:-1],1):
+        index=ch.outlet-1
+        host,wing,title,desc=ROOMS[index]
+        supply=ARSENAL[index]
         group=[json.loads((cache/f'{n:02}-{i}.json').read_text('ascii')) for i in range(3)]
-        assert [v['link'] for v in group]==[f'preview.html#{n+int(k=="landing")}-{k}' for k in VIEWS]
-        data.append(dict(host=host,wing=wing,title=title,desc=desc,site=SITE_IDS[n-1],
+        assert [v['link'] for v in group]==[f'preview.html#{IDS[n-1+int(k=="landing")]}-{k}' for k in VIEWS]
+        data.append(dict(host=host,wing=wing,title=title,desc=desc,site=SITE_IDS[index],map=ch.index,
                          weapons=[NAMES[k] for k in supply],views=group,
                          next=manifest['maps'][n]['title']))
     html=Path(__file__).with_suffix('.html').read_text('utf8')
@@ -95,7 +100,7 @@ def publish(directory,cache):
         page=b.new_page()
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
-        page.goto(dest.resolve().as_uri()+'#13-1')
+        page.goto(dest.resolve().as_uri()+'#5-1')
         for w,h in ((1460,900),(1032,768),(390,833),(320,620)):
             page.set_viewport_size(dict(width=w,height=h))
             page.evaluate("""async ()=>{await document.fonts.ready;await document.querySelector('#still').decode()}""")
@@ -106,13 +111,13 @@ def publish(directory,cache):
             assert page.locator('#walk').get_attribute('href')=='preview.html#15-landing'
             page.keyboard.press('ArrowLeft')
             page.screenshot(path=str(cache/f'layout-{w}.png'),full_page=True)
-        for i,site in enumerate(SITE_IDS):
+        for i,site in enumerate(row["site"] for row in data):
             page.locator('#rooms button').nth(i).evaluate('(button)=>button.click()')
             assert page.locator('#site').get_attribute('href')=='全校楼位核对.html#s'+str(site)
         page.locator('#compare').click()
         page.wait_for_selector('#all:visible')
-        assert page.locator('#strips article').count()==14
-        assert page.locator('#strips .shot').count()==42
+        assert page.locator('#strips article').count()==len(data)
+        assert page.locator('#strips .shot').count()==3*len(data)
         assert page.evaluate("""()=>Array.from(document.querySelectorAll('#strips .shot'))
           .every((a,i)=>a.hash==='#'+(1+Math.floor(i/3))+'-'+i%3)""")
         for w,h in ((1460,900),(1080,740),(620,790),(390,833),(320,620)):
@@ -123,7 +128,7 @@ def publish(directory,cache):
               .slice(0,12).map(im=>{im.loading='eager';return im.decode()}))}""")
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),w
             page.screenshot(path=str(cache/f'compare-{w}.png'))
-        for pos,expected in [(32,'preview.html#12-landing'),(1,'preview.html#1-inside')]:
+        for pos,expected in [(11,'preview.html#11-landing'),(1,'preview.html#1-inside')]:
             page.locator('#strips .shot').nth(pos).click()
             page.wait_for_selector('#single:visible')
             assert page.locator('#walk').get_attribute('href')==expected
@@ -135,12 +140,12 @@ def publish(directory,cache):
         assert page.locator('#walk').get_attribute('href')=='preview.html#1-inside'
         assert not errors,errors
         b.close()
-    print('OK 14 rooms, 42 first-person links, 4 viewport widths',dest,dest.stat().st_size)
+    print('OK 6 rooms, 18 first-person links, 4 viewport widths',dest,dest.stat().st_size)
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('directory',nargs='?',type=Path,default=ROOT/'build/release100')
+    parser.add_argument('directory',nargs='?',type=Path,default=ROOT/'build/release110')
     parser.add_argument('--cache',type=Path,default=ROOT/'build/room-gallery')
     parser.add_argument('--reuse',action='store_true')
     args=parser.parse_args()

@@ -238,12 +238,13 @@ def route(i):
    near=next(pt for pt in pros if c.visible(pt,(x,y,z)) and c.visible(pt,(x,y,z-11.6)))
    fills.append([c.length(port,near),c.length(near,port)])
   extra.update(fills=fills,via_port=span(way(s,g,[start,(*s.target,6),port,end])[0]))
- elif i in (1,2,4,5,9,11,13):
+ elif i in (1,4,5,9,11):
   assert mandatory and hasattr(s,'access'),(i,mandatory)
   before=[start,*mandatory]
   after=[mandatory[-1],end]
  elif i==14:
-  before=[start,*car(s,'ne',(6,934)),*mandatory]
+  parcel,toy=mandatory
+  before=[start,parcel,*car(s,'se',(6,934)),toy]
   after=[mandatory[-1],*car(s,'sw',(934,6)),end]
   extra['stairs']=span(way(s,g,[start,*mandatory,end])[0])
  else:before=[start,end]
@@ -264,8 +265,8 @@ def route(i):
  if i==14:
   trials={}
   for tag in ('ne','nw','se','sw'):
-   up=way(s,g,[start,*car(s,tag,(6,934)),*mandatory])[0]
-   down=way(s,g,[*mandatory,*car(s,tag,(934,6)),end])[0]
+   up=way(s,g,[start,parcel,*car(s,tag,(6,934)),toy])[0]
+   down=way(s,g,[toy,*car(s,tag,(934,6)),end])[0]
    assert not (check(up) or check(down))
    trials[tag]=(span(up),span(down))
   extra['lift_probes']=trials
@@ -309,4 +310,10 @@ if __name__=='__main__':
   res=[route(i)for i in chapters.IDS]
   (out/'flow.json').write_text(json.dumps(res,ensure_ascii=False,indent=2,default=float),encoding='utf8')
   if any(a.get("flags") for a in res):raise SystemExit("A sample route failed")
+  # Check the direct NAV route via mandatory tasks as well as the guided
+  # line. A merged map can still have a shortcut between checkpoints.
+  # Even at 220 HU/s, allow at least two minutes before the next load.
+  for a in res[:-1]:
+   if min(a['guide'],a['short'])<120*220:
+    raise SystemExit(f"{a['title']} has a sub-two-minute checkpoint route")
  if any(p['flags'] for p in pairs):raise SystemExit("Check chapter joins in flow_review/joints.json")

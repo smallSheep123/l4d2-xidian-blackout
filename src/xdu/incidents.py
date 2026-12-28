@@ -40,29 +40,30 @@ CARGO={3:('adrenaline',1),7:('pain_pills',-1),12:('pipe_bomb',-1)}
 EXTRA_ALARMS={3:{301:(-8485,3508,1,90.67)},5:{501:(2587,-1201,1,181.05)}}
 
 def vehicles(s):
-    s.alarm_slots.update(EXTRA_ALARMS.get(s.chapter,{}))
-    if s.chapter not in SITES:return
-    if s.chapter==4:assert s.campus_origin==(24432,1456)
+    from .sector import site
     old=s.group,s.tier
     s.group='traffic';s.tier=0
-    for i,(key,x,y,z,yaw) in enumerate(SITES[s.chapter]):
-        body=fleet.CARS[key]
-        for glass in range(1+int(body.glass)):
-            name=fleet.VEHICLE+body.name+('_glass' if glass else '')+'.mdl'
-            s.prop('glass' if glass else 'car',name,x,y,z,(yaw-body.axis)%360)
-            if not glass and key not in ('rescue','taxi','bus'):
-                shade=i*3+7+(0 if s.chapter==4 else s.chapter)
-                s.props[-1]['tint']=fleet.PAINTS[shade%len(fleet.PAINTS)]
-            if not glass and key=='pickup' and s.chapter in CARGO:
-                vehicle_finds.register(s,s.props[-1],*CARGO[s.chapter])
-        for a,b,w,h in body.pieces:
-            shaped(s,fleet.frame(x,y,yaw,a,b,-w,w),z,z+h)
-        if key in ('wreck','dented'):
-            # Thin oil leaks, with the long axis following the engine.
-            q=fleet.frame(x,y,yaw,10,121,-38,33)
-            s.facet([(u,v,z+.74)for u,v in q],'scare_rd_tar')
-        if key in ('bus','rescue'):
-            s.pools.append((x,y,151,(78,65,52) if key=='bus' else (58,79,86),405))
-    if s.chapter==4:s.alarm_slots.update(ALERT)
+    for n in s.ch.sectors:
+        alarms=ALERT if n==4 else EXTRA_ALARMS.get(n,{})
+        s.alarm_slots.update({k:site(s,n,*v) for k,v in alarms.items()})
+        for i,(key,x,y,z,yaw) in enumerate(SITES.get(n,())):
+            x,y=site(s,n,x,y)
+            body=fleet.CARS[key]
+            for glass in range(1+int(body.glass)):
+                name=fleet.VEHICLE+body.name+('_glass' if glass else '')+'.mdl'
+                s.prop('glass' if glass else 'car',name,x,y,z,(yaw-body.axis)%360)
+                if not glass and key not in ('rescue','taxi','bus'):
+                    shade=i*3+7+(0 if n==4 else n)
+                    s.props[-1]['tint']=fleet.PAINTS[shade%len(fleet.PAINTS)]
+                if not glass and key=='pickup' and n in CARGO:
+                    vehicle_finds.register(s,s.props[-1],*CARGO[n])
+            for a,b,w,h in body.pieces:
+                shaped(s,fleet.frame(x,y,yaw,a,b,-w,w),z,z+h)
+            if key in ('wreck','dented'):
+                # Thin oil leaks, with the long axis following the engine.
+                q=fleet.frame(x,y,yaw,10,121,-38,33)
+                s.facet([(u,v,z+.74)for u,v in q],'scare_rd_tar')
+            if key in ('bus','rescue'):
+                s.pools.append((x,y,151,(78,65,52) if key=='bus' else (58,79,86),405))
     s.group,s.tier=old
 

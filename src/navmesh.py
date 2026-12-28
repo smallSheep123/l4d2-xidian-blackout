@@ -665,7 +665,8 @@ def generate(path, bsp_size, bounds, boxes, start, goals, ramps=(), upper=(), ca
     if terrain is not None:
         from xdu.grade import Ground,abutments,basements
         grade=Ground(terrain,bounds,blocked)
-    if grade and campaign and getattr(terrain,'chapter',None)==4 and 'end' in campaign:
+    if (grade and campaign and getattr(terrain,'chapter',None)==4 and 'end' in campaign
+            and grade.ht.min()>=0 and grade.ht.max()<=7):
         from xdu.diagonal import rectangles
         all_rects = list(rectangles(grade,start,campaign['end']))
     else:

@@ -59,7 +59,7 @@ def main(base):
     s=pickle.loads(path.with_suffix('.pkl').read_bytes())
     mesh=planes(path)
     dial=s.tower_view['dial']
-    for x in (4198,3654):
+    for x in (s.south_707['left'][0],s.south_707['right'][0]):
         eye=np.array((x,-2290,996.))
         offset=dial-eye
         left=math.degrees(math.atan2(offset[0],-offset[1]))

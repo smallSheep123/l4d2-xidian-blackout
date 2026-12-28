@@ -99,7 +99,7 @@ def batches(s):
                 if len(cells)==1:break
                 # New sightlines expose combinations absent from the kit.
                 # Draw the same windows separately when a stack is unavailable.
-                if freq[shape]>=4 and (s.chapter not in (8,11) or key(shape) in available()):break
+                if freq[shape]>=4 and key(shape) in available():break
             yield dict(props[i],origin=centre,frame=shape,model=DIR+key(shape)+'.mdl',cells=cells)
             j+=len(cells)
 

@@ -235,10 +235,13 @@ def _apply(s,org,survey):
                 e['angles']=vec(v)
             if e.get('_detail')=='plush':e['_east']=-1
         s.roo=turn(s.roo,org)
-        s.tasks[0]['pos']=turn(s.tasks[0]['pos'],org)
-        s.waypoints[0]=(s.waypoints[0][0],*s.tasks[0]['pos'])
-        s.events[1]=s.tasks[0]['pos']
-        s.controls[5:7]=[(X-210,Y+55,934),s.tasks[0]['pos']]
+        slot=next(i for i,t in enumerate(s.tasks) if t['act']=='room')
+        pos=turn(s.tasks[slot]['pos'],org)
+        s.tasks[slot]['pos']=pos
+        s.waypoints[slot]=(s.waypoints[slot][0],*pos)
+        s.events[1]=pos
+        start=s.ch.lead+5
+        s.controls[start:start+2]=[(X-210,Y+55,934),pos]
     s.south_707=dict(left=pt(62,-211,934),right=pt(-482,-211,934),rail=pt(62,-450,934),rotated=count)
 
 def install(s,survey=False):

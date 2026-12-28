@@ -106,7 +106,9 @@ def install(s,base,frame):
             for v in (-40,40):
                 plate(4,5.1,1.25,1.25,'wc_return',du=u,dv=v,rim='wc_metal')
         s.boards.append(dict(at=tuple(map(float,at)),face=f,pixel=(px,py)))
-    if s.chapter==1:mount((6504,2236,75),1,98)
+    if s.chapter==1:
+        dx,dy=s.site_offset
+        mount((6504+dx,2236+dy,75),1,98)
     # Four reusable local papers. Kept hidden until the owner requests a
     # map. Small name-only BSP brushes, never colliders or USE targets.
     x,y=map(round,s.start)

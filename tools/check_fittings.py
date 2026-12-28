@@ -45,7 +45,7 @@ def mounted(world,c,n,u,key,w,h):
     span=np.array([w/2+1,w/2+1,h/2+1])
     for k in world.nearby(c-span,c+span):
         q,tx=world.faces[k]
-        mat,axes=world.tex[tx]
+        mat,_=world.tex[tx]
         if mat!='xdu/'+key or abs((q[0]-c)@n)>.035:continue
         if n@np.asarray(uv.frame(q)[0])<.99:continue
         # Upper-right jamb must not land on a neighbouring UV repeat.
@@ -53,6 +53,7 @@ def mounted(world,c,n,u,key,w,h):
         if abs(left.min())>w or abs(left.max())>w:
             if not (left.min()<=0<=left.max()):continue
         if right.min()>.1 or right.max()<-.1:continue
+        axes=world.axes(k)
         origin=c@axes[:3]+axes[3]
         tex=np.array([u*w,[0,0,-h]])@axes[:3]
         if np.abs(origin%1-.5).max()+np.abs(tex-np.eye(2)).max()<.005:return True
@@ -113,7 +114,7 @@ def main():
         stats,k=check(args.trials,vpk,n,cache)
         total.update(stats)
         locks+=k
-    assert locks==2*(len(chapters.IDS)-1) and total['sh_roller']>=56
+    assert locks==2*(len(chapters.IDS)-1) and total['sh_roller']>=locks+18
     assert {'xydoor_0','xydoor_1','xydoor_2','sh_breaker','hl_fire','ep_bell',
             'lv_firedoor','lv_wardrobe','nt_keys0','rs_lobby','locker'}<=set(total)
     print('PASS',sum(total.values()),'mounted fittings,',len(total),'surfaces,',len(cache),

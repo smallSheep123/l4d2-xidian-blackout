@@ -86,7 +86,7 @@ def rays(world,eye,start,direction):
 
 def checkpoint(s,r,world,walking,nav):
     occupied(s,r,True)
-    entering=s.chapter==r['index']
+    entering=s.ch.outlet==r['index']
     x,y,yaw=r['ports'][int(not entering)]
     z=r['z']
     a,b=tc.DIRS[((yaw//90)+2*int(entering))%4]
@@ -152,7 +152,7 @@ def matching(before,after):
     s0,w0=before
     s1,w1=after
     a,b=s0.outgoing,s1.incoming
-    k=s0.chapter
+    k=s0.ch.outlet
     require((a['landmark'],a['inside'][2]-a['inside'][0],a['inside'][3]-a['inside'][1],a['z'])==
             (b['landmark'],b['inside'][2]-b['inside'][0],b['inside'][3]-b['inside'][1],b['z']),
             'transition volume mismatch',k)
@@ -204,10 +204,10 @@ def check(folder,n):
     world=World(path.read_bytes(),ROOT/'build/artwork')
     walking=tc._Walking(s,tc.BSP(path),[])
     nav=tc.navigation(path.with_suffix('.nav'),path.stat().st_size)
-    require(set(s.rooms)=={k for k in (chapters.chapter(n).previous,n) if k in chapters.IDS[:-1]},'checkpoint count',n)
+    require(set(s.rooms)=={k for k in (s.ch.inlet,s.ch.outlet) if k in chapters.ROOMS},'checkpoint count',n)
     for r in s.rooms.values():checkpoint(s,r,world,walking,nav)
     if n==15:west_walk(s,walking,nav)
-    require(len(s.rescues)==(2 if n in (3,9) else int(n!=15)),'rescue count',n)
+    require(len(s.rescues)=={1:2,4:2,5:2,9:4,11:3,14:2,15:0}[n],'rescue count',n)
     result=[(r['host'],*closet(s,r,world,walking,nav)) for r in s.rescues]
     print(f'{n:02d} rooms {[r["host"] for r in s.rooms.values()]} '
           f'rescue (building, branch HU, visible %) {result}',flush=True)

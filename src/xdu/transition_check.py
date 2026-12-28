@@ -217,9 +217,9 @@ def chapter(base,i):
     n=(i>1)+(i<15)
     for key in ('info_landmark','info_changelevel','prop_door_rotating_checkpoint'):
         require(len(e[key])==n,name,key)
-    for j in (ch.previous,i):
-        if j not in chapters.IDS[:-1]:continue
-        end=j==i
+    for j in (ch.inlet,ch.outlet):
+        if j not in chapters.ROOMS:continue
+        end=j==ch.outlet
         lm='xd_landmark_'+str(j)
         anchor=xyz(one([r for r in e['info_landmark'] if r['targetname']==lm],lm))
         x,y,z=anchor
@@ -491,8 +491,8 @@ def main(directory='build/trial94',*,course=False):
     for i in chapters.IDS:
         rooms,stats=chapter(Path(directory),i)
         if i>1:
-            require(prev==rooms[chapters.chapter(i).previous],i,'changed relative landmark, yaw, volume or inventory')
-        prev=rooms.get(i)
+            require(prev==rooms[chapters.chapter(i).inlet],i,'changed relative landmark, yaw, volume or inventory')
+        prev=rooms.get(chapters.chapter(i).outlet)
         total.update(dict(zip(('areas','start','end','rescue','finale','vehicle','review'),stats)))
         print(i,*stats)
         if course:
